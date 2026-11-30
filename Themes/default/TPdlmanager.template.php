@@ -1,7 +1,7 @@
 <?php
 /**
  * @package TinyPortal
- * @version 3.0.5
+ * @version 3.1.0
  * @author IchBin - https://www.tinyportal.net
  * @founder Bloc
  * @license MPL 2.0
@@ -539,7 +539,7 @@ function template_main()
 							<label for="tp-dluploadtitle"><b>' . $txt['tp-dluploadtitle'] . '</b></label>
 						</dt>
 						<dd>
-							<input type="text" id="tp-dluploadtitle" name="tp-dluploadtitle" value="' . $ftpValue . '" required>
+							<input type="text" id="tp-dluploadtitle" name="tp-dluploadtitle" value="' . $ftpValue . '" required autofocus>
 						</dd>
 						<dt>
 							<label for="tp-dluploadcat"><b>' . $txt['tp-dluploadcategory'] . '</b></label>
@@ -666,11 +666,12 @@ function template_main()
 				</dl>';
 		}
 		// make a new topic too?
-		if (allowedTo('tp_dlcreatetopic') && !empty($context['TPortal']['dl_createtopic'])) {
+		$canCreateTopic = allowedTo('tp_dlcreatetopic') && !empty($context['TPortal']['dl_createtopic']);
+		if ($canCreateTopic) {
+			echo '<hr>';
 			$allowed = explode(',', $context['TPortal']['dl_createtopic_boards']);
 			if (empty($context['TPortal']['dl_createtopic_boards'])) {
 				echo '
-				<hr>
 				<dl class="settings">
 					<dt>
 						' . $txt['tp-dlcreatetopic'] . '
@@ -682,36 +683,16 @@ function template_main()
 			}
 			else {
 				echo '
-				<hr>
 				<dl class="settings">
-					</dd>
 					<dt>
 						<label for="create_topic">' . $txt['tp-dlcreatetopic'] . '</label>
 					</dt>
 					<dd>
-						<input type="checkbox" id="create_topic" name="create_topic" />
-					<dd>';
-
-				if (allowedTo('make_sticky') && !empty($modSettings['enableStickyTopics'])) {
-					echo '
-					<dt>
-						<label for="create_topic_sticky">' . $txt['tp-dlcreatetopic_sticky'] . '</label>
-					</dt>
-					<dd>
-						<input type="checkbox" id="create_topic_sticky" name="create_topic_sticky" /><br>
-					</dd>';
-				}
-				if (allowedTo('announce_topic')) {
-					echo '
-					<dt>
-						<label for="create_topic_announce">' . $txt['tp-dlcreatetopic_announce'] . '</label>
-					</dt>
-					<dd>
-						<input type="checkbox" id="create_topic_announce" name="create_topic_announce" /><br>
-					</dd>';
-				}
-
-				echo '
+						<input type="checkbox" id="create_topic" name="create_topic" aria-controls="create_topic_details" />
+					</dd>
+				</dl>
+				<div id="create_topic_details" data-tp-download-topic-option hidden>
+				<dl class="settings">
 					<dt>
 						<label for="create_topic_board">' . $txt['tp-dlchooseboard'] . '</label>
 					</dt>
@@ -725,9 +706,42 @@ function template_main()
 				}
 				echo '	</select>
 					</dd>
+					<dt>
+						<a href="', $scripturl, '?action=helpadmin;help=tp-dlcreatetopic_announce_desc" onclick="return reqOverlayDiv(this.href);">
+						<span class="tptooltip" title="', $txt['help'], '"></span></a><label for="create_topic_announce">', $txt['tp-dlcreatetopic_announce'], '</label>
+					</dt>
+					<dd>
+						<input type="checkbox" id="create_topic_announce" name="create_topic_announce"', allowedTo('admin_forum') && allowedTo('announce_topic') ? '' : ' disabled', '>
+					</dd>
 				</dl>
-				<textarea name="create_topic_body" id="tp_article_intro" wrap="auto"></textarea>
-			</dl>';
+				<div id="create_topic_editor">';
+				if ($context['TPortal']['dl_wysiwyg'] == 'html') {
+					TPwysiwyg('create_topic_body', '', false);
+				}
+				elseif ($context['TPortal']['dl_wysiwyg'] == 'bbc') {
+					echo '
+					<div id="create_topic_smileys"></div>
+					<div id="create_topic_bbc"></div>';
+					template_control_richedit('create_topic_body', 'create_topic_smileys', 'create_topic_bbc');
+				}
+				else {
+					echo '<textarea name="create_topic_body" id="create_topic_body"></textarea>';
+				}
+				echo '
+				</div>
+				</div>';
+
+				if (allowedTo('make_sticky') && !empty($modSettings['enableStickyTopics'])) {
+					echo '
+				<dl class="settings">
+					<dt>
+						<label for="create_topic_sticky">' . $txt['tp-dlcreatetopic_sticky'] . '</label>
+					</dt>
+					<dd>
+						<input type="checkbox" id="create_topic_sticky" name="create_topic_sticky" /><br>
+					</dd>
+				</dl>';
+				}
 			}
 		}
 		echo '

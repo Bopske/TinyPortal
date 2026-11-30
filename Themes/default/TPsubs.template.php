@@ -1,7 +1,7 @@
 <?php
 /**
  * @package TinyPortal
- * @version 3.0.5
+ * @version 3.1.0
  * @author IchBin - https://www.tinyportal.net
  * @founder Bloc
  * @license MPL 2.0
@@ -2925,7 +2925,7 @@ function TPwysiwyg($textarea, $body, $upload = true, $uploadname = false, $use =
 						data-tp-upload-failed="' . htmlspecialchars($txt['tp-image-upload-failed'], ENT_QUOTES) . '"'
 					: ' data-tp-upload-auto-submit') . '>
 			</dd>
-		</dl>
-	</div>';
+		</dl>';
 	}
+	echo '</div>';
 }

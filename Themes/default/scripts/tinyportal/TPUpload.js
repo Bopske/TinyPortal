@@ -74,3 +74,17 @@ document.addEventListener('change', async (event) => {
 document.addEventListener('reset', (event) => {
     event.target.querySelectorAll(tpUploadInputSelector).forEach((input) => input.setCustomValidity(''));
 });
+
+const tpCreateDownloadTopic = document.getElementById('create_topic');
+if (tpCreateDownloadTopic) {
+    const topicOptions = tpCreateDownloadTopic.form.querySelectorAll('[data-tp-download-topic-option]');
+    const updateTopicOptions = () => {
+        for (const option of topicOptions) {
+            option.hidden = !tpCreateDownloadTopic.checked;
+        }
+    };
+
+    updateTopicOptions();
+    tpCreateDownloadTopic.addEventListener('change', updateTopicOptions);
+    window.addEventListener('pageshow', updateTopicOptions);
+}

@@ -1,7 +1,7 @@
 <?php
 /**
  * @package TinyPortal
- * @version 3.0.5
+ * @version 3.1.0
  * @author IchBin - https://www.tinyportal.net
  * @founder Bloc
  * @license MPL 2.0
@@ -313,7 +313,8 @@ function TP_createtopic($title, $text, $icon, $board, $sticky = 0, $submitter = 
 
 	require_once $sourcedir . '/Subs-Post.php';
 
-	$body = str_replace(['<', '>', "\n", '	'], ['&lt;', '&gt;', '<br>', '&nbsp;'], $text);
+	// Pass normalized line endings to SMF so each one becomes a single line break.
+	$body = strtr($text, ["\r\n" => "\n", "\r" => "\n", '<' => '&lt;', '>' => '&gt;', "\t" => '&nbsp;']);
 	preparsecode($body);
 
 	// Collect all parameters for the creation or modification of a post.
@@ -377,7 +378,7 @@ function tp_fetchboards()
 
 function TPortalDLManager()
 {
-	global $txt, $scripturl, $boarddir, $boardurl, $context, $settings, $smcFunc;
+	global $txt, $scripturl, $boarddir, $boardurl, $context, $settings, $smcFunc, $sourcedir;
 
 	// assume its the frontpage initially
 	$context['TPortal']['dlaction'] = 'main';
@@ -585,8 +586,15 @@ function TPortalDLManager()
 				if (!empty($_POST['create_topic_board'])) {
 					$brd = $_POST['create_topic_board'];
 				}
-				if (isset($_POST['create_topic_body'])) {
-					$body = $_POST['create_topic_body'];
+				$body = is_string($_POST['create_topic_body'] ?? null) ? $_POST['create_topic_body'] : '';
+				// The editor can submit HTML while its legacy mode field still says BBCode.
+				$markup = preg_replace('~\[(code|nobbc|html)(?:=[^\]]*)?\].*?\[/\1\]~is', '', $body);
+				if ($body !== '' && (!empty($_POST['create_topic_body_mode'])
+					|| TPUtil::isHTML($markup) || preg_match('~<(?:br|hr|img)\b[^>]*>~i', $markup))) {
+					require_once $sourcedir . '/Subs-Editor.php';
+					// SMF only preserves div-based line breaks for certain browsers. Paragraphs work in all of them.
+					$body = preg_replace(['~<div(?=[\s>])~i', '~</div\s*>~i'], ['<p', '</p>'], $body);
+					$body = un_htmlspecialchars(html_to_bbc($body));
 				}
 
 				$body .= '[hr][b]' . $txt['tp-download'] . ':[/b][br]' . $scripturl . '?action=tportal;sa=download;dl=item' . $newitem;
@@ -707,10 +715,18 @@ function TPortalDLManager()
 			// check your permission for uploading
 			isAllowedTo('tp_dlupload');
 
+			$showTopicEditor = allowedTo('tp_dlcreatetopic') && !empty($context['TPortal']['dl_createtopic'])
+				&& !empty($context['TPortal']['dl_createtopic_boards']);
+
 			// Add in BBC editor before we call in template so the headers are there
 			if ($context['TPortal']['dl_wysiwyg'] == 'bbc') {
 				$context['TPortal']['editor_id'] = 'tp_dluploadtext';
 				TP_prebbcbox($context['TPortal']['editor_id']);
+				$context['controls']['richedit']['tp_dluploadtext']['sce_options']['autofocus'] = false;
+				if ($showTopicEditor) {
+					TP_prebbcbox('create_topic_body');
+					$context['controls']['richedit']['create_topic_body']['sce_options']['autofocus'] = false;
+				}
 			}
 			elseif ($context['TPortal']['dl_wysiwyg'] == 'html') {
 				TPwysiwyg_setup();

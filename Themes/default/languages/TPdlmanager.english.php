@@ -1,6 +1,6 @@
 <?php
 
-// Version: 3.0.5; TPdlmanager
+// Version: 3.1.0; TPdlmanager
 
 global $scripturl;
 
@@ -84,6 +84,7 @@ $txt['tp-dluploadpic'] = 'Additional picture for screenshot:';
 $txt['tp-dlcreatetopic'] = 'Create new topic';
 $txt['tp-dlcreatetopic_sticky'] = 'Set as sticky?';
 $txt['tp-dlcreatetopic_announce'] = 'Announce it?';
+$txt['tp-dlcreatetopic_announce_desc'] = 'After the download topic is created, SMF opens a screen where you can choose which membergroups receive an email about it. The email is sent only after you confirm.';
 $txt['tp-dlmissingboards'] = 'You have not selected any boards yet.';
 $txt['tp-dlmissingboards2'] = 'Select on or more boards in the settings screen?';
 $txt['tp-dlchooseboard'] = 'Choose board to post topic in';
