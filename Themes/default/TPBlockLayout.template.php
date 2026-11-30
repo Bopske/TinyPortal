@@ -1,7 +1,7 @@
 <?php
 /**
  * @package TinyPortal
- * @version 3.0.5
+ * @version 3.0.6
  * @author IchBin - http://www.tinyportal.net
  * @founder Bloc
  * @license MPL 2.0
@@ -264,13 +264,11 @@ function template_tp_below()
 // Edit Block Page (including settings per block type)
 function template_editblock()
 {
-	global $context, $settings, $txt, $scripturl, $boardurl, $modSettings, $language;
+	global $context, $settings, $txt, $scripturl, $boardurl, $modSettings, $language, $user_info;
 
 	$block = $context['TPortal']['blockedit'];
 	$codeReadOnly = !empty($context['TPortal']['block_code_read_only']);
 	$newtitle = htmlspecialchars($block['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
-	$publicationFormat = \TinyPortal\Util::PUBLICATION_DATE_FORMAT;
-
 	echo '
 	<div id="tpadmin">
 	<form accept-charset="', $context['character_set'], '" name="tpadmin_news" enctype="multipart/form-data" action="' . $scripturl . '?action=tpadmin" method="post" onsubmit="submitonce(this);">
@@ -821,19 +819,120 @@ echo '
 			' . $txt['tp-noblocktype'] . '';
 	}
 
+	if (!empty($context['TPortal']['use_block_scheduling'])) {
+		$publicationFormat = \TinyPortal\Util::PUBLICATION_DATE_FORMAT;
+		$publicationMode = isset($block['pub_yearly_start']) || isset($block['pub_yearly_end'])
+			? 'yearly'
+			: (isset($block['pub_start']) || isset($block['pub_end']) ? 'once' : 'always');
+		$dateParts = ['month' => 12, 'day' => 31];
+		foreach ([$user_info['time_format'] ?? '', $modSettings['time_format'] ?? ''] as $dateFormat) {
+			// Expand date shortcuts and ignore literal percent signs.
+			$dateFormat = strtr($dateFormat, ['%%' => '', '%F' => '%Y-%m-%d', '%D' => '%m/%d/%y']);
+			$monthPosition = preg_match('/%[-_0]?[bBhm]/', $dateFormat, $month, PREG_OFFSET_CAPTURE);
+			$dayPosition = preg_match('/%[-_0]?[de]/', $dateFormat, $day, PREG_OFFSET_CAPTURE);
+			if ($monthPosition && $dayPosition) {
+				if ($day[0][1] < $month[0][1]) {
+					$dateParts = array_reverse($dateParts, true);
+				}
+				break;
+			}
+		}
+
+		$onceBounds = [];
+		$yearlyBounds = [];
+		$savedBounds = [];
+		foreach (['start', 'end'] as $bound) {
+			$onceBounds[$bound] = isset($block['pub_' . $bound]) ? date($publicationFormat, $block['pub_' . $bound]) : '';
+			$yearlyBounds[$bound] = [];
+			$value = $block['pub_yearly_' . $bound] ?? '';
+			if (is_string($value)) {
+				preg_match('/\A([0-9]{2})-([0-9]{2}) ((?:[01][0-9]|2[0-3]):[0-5][0-9])\z/', $value, $yearlyBounds[$bound]);
+			}
+
+			if ($publicationMode === 'once') {
+				$savedBounds[$bound] = $onceBounds[$bound] === ''
+					? $txt['tp-publication-no-limit']
+					: str_replace('T', ' ', $onceBounds[$bound]);
+			}
+			elseif ($publicationMode === 'yearly') {
+				$savedBounds[$bound] = $txt['tp-publication-invalid-value'];
+				if ($yearlyBounds[$bound]) {
+					[, $month, $day, $time] = $yearlyBounds[$bound];
+					if (checkdate((int) $month, (int) $day, 2000)) {
+						$month = $txt['months'][(int) $month] ?? $month;
+						$savedBounds[$bound] = (array_key_first($dateParts) === 'day' ? $day . ' ' . $month : $month . ' ' . $day) . ' ' . $time;
+					}
+				}
+			}
+		}
+
+		echo '
+					<hr>
+					<div id="tp_block_publication">
+						<div class="infobox">
+							<strong>', $txt['tp-publication-saved'], '</strong> ', $txt['tp-publication-' . $publicationMode];
+		foreach ($savedBounds as $bound => $value) {
+			echo '<br>', $txt['tp-publication-' . $bound], ' ', htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+		}
+		echo '
+						</div>
+						<dl class="tp_title settings">
+						<dt id="tp_block_pub_mode_label">', $txt['tp-publication-mode'], '</dt>
+						<dd role="radiogroup" aria-labelledby="tp_block_pub_mode_label">';
+		foreach (['always', 'once', 'yearly'] as $mode) {
+			echo '
+							<label><input type="radio" name="tp_block_pub_mode" value="', $mode, '"', $publicationMode === $mode ? ' checked' : '', '> ', $txt['tp-publication-' . $mode], '</label><br>';
+		}
+		echo '
+						</dd>
+						</dl>
+						<dl class="tp_title settings" data-tp-publication="once">
+						<dt><label for="tp_block_pub_start">', $txt['tp-publication-start'], '</label></dt>
+						<dd>
+							<input type="datetime-local" id="tp_block_pub_start" name="tp_block_pub_start" value="', $onceBounds['start'], '">
+						</dd>
+						<dt><label for="tp_block_pub_end">', $txt['tp-publication-end'], '</label></dt>
+						<dd>
+							<input type="datetime-local" id="tp_block_pub_end" name="tp_block_pub_end" value="', $onceBounds['end'], '">
+							<div class="smalltext">', $txt['tp-publication-help'], '</div>
+						</dd>
+						</dl>
+						<dl class="tp_title settings" data-tp-publication="yearly">';
+		foreach (['start', 'end'] as $bound) {
+			$field = 'tp_block_pub_yearly_' . $bound;
+			$parts = $yearlyBounds[$bound];
+
+			echo '
+						<dt id="', $field, '_label">', $txt['tp-publication-' . $bound], '</dt>
+						<dd data-tp-yearly-bound role="group" aria-labelledby="', $field, '_label">';
+			foreach ($dateParts as $part => $limit) {
+				$label = $txt['tp-publication-yearly-' . $part];
+				$selected = $parts[$part === 'month' ? 1 : 2] ?? '';
+				echo '
+							<select name="', $field, '[', $part, ']" aria-label="', $label, '" data-tp-yearly-part="', $part, '">
+								<option value="">', $label, '</option>';
+				for ($number = 1; $number <= $limit; $number++) {
+					$option = sprintf('%02d', $number);
+					$text = $part === 'month' ? ($txt['months'][$number] ?? $number) : $number;
+					echo '<option value="', $option, '"', $option === $selected ? ' selected' : '', '>', $text, '</option>';
+				}
+				echo '</select>';
+			}
+			echo '
+							<input type="time" name="', $field, '[time]" aria-label="', $txt['tp-publication-yearly-time'], '" value="', $parts[3] ?? '', '">';
+			if ($bound === 'end') {
+				echo '
+							<div class="smalltext">', $txt['tp-publication-yearly-help'], '</div>';
+			}
+			echo '</dd>';
+		}
+		echo '
+						</dl>
+					</div>';
+	}
 	echo '
 				<hr>
 				<dl class="tp_title settings">
-					<dt><label for="tp_block_pub_start">', $txt['tp-publication-start'], '</label></dt>
-					<dd>
-						<input type="datetime-local" id="tp_block_pub_start" name="tp_block_pub_start" value="', isset($block['pub_start']) ? date($publicationFormat, $block['pub_start']) : '', '">
-					</dd>
-					<dt><label for="tp_block_pub_end">', $txt['tp-publication-end'], '</label></dt>
-					<dd>
-						<input type="datetime-local" id="tp_block_pub_end" name="tp_block_pub_end" value="', isset($block['pub_end']) ? date($publicationFormat, $block['pub_end']) : '', '">
-						<div class="smalltext">', $txt['tp-publication-help'], '</div>
-					</dd>';
-	echo '
 					<dt>
 						<a href="', $scripturl, '?action=helpadmin;help=tp-membergrouphelpdesc" onclick="return reqOverlayDiv(this.href);">
 						<span class="tptooltip" title="', $txt['help'], '"></span></a>' . $txt['tp-membergrouphelp'] . '</dt>

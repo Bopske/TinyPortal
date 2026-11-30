@@ -1,7 +1,7 @@
 <?php
 /**
  * @package TinyPortal
- * @version 3.0.5
+ * @version 3.0.6
  * @author IchBin - http://www.tinyportal.net
  * @founder Bloc
  * @license MPL 2.0
@@ -1926,6 +1926,13 @@ function template_blocks()
 				</dt>
 				<dd>
 					<input type="checkbox" id="tp_admin_showblocks" name="tp_admin_showblocks" value="1" ' , $context['TPortal']['admin_showblocks'] == '1' ? 'checked' : '' , '>
+				</dd>
+				<dt>
+					<a href="', $scripturl, '?action=helpadmin;help=tp-use-block-scheduling-desc" onclick="return reqOverlayDiv(this.href);">
+					<span class="tptooltip" title="', $txt['help'], '"></span></a><label for="tp_use_block_scheduling">', $txt['tp-use-block-scheduling'], '</label>
+				</dt>
+				<dd>
+					<input type="checkbox" id="tp_use_block_scheduling" name="tp_use_block_scheduling" value="1"', !empty($context['TPortal']['use_block_scheduling']) ? ' checked' : '', '>
 				</dd>
 			</dl>';
 	}

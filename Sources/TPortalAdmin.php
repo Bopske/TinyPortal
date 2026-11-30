@@ -1,7 +1,7 @@
 <?php
 /**
  * @package TinyPortal
- * @version 3.0.5
+ * @version 3.0.6
  * @author IchBin - http://www.tinyportal.net
  * @founder Bloc
  * @license MPL 2.0
@@ -2398,7 +2398,7 @@ function do_postchecks()
 			}
 
 			if (($blockTab === null || $blockTab === 'settings') && allowedTo('tp_settings')) {
-				foreach (['admin_showblocks', 'blocks_edithide', 'uselangoption'] as $v) {
+				foreach (['admin_showblocks', 'blocks_edithide', 'uselangoption', 'use_block_scheduling'] as $v) {
 					if (TPUtil::checkboxChecked('tp_' . $v)) {
 						$updateArray[$v] = 1;
 					}
@@ -2408,7 +2408,7 @@ function do_postchecks()
 					// remove the variable so we don't process it twice before the old logic is removed
 					unset($_POST['tp_' . $v]);
 				}
-				updateTPSettings($updateArray);
+				updateTPSettings($updateArray, !isset($context['TPortal']['use_block_scheduling']));
 			}
 
 			if ($blockTab !== 'settings' && allowedTo('tp_blocks')) {
@@ -2673,14 +2673,17 @@ function do_postchecks()
 			}
 			$typeCondition = $canManageCodeBlocks ? '' : ' AND type = ' . $blockType;
 			$blockSettings = json_decode($block['settings'], true) ?? [];
-			try {
-				$publication = TPUtil::parsePublicationPeriod($_POST, [
-					'pub_start' => 'tp_block_pub_start',
-					'pub_end' => 'tp_block_pub_end',
-				], $blockSettings ?? []);
+			if (!empty($context['TPortal']['use_block_scheduling'])) {
+				try {
+					$publication = TPBlock::parsePublicationSchedule($_POST, $blockSettings);
+				}
+				catch (InvalidArgumentException $e) {
+					fatal_lang_error($e->getMessage(), false);
+				}
 			}
-			catch (InvalidArgumentException $e) {
-				fatal_lang_error($e->getMessage(), false);
+			else {
+				$publication = array_fill_keys(['pub_start', 'pub_end', 'pub_yearly_start', 'pub_yearly_end'], null);
+				$publication = array_intersect_key($blockSettings, $publication) + $publication;
 			}
 
 			$tpgroups = [];
