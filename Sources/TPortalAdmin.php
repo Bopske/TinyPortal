@@ -1568,6 +1568,11 @@ function do_postchecks()
 			checkSession('post');
 			isAllowedTo('tp_blocks');
 
+			// PHP can truncate large forms before the final field, leaving an incomplete set of permissions.
+			if (($_POST['block_access_complete'] ?? '') !== '1') {
+				fatal_lang_error('tp-block-access-incomplete', false);
+			}
+
 			$block = [];
 			foreach ($_POST as $what => $value) {
 				if (substr($what, 5, 7) == 'tpblock') {
@@ -1605,7 +1610,14 @@ function do_postchecks()
 					);
 				}
 			}
-			return 'blocks;overview';
+			require_once SOURCEDIR . '/TPBlock.php';
+			$tab = $_POST['block_tab'] ?? null;
+			if (!in_array($tab, array_slice(blockAdminTabs(), 1), true)) {
+				return 'blocks;overview';
+			}
+
+			$openBlocks = array_intersect(TPUtil::positiveIds($_POST['open_blocks'] ?? []), array_keys($block));
+			return 'blocks;overview;block_tab=' . $tab . ($openBlocks ? ';open_blocks=' . implode(',', $openBlocks) : '');
 		}
 		elseif (in_array($from, ['settings', 'frontpage', 'artsettings', 'panels'])) {
 			checkSession('post');

@@ -2419,47 +2419,87 @@ function template_addblock()
 // Block Access Page
 function template_blockoverview()
 {
-	global $context, $settings, $txt, $boardurl, $scripturl;
+	global $context, $txt, $scripturl;
 
-	echo '
-	<form accept-charset="', $context['character_set'], '" name="tpadmin_news" action="' . $scripturl . '?action=tpadmin" method="post">
-		<input type="hidden" name="sc" value="', $context['session_id'], '" />
-		<input type="hidden" name="tpadmin_form" value="blockoverview">
-		<div class="cat_bar"><h3 class="catbg">' . $txt['tp-blockoverview'] . '</h3></div><div></div>
-		<div id="block-access" class="windowbg noup">
-			<div class="tp_flexbox">';
-
-	$side = ['', 'left', 'right', 'center', 'front', 'bottom', 'top', 'lower'];
-
-	if (allowedTo('tp_blocks') && isset($context['TPortal']['blockoverview'])) {
-		// list by block or by membergroup?
-		if (!isset($_GET['grp'])) {
-			foreach ($context['TPortal']['blockoverview'] as $block) {
-				echo '
-				<div class="tp_2columnflex">
-					<p><a href="' . $scripturl . '?action=tpadmin&amp;sa=editblock&amp;id=' . $block['id'] . ';' . $context['session_var'] . '=' . $context['session_id'] . '" title="' . $txt['tp-edit'] . '"><b>' . $block['title'] . '</b></a> ( ' . $txt['tp-blocktype' . $block['type']] . ' | ' . $txt['tp-' . $side[$block['bar']] . 'panel'] . ')</p>
-					<hr>
-					<div id="tp' . $block['id'] . '">
-						<input type="hidden" name="' . rand(10000, 19999) . 'tpblock' . $block['id'] . '" value="control" />';
-
-				foreach ($context['TPmembergroups'] as $grp) {
-					echo '
-						<input type="checkbox" id="tpb_' . $block['id'] . '_' . $grp['id'] . '" value="' . $grp['id'] . '" ' , in_array($grp['id'], $block['access']) ? 'checked="checked" ' : '' , ' name="' . rand(10000, 19999) . 'tpblock' . $block['id'] . '" /><label for="tpb_' . $block['id'] . '_' . $grp['id'] . '"> ' . $grp['name'] . '</label><br>';
-				}
-
-				echo '
-					</div>
-					<br><input type="checkbox" id="toggletpb' . $block['id'] . '" onclick="invertAll(this, this.form, \'tpb' . $block['id'] . '\');" /><label for="toggletpb' . $block['id'] . '">' . $txt['tp-checkall'],'</label><br><br>
-				</div>';
-			}
-		}
+	$blocks = $context['TPortal']['blockoverview'] ?? [];
+	$activeTab = $context['TPortal']['block_overview_tab'];
+	$openBlocks = $context['TPortal']['block_overview_open'] ?? [];
+	$tabs = [];
+	foreach ($context['TPortal']['block_overview_tabs'] as $tab) {
+		$tabs[$tab] = [
+			'text' => 'tp-' . $tab . 'panel',
+			'url' => $scripturl . '?action=tpadmin;sa=blocks;overview;block_tab=' . $tab,
+			'active' => $tab === $activeTab,
+			'custom' => $tab === $activeTab ? 'aria-current="page"' : '',
+		];
 	}
+	$groups = $context['TPmembergroups'] ?? [];
+	$groupIds = array_column($groups, 'id');
+	$groupCount = count($groupIds);
+	$escape = static fn ($value) => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+
 	echo '
-			</div>
-			<p class="clearthefloat"></p>
-			<input type="submit" class="button" name="' . $txt['tp-send'] . '" value="' . $txt['tp-send'] . '">
-		</div>
-	</form>';
+		<div class="cat_bar"><h3 class="catbg">', $txt['tp-blockoverview'], '</h3></div>
+		<p class="information">', $txt['tp-block-access-help'], '</p>';
+	tp_template_button_strip($tabs, 'left', ['id' => 'block-admin-tabs']);
+
+	echo '
+	<div id="block-access" class="windowbg noup"
+			data-no-groups="', $escape($txt['tp-block-access-no-groups']), '"
+			data-all-groups="', $escape($txt['tp-block-access-all-groups']), '"
+			data-group-count="', $escape($txt['tp-block-access-count']), '">
+		<form accept-charset="', $context['character_set'], '" action="', $scripturl, '?action=tpadmin" method="post">
+			<input type="hidden" name="sc" value="', $context['session_id'], '">
+			<input type="hidden" name="tpadmin_form" value="blockoverview">
+			<input type="hidden" name="block_tab" value="', $activeTab, '">
+			<input type="hidden" name="open_blocks" value="">';
+
+	if ($blocks === []) {
+		echo '<p class="padding-div">', $txt['tp-block-access-empty'], '</p>';
+	}
+	else {
+		foreach ($blocks as $block) {
+			$id = (int) $block['id'];
+			$selected = count(array_intersect($groupIds, $block['access']));
+			$accessSummary = $selected === 0 ? $txt['tp-block-access-no-groups']
+				: ($selected === $groupCount ? $txt['tp-block-access-all-groups']
+					: sprintf($txt['tp-block-access-count'], $selected, $groupCount));
+			$editUrl = $scripturl . '?action=tpadmin;sa=editblock;id=' . $id . ';' . $context['session_var'] . '=' . $context['session_id'];
+
+			echo '
+			<details class="tp-block-access-row" data-block-id="', $id, '"', in_array($id, $openBlocks, true) ? ' open' : '', '>
+				<summary>
+					<strong>', $escape($block['title'] !== '' ? $block['title'] : $txt['tp-block-access-untitled']), '</strong>
+					<span class="smalltext">', $txt['tp-blocktype' . $block['type']] ?? $txt['tp-blocktype0'], '</span>
+					<span class="smalltext" data-block-access-summary aria-live="polite">', $escape($accessSummary), '</span>
+				</summary>
+				<input type="hidden" name="00000tpblock', $id, '" value="control">
+				<div class="tp-block-access-groups">';
+
+			foreach ($groups as $index => $group) {
+				echo '
+					<label><input type="checkbox" name="', sprintf('%05d', $index + 1), 'tpblock', $id, '" value="', (int) $group['id'], '"',
+						in_array((string) $group['id'], $block['access'], true) ? ' checked' : '', '> ', $escape($group['name']), '</label>';
+			}
+
+			echo '
+				</div>
+				<div class="tp-block-access-actions">
+					<span data-block-access-tools hidden>
+						<button type="button" class="button" data-block-access-set="all">', $txt['tp-block-access-select-all'], '</button>
+						<button type="button" class="button" data-block-access-set="none">', $txt['tp-block-access-clear-all'], '</button>
+					</span>
+					<a class="button" href="', $escape($editUrl), '">', $txt['tp-edit'], '</a>
+				</div>
+			</details>';
+		}
+		echo '<div class="padding-div"><button type="submit" class="button">', $escape($txt['save']), '</button></div>';
+	}
+
+	echo '
+			<input type="hidden" name="block_access_complete" value="1">
+		</form>
+	</div>';
 }
 
 // Menu Manager Page

@@ -337,21 +337,29 @@ function adminBlocks()
 	if (isset($_GET['overview'])) {
 		TPadd_linktree($scripturl . '?action=tpadmin;sa=blocks;overview', $txt['tp-blockoverview']);
 
-		// fetch all blocks member group permissions
-		$data = $tpBlock->getActiveBlocks();
-		if (is_array($data)) {
-			$context['TPortal']['blockoverview'] = [];
-			foreach ($data as $row) {
-				$context['TPortal']['blockoverview'][] = [
-					'id' => $row['id'],
-					'title' => $row['title'],
-					'bar' => $row['bar'],
-					'type' => $row['type'],
-					'access' => explode(',', $row['access']),
-				];
-			}
+		// Group active blocks by panel for the membergroup access overview.
+		$blocksByPanel = [];
+		$bars = $tpBlock->getBlockBar();
+		foreach ($tpBlock->getActiveBlocks() as $row) {
+			$panel = $bars[$row['bar']] ?? '';
+			$blocksByPanel[$panel][] = [
+				'id' => $row['id'],
+				'title' => $row['title'],
+				'type' => $row['type'],
+				'access' => explode(',', $row['access']),
+			];
 		}
+		$overviewTabs = array_slice($tabs, 1);
+		$populatedTabs = array_intersect($overviewTabs, array_keys($blocksByPanel));
+		$overviewTab = in_array($requestedTab, $overviewTabs, true)
+			? $requestedTab
+			: (reset($populatedTabs) ?: $overviewTabs[0]);
+		$context['TPortal']['block_overview_tabs'] = $overviewTabs;
+		$context['TPortal']['block_overview_tab'] = $overviewTab;
+		$context['TPortal']['block_overview_open'] = TPUtil::positiveIds($_GET['open_blocks'] ?? []);
+		$context['TPortal']['blockoverview'] = $blocksByPanel[$overviewTab] ?? [];
 		get_grps(true, true);
+		$context['html_headers'] .= '<script defer src="' . $settings['default_theme_url'] . '/scripts/tinyportal/TPBlockAccess.js?' . TPVERSION . '"></script>';
 	}
 
 	// or maybe adding it?

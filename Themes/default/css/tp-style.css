@@ -1,6 +1,6 @@
 /**
  * @package TinyPortal
- * @version 3.0.5
+ * @version 3.1.0
  * @author IchBin - https://www.tinyportal.net
  * @founder Bloc
  * @license MPL 2.0
@@ -1256,6 +1256,26 @@ h4.h4dl {
 	justify-content: normal;
 	align-items: center;
 	gap: .5em .5em;
+}
+.tp-block-access-row {
+	padding: .4em .6em;
+	border-bottom: 1px solid var(--tp_article-border);
+}
+.tp-block-access-row summary {
+	cursor: pointer;
+	overflow-wrap: anywhere;
+}
+.tp-block-access-row summary span {
+	margin-inline-start: .5em;
+}
+.tp-block-access-groups {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+	gap: .25em .75em;
+	margin: .6em 0;
+}
+.tp-block-access-actions {
+	padding-block-end: .4em;
 }
 /* use in responsive admin tables with .box*/
 .tp_admflexbox {
