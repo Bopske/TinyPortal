@@ -1,8 +1,8 @@
 <?php
 /**
  * @package TinyPortal
- * @version 3.0.5
- * @author IchBin - http://www.tinyportal.net
+ * @version 3.1.0
+ * @author IchBin - https://www.tinyportal.net
  * @founder Bloc
  * @license MPL 2.0
  *
@@ -18,6 +18,7 @@ use TinyPortal\Article as TPArticle;
 use TinyPortal\Block as TPBlock;
 use TinyPortal\Integrate as TPIntegrate;
 use TinyPortal\Mentions as TPMentions;
+use TinyPortal\Publication as TPPublication;
 use TinyPortal\Util as TPUtil;
 
 if (!defined('SMF')) {
@@ -632,10 +633,11 @@ function doTPpage()
 						'',
 						'
 						SELECT id, subject, shortname
-						FROM {db_prefix}tp_articles
+						FROM {db_prefix}tp_articles AS art
 						WHERE category = {int:cat}
 						AND off = 0
 						AND approved = 1
+						' . TPArticle::publicationFilter('art', time()) . '
 						ORDER BY parse',
 						['cat' => $context['TPortal']['article']['category']]
 					);
@@ -747,11 +749,12 @@ function doTPpage()
 				$context['art_error'] = true;
 			}
 
-			if (allowedTo('tp_articles')) {
-				$now = time();
-				if ((!empty($article['pub_start']) && $article['pub_start'] > $now) || (!empty($article['pub_end']) && $article['pub_end'] < $now)) {
-					$context['tportal']['article_expired'] = $article['id'];
-					$context['TPortal']['tperror'] = '<span class="error largetext">' . $txt['tp-expired-start'] . '</span><p>' . timeformat($article['pub_start']) . '' . $txt['tp-expired-start2'] . '' . timeformat($article['pub_end']) . '</p>';
+			if (allowedTo('tp_articles') && TPArticle::schedulingEnabled() && !TPPublication::isPublished(TPArticle::publicationSchedule($article), time())) {
+				$context['tportal']['article_expired'] = $article['id'];
+				$context['TPortal']['tperror'] = '<span class="error largetext">' . $txt['tp-expired-start'] . '</span>';
+				if (empty($article['pub_yearly_start']) && empty($article['pub_yearly_end'])
+					&& !empty($article['pub_start']) && !empty($article['pub_end'])) {
+					$context['TPortal']['tperror'] .= '<p>' . timeformat($article['pub_start']) . $txt['tp-expired-start2'] . timeformat($article['pub_end']) . '</p>';
 				}
 			}
 			return $article['id'];
@@ -862,10 +865,7 @@ function doTPcat()
 					LEFT JOIN {db_prefix}members AS mem ON (art.author_id = mem.id_member)
 					LEFT JOIN {db_prefix}attachments AS a ON (a.id_member = mem.id_member AND a.attachment_type != 3)
 					WHERE art.category = {int:cat}
-					AND ((art.pub_start = 0 AND art.pub_end = 0)
-					OR (art.pub_start !=0 AND art.pub_start < ' . $now . ' AND art.pub_end = 0)
-					OR (art.pub_start = 0 AND art.pub_end != 0 AND art.pub_end > ' . $now . ')
-					OR (art.pub_start != 0 AND art.pub_end != 0 AND art.pub_end > ' . $now . ' AND art.pub_start < ' . $now . '))
+					' . TPArticle::publicationFilter('art', $now) . '
 					AND art.off = 0
 					AND art.approved = 1
 					ORDER BY art.sticky desc, art.' . $catsort . ' ' . $catsort_order . '
@@ -945,10 +945,7 @@ function doTPcat()
 					'
 					SELECT COUNT(*) FROM {db_prefix}tp_articles as art
 					WHERE art.category = {int:cat}
-					AND ((art.pub_start = 0 AND art.pub_end = 0)
-					OR (art.pub_start != 0 AND art.pub_start < ' . $now . ' AND art.pub_end = 0)
-					OR (art.pub_start = 0 AND art.pub_end != 0 AND art.pub_end > ' . $now . ')
-					OR (art.pub_start !=0 AND art.pub_end != 0 AND art.pub_end > ' . $now . ' AND art.pub_start < ' . $now . '))
+					' . TPArticle::publicationFilter('art', $now) . '
 					AND art.off = 0 AND art.approved = 1',
 					['cat' => $category['id']]
 				);
@@ -1122,10 +1119,7 @@ function doTPfrontpage()
                 LEFT JOIN {db_prefix}attachments AS a ON (a.id_member = mem.id_member AND a.attachment_type!=3)
                 WHERE art.off = 0
                 ' . $artgroups . '
-                AND ((art.pub_start = 0 AND art.pub_end = 0)
-                OR (art.pub_start != 0 AND art.pub_start < ' . $now . ' AND art.pub_end = 0)
-                OR (art.pub_start = 0 AND art.pub_end != 0 AND art.pub_end > ' . $now . ')
-                OR (art.pub_start != 0 AND art.pub_end != 0 AND art.pub_end > ' . $now . ' AND art.pub_start < ' . $now . '))
+                ' . TPArticle::publicationFilter('art', $now) . '
                 AND art.category > 0
                 AND art.approved = 1
                 AND (art.frontpage = 1 OR art.featured = 1)
@@ -1194,10 +1188,7 @@ function doTPfrontpage()
 			LEFT JOIN {db_prefix}members AS mem ON (art.author_id = mem.id_member)
 			LEFT JOIN {db_prefix}attachments AS a ON (a.id_member = mem.id_member AND a.attachment_type!=3)
 			WHERE art.off = 0
-			AND ((art.pub_start = 0 AND art.pub_end = 0)
-			OR (art.pub_start != 0 AND art.pub_start < ' . $now . ' AND art.pub_end = 0)
-			OR (art.pub_start = 0 AND art.pub_end != 0 AND art.pub_end > ' . $now . ')
-			OR (art.pub_start != 0 AND art.pub_end != 0 AND art.pub_end > ' . $now . ' AND art.pub_start < ' . $now . '))
+			' . TPArticle::publicationFilter('art', $now) . '
 			AND art.featured = 1
 			AND art.approved = 1
 			LIMIT 1'
@@ -1352,10 +1343,7 @@ function doTPfrontpage()
 				ON var.id = art.category
 			WHERE art.off = 0
 			' . $artgroups . '
-			AND ((art.pub_start = 0 AND art.pub_end = 0)
-			OR (art.pub_start != 0 AND art.pub_start < ' . $now . ' AND art.pub_end = 0)
-			OR (art.pub_start = 0 AND art.pub_end != 0 AND art.pub_end > ' . $now . ')
-			OR (art.pub_start != 0 AND art.pub_end != 0 AND art.pub_end > ' . $now . ' AND art.pub_start < ' . $now . '))
+			' . TPArticle::publicationFilter('art', $now) . '
 			AND art.category > 0
 			AND art. approved = 1
 			AND (art.frontpage = 1 OR art. featured = 1)
@@ -1649,10 +1637,7 @@ function doTPfrontpage()
 			LEFT JOIN {db_prefix}tp_variables as var ON (var.id= art.category)
 			WHERE ' . $fetchart . '
 			AND art.off = 0
-			AND ((art.pub_start = 0 AND art.pub_end = 0)
-			OR (art.pub_start != 0 AND art.pub_start < ' . $now . ' AND art.pub_end = 0)
-			OR (art.pub_start = 0 AND art.pub_end != 0 AND art.pub_end > ' . $now . ')
-			OR (art.pub_start != 0 AND art.pub_end != 0 AND art.pub_end > ' . $now . ' AND art.pub_start < ' . $now . '))
+			' . TPArticle::publicationFilter('art', $now) . '
 			AND art.category > 0
 			AND art.approved = 1
 			AND art.category > 0 AND art.category < 9999'
@@ -1689,10 +1674,7 @@ function doTPfrontpage()
 			COALESCE(mem.real_name,art.author) as real_name FROM {db_prefix}tp_articles AS art
 			LEFT JOIN {db_prefix}members AS mem ON (art.author_id = mem.id_member)
 			WHERE ' . $fetchtitles . '
-			AND ((art.pub_start = 0 AND art.pub_end = 0)
-			OR (art.pub_start != 0 AND art.pub_start < ' . $now . ' AND art.pub_end = 0)
-			OR (art.pub_start = 0 AND art.pub_end != 0 AND art.pub_end > ' . $now . ')
-			OR (art.pub_start != 0 AND art.pub_end != 0 AND art.pub_end > ' . $now . ' AND art.pub_start < ' . $now . '))
+			' . TPArticle::publicationFilter('art', $now) . '
 			AND art.off = 0
 			AND art.category > 0
 			AND art.approved = 1'

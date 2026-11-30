@@ -1,0 +1,119 @@
+<?php
+/**
+ * @package TinyPortal
+ * @version 3.1.0
+ * @author @rjen - https://www.tinyportal.net
+ * @founder Bloc
+ * @license MPL 2.0
+ *
+ * The contents of this file are subject to the Mozilla Public License Version 2.0
+ * (the "License"); you may not use this package except in compliance with
+ * the License. You may obtain a copy of the License at
+ * http://www.mozilla.org/MPL/
+ *
+ * Copyright (C) - The TinyPortal Team
+ *
+ */
+
+namespace TinyPortal;
+
+if (!defined('SMF')) {
+	die('Hacking attempt...');
+}
+
+class Publication
+{
+	public static function isPublished(array $settings, int $now): bool
+	{
+		if (!empty($settings['pub_yearly_start']) || !empty($settings['pub_yearly_end'])) {
+			$start = self::annualPublicationDate($settings['pub_yearly_start'] ?? null);
+			$end = self::annualPublicationDate($settings['pub_yearly_end'] ?? null);
+			if ($start === null || $end === null || $start === $end) {
+				return false;
+			}
+
+			$current = self::annualClock($now);
+			return $start < $end
+				? $current >= $start && $current < $end
+				: $current >= $start || $current < $end;
+		}
+
+		return (empty($settings['pub_start']) || $settings['pub_start'] < $now)
+			&& (empty($settings['pub_end']) || $now < $settings['pub_end']);
+	}
+
+	public static function parsePublicationSchedule(array $input, array $stored, string $prefix): array
+	{
+		$annual = [
+			'pub_yearly_start' => ($stored['pub_yearly_start'] ?? '') ?: null,
+			'pub_yearly_end' => ($stored['pub_yearly_end'] ?? '') ?: null,
+		];
+		$mode = $input[$prefix . 'pub_mode'] ?? null;
+		if ($mode === 'always') {
+			return array_fill_keys(['pub_yearly_start', 'pub_yearly_end', 'pub_start', 'pub_end'], null);
+		}
+
+		if ($mode === 'yearly') {
+			foreach (array_keys($annual) as $setting) {
+				$value = $input[$prefix . $setting] ?? null;
+				if (is_array($value)) {
+					$month = $value['month'] ?? null;
+					$day = $value['day'] ?? null;
+					$time = $value['time'] ?? null;
+					$value = is_string($month) && is_string($day) && is_string($time)
+						? $month . '-' . $day . ' ' . $time
+						: null;
+				}
+				$annual[$setting] = self::annualPublicationDate($value);
+			}
+			if ($annual['pub_yearly_start'] === null || $annual['pub_yearly_end'] === null
+				|| $annual['pub_yearly_start'] === $annual['pub_yearly_end']) {
+				throw new \InvalidArgumentException('tp-publication-yearly-invalid');
+			}
+
+			return $annual + ['pub_start' => null, 'pub_end' => null];
+		}
+
+		if ($mode === 'once') {
+			$annual = array_fill_keys(array_keys($annual), null);
+		}
+		elseif ($mode !== null) {
+			throw new \InvalidArgumentException('tp-publication-invalid');
+		}
+
+		return $annual + Util::parsePublicationPeriod($input, [
+			'pub_start' => $prefix . 'pub_start',
+			'pub_end' => $prefix . 'pub_end',
+		], $stored, 0);
+	}
+
+	private static function annualPublicationDate($value): ?string
+	{
+		if (is_string($value)
+			&& preg_match('/\A([0-9]{2})-([0-9]{2}) ([01][0-9]|2[0-3]):[0-5][0-9]\z/', $value, $date)
+			&& checkdate((int) $date[1], (int) $date[2], 2000)) {
+			return $value;
+		}
+
+		return null;
+	}
+
+	public static function annualClock(int $now): string
+	{
+		global $modSettings;
+
+		try {
+			$timezone = new \DateTimeZone($modSettings['default_timezone'] ?? date_default_timezone_get());
+		}
+		catch (\Exception $e) {
+			$timezone = new \DateTimeZone(date_default_timezone_get());
+		}
+
+		return (new \DateTimeImmutable('@' . $now))->setTimezone($timezone)->format('m-d H:i');
+	}
+
+	public static function annualDateKey(?string $date): int
+	{
+		return (int) str_replace(['-', ' ', ':'], '', $date ?? '');
+	}
+}

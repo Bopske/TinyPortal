@@ -1,8 +1,8 @@
 <?php
 /**
  * @package TinyPortal
- * @version 3.0.5
- * @author tinoest - http://www.tinyportal.net
+ * @version 3.1.0
+ * @author tinoest - https://www.tinyportal.net
  * @founder Bloc
  * @license MPL 2.0
  *
@@ -279,17 +279,14 @@ function template_submitarticle()
 						<br><br>
 					</dd>';
 		}
-		if (allowedTo('admin_forum') || allowedTo('tp_articles')) {
-			echo '
-					<dt><label for="tp_article_publish_from">', $txt['tp-publication-start'], '</label></dt>
-					<dd>
-						<input type="datetime-local" id="tp_article_publish_from" name="tp_article_publish_from" value="', empty($mg['pub_start']) ? '' : date(\TinyPortal\Util::PUBLICATION_DATE_FORMAT, $mg['pub_start']), '">
-					</dd>
-					<dt><label for="tp_article_publish_until">', $txt['tp-publication-end'], '</label></dt>
-					<dd>
-						<input type="datetime-local" id="tp_article_publish_until" name="tp_article_publish_until" value="', empty($mg['pub_end']) ? '' : date(\TinyPortal\Util::PUBLICATION_DATE_FORMAT, $mg['pub_end']), '">
-						<div class="smalltext">', $txt['tp-publication-help'], '</div>
-				</dl>';
+		echo '</dl>';
+		if (\TinyPortal\Article::schedulingEnabled()) {
+			template_tp_publication_schedule(
+				\TinyPortal\Article::publicationSchedule($mg),
+				'tp_article_',
+				\TinyPortal\Article::yearlySchedulingAvailable()
+			);
+			echo '<hr>';
 		}
 	}
 

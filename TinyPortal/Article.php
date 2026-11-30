@@ -1,8 +1,8 @@
 <?php
 /**
  * @package TinyPortal
- * @version 3.0.5
- * @author tinoest - http://www.tinyportal.net
+ * @version 3.1.0
+ * @author tinoest - https://www.tinyportal.net
  * @founder Bloc
  * @license MPL 2.0
  *
@@ -77,7 +77,76 @@ class Article extends Base
 			'featured' => 'int',
 			'pub_start' => 'int',
 			'pub_end' => 'int',
+			'pub_yearly_start' => 'int',
+			'pub_yearly_end' => 'int',
 		];
+	}
+
+	public static function schedulingEnabled(): bool
+	{
+		global $context;
+
+		return !empty($context['TPortal']['use_article_scheduling'] ?? '1');
+	}
+
+	public static function yearlySchedulingAvailable(): bool
+	{
+		global $smcFunc;
+		static $available;
+
+		if ($available === null) {
+			if (!isset($smcFunc['db_list_columns']) && function_exists('db_extend')) {
+				db_extend('packages');
+			}
+			$columns = isset($smcFunc['db_list_columns']) ? $smcFunc['db_list_columns']('{db_prefix}tp_articles') : [];
+			$available = is_array($columns) && in_array('pub_yearly_start', $columns, true)
+				&& in_array('pub_yearly_end', $columns, true);
+		}
+
+		return $available;
+	}
+
+	public static function publicationFilter(string $alias, int $now): string
+	{
+		if (!self::schedulingEnabled()) {
+			return '';
+		}
+
+		$once = "($alias.pub_start = 0 OR $alias.pub_start < $now)
+			AND ($alias.pub_end = 0 OR $alias.pub_end > $now)";
+		if (!self::yearlySchedulingAvailable()) {
+			return " AND $once ";
+		}
+
+		// The alias is fixed by the caller and the clock has a fixed numeric date format.
+		$clock = Publication::annualDateKey(Publication::annualClock($now));
+		$start = $alias . '.pub_yearly_start';
+		$end = $alias . '.pub_yearly_end';
+		return "
+			AND (
+				($start = 0 AND $end = 0 AND $once)
+				OR ($start <> 0 AND $end <> 0 AND (
+					($start < $end AND $clock >= $start AND $clock < $end)
+					OR ($start > $end AND ($clock >= $start OR $clock < $end))
+				))
+			) ";
+	}
+
+	public static function publicationSchedule(array $article): array
+	{
+		if (!isset($article['pub_yearly_start'], $article['pub_yearly_end'])) {
+			unset($article['pub_yearly_start'], $article['pub_yearly_end']);
+			return $article;
+		}
+
+		foreach (['pub_yearly_start', 'pub_yearly_end'] as $field) {
+			if (!empty($article[$field])) {
+				$key = sprintf('%08d', $article[$field]);
+				$article[$field] = substr($key, 0, 2) . '-' . substr($key, 2, 2) . ' ' . substr($key, 4, 2) . ':' . substr($key, 6, 2);
+			}
+		}
+
+		return $article;
 	}
 
 	public static function escapeDisplayTitle(string $title): string
@@ -121,15 +190,7 @@ class Article extends Base
             LEFT JOIN {db_prefix}members AS mem ON (mem.id_member = art.author_id)
             LEFT JOIN {db_prefix}attachments AS a ON (a.id_member = art.author_id AND a.attachment_type != 3)
             LEFT JOIN {db_prefix}tp_variables AS var ON (var.id= art.category)
-            WHERE ' . $where .
-			(
-				!allowedTo('tp_articles') ? '
-                    AND ((art.pub_start = 0 AND art.pub_end = 0)
-                    OR (art.pub_start != 0 AND art.pub_start < ' . $now . ' AND art.pub_end = 0)
-                    OR (art.pub_start = 0 AND art.pub_end != 0 AND art.pub_end > ' . $now . ')
-                    OR (art.pub_start != 0 AND art.pub_end != 0 AND art.pub_end > ' . $now . ' AND art.pub_start < ' . $now . ')) '
-				: ' '
-			),
+            WHERE ' . $where . (is_array($article) || !allowedTo('tp_articles') ? self::publicationFilter('art', $now) : ''),
 			[
 				'page' => $article
 			]
@@ -362,7 +423,7 @@ class Article extends Base
 		}
 	}
 
-	public function getTotalAuthorArticles($author_id, $off = false, $approved = true)
+	public function getTotalAuthorArticles($author_id, $off = false, $approved = true, ?int $publicationTime = null)
 	{
 		$where = '';
 		$num_articles = 0;
@@ -374,11 +435,14 @@ class Article extends Base
 		if ($approved == false) {
 			$where .= ' AND approved = 0 ';
 		}
+		if ($publicationTime !== null) {
+			$where .= self::publicationFilter('art', $publicationTime);
+		}
 
 		$request = $this->dB->db_query(
 			'',
 			'
-            SELECT COUNT(id) AS articles FROM {db_prefix}tp_articles
+            SELECT COUNT(id) AS articles FROM {db_prefix}tp_articles AS art
             WHERE author_id = {int:author}
             ' . $where,
 			[
@@ -408,10 +472,7 @@ class Article extends Base
             WHERE art.off = 0
             ' . $group . '
             AND art.category > 0
-            AND ((art.pub_start = 0 AND art.pub_end = 0)
-            OR (art.pub_start != 0 AND art.pub_start < ' . $now . ' AND art.pub_end = 0)
-            OR (art.pub_start = 0 AND art.pub_end != 0 AND art.pub_end > ' . $now . ')
-            OR (art.pub_start != 0 AND art.pub_end != 0 AND art.pub_end > ' . $now . ' AND art.pub_start < ' . $now . '))
+            ' . self::publicationFilter('art', $now) . '
             AND art. approved = 1
             AND art.frontpage = 1'
 		);
@@ -452,8 +513,8 @@ class Article extends Base
 			'',
 			'
             SELECT id, subject, date, category, author_id, shortname, author
-            FROM {db_prefix}tp_articles
-            WHERE 1=1 AND ' . $where . '
+            FROM {db_prefix}tp_articles AS art
+            WHERE ' . $where . self::publicationFilter('art', time()) . '
             ORDER BY date DESC',
 			[
 				'cat' => $category,

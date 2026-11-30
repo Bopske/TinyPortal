@@ -1,13 +1,13 @@
 (() => {
-	const schedule = document.getElementById('tp_block_publication');
+	const schedule = document.querySelector('[data-tp-publication-form]');
 	if (!schedule) {
 		return;
 	}
 
-	const modes = schedule.querySelectorAll('input[name="tp_block_pub_mode"]');
+	const modes = schedule.querySelectorAll('[data-tp-publication-mode]');
 	const fields = schedule.querySelectorAll('[data-tp-publication]');
 	const updateVisibility = () => {
-		const mode = schedule.querySelector('input[name="tp_block_pub_mode"]:checked').value;
+		const mode = schedule.querySelector('[data-tp-publication-mode]:checked').value;
 		for (const field of fields) {
 			const active = field.dataset.tpPublication === mode;
 			field.hidden = !active;

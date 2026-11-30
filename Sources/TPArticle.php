@@ -1,8 +1,8 @@
 <?php
 /**
  * @package TinyPortal
- * @version 3.0.5
- * @author tinoest - http://www.tinyportal.net
+ * @version 3.1.0
+ * @author tinoest - https://www.tinyportal.net
  * @founder Bloc
  * @license MPL 2.0
  *
@@ -17,6 +17,7 @@
 use TinyPortal\Article as TPArticle;
 use TinyPortal\Block as TPBlock;
 use TinyPortal\Mentions as TPMentions;
+use TinyPortal\Publication as TPPublication;
 use TinyPortal\Util as TPUtil;
 
 if (!defined('SMF')) {
@@ -127,13 +128,10 @@ function articleShowComments()
         AND art.category > 0
         AND art.category IN ({array_int:categories})
         AND art.approved = 1
-        AND art.off = 0
-        AND (art.pub_start = 0 OR art.pub_start < {int:now})
-        AND (art.pub_end = 0 OR art.pub_end > {int:now})';
+        AND art.off = 0' . TPArticle::publicationFilter('art', time());
 	$params = [
 		'type' => 'article_comment',
 		'categories' => tp_searchable_article_categories(),
-		'now' => forum_time(),
 	];
 	if (!$showall || $mylast === 0) {
 		$filter .= ' AND var.datetime > {int:last}';
@@ -341,6 +339,7 @@ function articleEdit()
 
 	$canManagePhp = allowedTo('admin_forum');
 	$canManageArticles = $canManagePhp || allowedTo('tp_articles');
+	$yearlySchedulingAvailable = TPArticle::yearlySchedulingAvailable();
 	$articleId = $_POST['article'] ?? $_GET['article'] ?? '';
 	$where = 0;
 	$storedType = null;
@@ -354,7 +353,9 @@ function articleEdit()
 		$where = (int) $articleId;
 		$request = $smcFunc['db_query'](
 			'',
-			'SELECT author_id, type, locked, date, pub_start, pub_end FROM {db_prefix}tp_articles WHERE id = {int:article_id} LIMIT 1',
+			'SELECT author_id, type, locked, date, pub_start, pub_end'
+			. ($yearlySchedulingAvailable ? ', pub_yearly_start, pub_yearly_end' : '') . '
+			FROM {db_prefix}tp_articles WHERE id = {int:article_id} LIMIT 1',
 			['article_id' => $where]
 		);
 		$existing = $smcFunc['db_fetch_assoc']($request);
@@ -404,14 +405,23 @@ function articleEdit()
 			}
 		}
 
-		$fields = [
-			'pub_start' => 'tp_article_publish_from',
-			'pub_end' => 'tp_article_publish_until',
-		];
-		$submitted = array_intersect_key($_POST, array_flip($fields));
-		if ($submitted !== []) {
+		$scheduleInput = $_POST;
+		if (!array_key_exists('tp_article_pub_mode', $scheduleInput)
+			&& empty($existing['pub_yearly_start']) && empty($existing['pub_yearly_end'])) {
+			foreach (['pub_start' => 'publish_from', 'pub_end' => 'publish_until'] as $field => $legacyField) {
+				if (array_key_exists('tp_article_' . $legacyField, $_POST)) {
+					$scheduleInput['tp_article_pub_mode'] = 'once';
+					$scheduleInput['tp_article_' . $field] = $_POST['tp_article_' . $legacyField];
+				}
+			}
+		}
+
+		if (TPArticle::schedulingEnabled() && array_key_exists('tp_article_pub_mode', $scheduleInput)) {
 			try {
-				$publication = TPUtil::parsePublicationPeriod($submitted, $fields, $existing ?? [], 0);
+				if (!$yearlySchedulingAvailable && $scheduleInput['tp_article_pub_mode'] === 'yearly') {
+					throw new InvalidArgumentException('tp-article-yearly-upgrade');
+				}
+				$publication = TPPublication::parsePublicationSchedule($scheduleInput, TPArticle::publicationSchedule($existing), 'tp_article_');
 			}
 			catch (InvalidArgumentException $e) {
 				if (loadLanguage('TPortalAdmin') == false) {
@@ -420,10 +430,13 @@ function articleEdit()
 				fatal_lang_error($e->getMessage(), false);
 			}
 
-			foreach ($fields as $column => $field) {
-				if (array_key_exists($field, $submitted)) {
-					$article_data[$column] = $publication[$column] ?? 0;
-				}
+			$article_data += [
+				'pub_start' => $publication['pub_start'] ?? 0,
+				'pub_end' => $publication['pub_end'] ?? 0,
+			];
+			if ($yearlySchedulingAvailable) {
+				$article_data['pub_yearly_start'] = TPPublication::annualDateKey($publication['pub_yearly_start']);
+				$article_data['pub_yearly_end'] = TPPublication::annualDateKey($publication['pub_yearly_end']);
 			}
 		}
 	}
@@ -754,6 +767,10 @@ function articleNew()
 	}
 
 	$context['TPortal']['subaction'] = 'submitarticle';
+	if (TPArticle::schedulingEnabled() && (allowedTo('admin_forum') || allowedTo('tp_articles'))) {
+		require_once SOURCEDIR . '/TPPublication.php';
+		tp_load_publication_editor();
+	}
 	if (loadLanguage('TParticle') == false) {
 		loadLanguage('TParticle', 'english');
 	}

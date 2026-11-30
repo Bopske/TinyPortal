@@ -3,8 +3,8 @@
  * install.php
  *
  * @package TinyPortal
- * @version 3.0.6
- * @author IchBin - http://www.tinyportal.net
+ * @version 3.1.0
+ * @author IchBin - https://www.tinyportal.net
  * @founder Bloc
  * @license MPL 2.0
  *
@@ -64,7 +64,7 @@ if ($manual) {
 	$render .= '
 	<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 	<html xmlns="http://www.w3.org/1999/xhtml"><head>
-		<title>TinyPortal - v3.0.6 for SMF2.1 and SMF3.</title>
+		<title>TinyPortal - v3.1.0 for SMF2.1 and SMF3.</title>
 		 <link rel="stylesheet" type="text/css" href="' . $boardurl . '/Themes/default/css/index.css" />
 	</head><body>';
 }
@@ -78,7 +78,7 @@ $render .= '<div id="hidemenow" style="z-index: 200; margin-bottom: 1em; positio
     document.getElementById("hidemenow").style.overflow = "hidden";
     }
 </script>
-<div class="cat_bar" style="position:relative;"><a href="javascript:void(0)" style="position:absolute;top:5px;right:5px;font-weight:bold;color:red;" onclick="closeNav()"><img src="' . $boardurl . '/Themes/default/images/tinyportal/TPdelete2.png" alt="*" /></a><h3 class="catbg">Install/Upgrade TinyPortal v3.0.6 for SMF 2.1.x</h3></div>
+<div class="cat_bar" style="position:relative;"><a href="javascript:void(0)" style="position:absolute;top:5px;right:5px;font-weight:bold;color:red;" onclick="closeNav()"><img src="' . $boardurl . '/Themes/default/images/tinyportal/TPdelete2.png" alt="*" /></a><h3 class="catbg">Install/Upgrade TinyPortal v3.1.0 for SMF 2.1.x</h3></div>
 	<div class="windowbg" style="overflow: auto;">
 		<ul class="normallist" style="line-height: 1.7em;">';
 
@@ -117,6 +117,8 @@ $tables = [
 			['name' => 'featured', 'type' => 'smallint', 'size' => 6, 'default' => 0, ],
 			['name' => 'pub_start', 'type' => 'int', 'size' => 11, 'default' => 0, ],
 			['name' => 'pub_end', 'type' => 'int', 'size' => 11, 'default' => 0, ],
+			['name' => 'pub_yearly_start', 'type' => 'int', 'size' => 11, 'default' => 0, ],
+			['name' => 'pub_yearly_end', 'type' => 'int', 'size' => 11, 'default' => 0, ],
 		],
 		'indexes' => [
 			['type' => 'primary', 'columns' => ['id']],
@@ -295,6 +297,13 @@ foreach ($tables as $table => $col) {
 		// change old column names to newer names
 		if ($table == 'tp_articles') {
 			articleChanges();
+			if ($db_type != 'mysql') {
+				foreach ($col['columns'] as $column) {
+					if (in_array($column['name'], ['pub_yearly_start', 'pub_yearly_end'], true)) {
+						$smcFunc['db_add_column']('{db_prefix}tp_articles', $column);
+					}
+				}
+			}
 			db_extend('extra');
 			if ($db_type == 'mysql' && version_compare($smcFunc['db_get_version'](), '5.6', '>=')) {
 				$request = $smcFunc['db_query'](
@@ -522,7 +531,7 @@ if ($convertaccess) {
 // now we process all settings
 $settings_array = [
 	// KEEP TRACK OF INTERNAL VERSION HERE
-	'version' => '3.0.6',
+	'version' => '3.1.0',
 	'frontpage_title' => '',
 	'showforumfirst' => '0',
 	'hideadminmenu' => '0',
@@ -530,6 +539,7 @@ $settings_array = [
 	'useroundframepanels' => '0',
 	'showcollapse' => '1',
 	'blocks_edithide' => '0',
+	'use_article_scheduling' => '1',
 	'uselangoption' => '0',
 	'use_promote' => '0',
 	'use_groupcolor' => '0',

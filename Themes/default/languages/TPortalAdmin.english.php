@@ -1,6 +1,6 @@
 <?php
 
-// Version: 3.0.6; TPortalAdmin
+// Version: 3.1.0; TPortalAdmin
 
 // Menu
 $txt['tp-adminheader1'] = 'Settings & frontpage';
@@ -473,6 +473,9 @@ $txt['tp-publication-help'] = 'Times use the forum time zone. Leave either field
 $txt['tp-publication-invalid'] = 'Enter a valid publication date and time in the forum time zone.';
 $txt['tp-publication-order'] = 'The publication end must be after the start.';
 $txt['tp-publication-mode'] = 'Publication schedule';
+$txt['tp-use-article-scheduling'] = 'Use article scheduling';
+$txt['tp-use-article-scheduling-desc'] = 'Enable publication schedules for articles. When enabled, you can set a publication period in the article editor. Disabling this option keeps saved schedules and removes their date restrictions.';
+$txt['tp-article-yearly-upgrade'] = 'Run the TinyPortal database upgrade to enable yearly article scheduling.';
 $txt['tp-use-block-scheduling'] = 'Use block scheduling';
 $txt['tp-use-block-scheduling-desc'] = 'Enable publication schedules for blocks. When enabled, you can set a schedule in each block’s settings and TinyPortal will display the block during its scheduled period.';
 $txt['tp-publication-saved'] = 'Saved schedule';
@@ -484,7 +487,7 @@ $txt['tp-publication-yearly'] = 'Repeat every year';
 $txt['tp-publication-yearly-month'] = 'Month';
 $txt['tp-publication-yearly-day'] = 'Day';
 $txt['tp-publication-yearly-time'] = 'Time';
-$txt['tp-publication-yearly-help'] = 'Set both dates and times in the forum time zone. The end may fall in the next year. The block is hidden from the end time onward.';
+$txt['tp-publication-yearly-help'] = 'Set both dates and times in the forum time zone. The end may fall in the next year. Visibility ends at the specified end time.';
 $txt['tp-publication-yearly-invalid'] = 'Choose two different, valid yearly dates and times.';
 
 // Block Types

@@ -1,8 +1,8 @@
 <?php
 /**
  * @package TinyPortal
- * @version 3.0.6
- * @author tinoest - http://www.tinyportal.net
+ * @version 3.1.0
+ * @author tinoest - https://www.tinyportal.net
  * @founder Bloc
  * @license MPL 2.0
  *
@@ -143,89 +143,7 @@ class Block extends Base
 	{
 		global $context;
 
-		if (empty($context['TPortal']['use_block_scheduling'])) {
-			return true;
-		}
-
-		if (isset($settings['pub_yearly_start']) || isset($settings['pub_yearly_end'])) {
-			$start = self::annualPublicationDate($settings['pub_yearly_start'] ?? null);
-			$end = self::annualPublicationDate($settings['pub_yearly_end'] ?? null);
-			if ($start === null || $end === null || $start === $end) {
-				return false;
-			}
-
-			global $modSettings;
-			try {
-				$timezone = new \DateTimeZone($modSettings['default_timezone'] ?? date_default_timezone_get());
-			}
-			catch (\Exception $e) {
-				$timezone = new \DateTimeZone(date_default_timezone_get());
-			}
-
-			$current = (new \DateTimeImmutable('@' . $now))->setTimezone($timezone)->format('m-d H:i');
-			return $start < $end
-				? $current >= $start && $current < $end
-				: $current >= $start || $current < $end;
-		}
-
-		return (!isset($settings['pub_start']) || $settings['pub_start'] < $now)
-			&& (!isset($settings['pub_end']) || $now < $settings['pub_end']);
-	}
-
-	public static function parsePublicationSchedule(array $input, array $stored): array
-	{
-		$annual = [
-			'pub_yearly_start' => $stored['pub_yearly_start'] ?? null,
-			'pub_yearly_end' => $stored['pub_yearly_end'] ?? null,
-		];
-		$mode = $input['tp_block_pub_mode'] ?? null;
-		if ($mode === 'always') {
-			return array_fill_keys(['pub_yearly_start', 'pub_yearly_end', 'pub_start', 'pub_end'], null);
-		}
-
-		if ($mode === 'yearly') {
-			foreach (array_keys($annual) as $setting) {
-				$value = $input['tp_block_' . $setting] ?? null;
-				if (is_array($value)) {
-					$month = $value['month'] ?? null;
-					$day = $value['day'] ?? null;
-					$time = $value['time'] ?? null;
-					$value = is_string($month) && is_string($day) && is_string($time)
-						? $month . '-' . $day . ' ' . $time
-						: null;
-				}
-				$annual[$setting] = self::annualPublicationDate($value);
-			}
-			if ($annual['pub_yearly_start'] === null || $annual['pub_yearly_end'] === null
-				|| $annual['pub_yearly_start'] === $annual['pub_yearly_end']) {
-				throw new \InvalidArgumentException('tp-publication-yearly-invalid');
-			}
-
-			return $annual + ['pub_start' => null, 'pub_end' => null];
-		}
-
-		if ($mode === 'once') {
-			$annual = array_fill_keys(array_keys($annual), null);
-		}
-		elseif ($mode !== null) {
-			throw new \InvalidArgumentException('tp-publication-invalid');
-		}
-
-		return $annual + Util::parsePublicationPeriod($input, [
-			'pub_start' => 'tp_block_pub_start',
-			'pub_end' => 'tp_block_pub_end',
-		], $stored);
-	}
-
-	private static function annualPublicationDate($value): ?string
-	{
-		if (is_string($value)
-			&& preg_match('/\A([0-9]{2})-([0-9]{2}) ([01][0-9]|2[0-3]):[0-5][0-9]\z/', $value, $date)
-			&& checkdate((int) $date[1], (int) $date[2], 2000)) {
-			return $value;
-		}
-
-		return null;
+		return empty($context['TPortal']['use_block_scheduling']) || Publication::isPublished($settings, $now);
 	}
 
 	public static function isExecutableBlockType(int $type): bool

@@ -1,8 +1,8 @@
 <?php
 /**
  * @package TinyPortal
- * @version 3.0.6
- * @author IchBin - http://www.tinyportal.net
+ * @version 3.1.0
+ * @author IchBin - https://www.tinyportal.net
  * @founder Bloc
  * @license MPL 2.0
  *
@@ -17,6 +17,7 @@
 use TinyPortal\Admin as TPAdmin;
 use TinyPortal\Article as TPArticle;
 use TinyPortal\Block as TPBlock;
+use TinyPortal\Publication as TPPublication;
 use TinyPortal\Util as TPUtil;
 
 if (!defined('SMF')) {
@@ -147,6 +148,11 @@ function TPortalAdmin()
 			if ($_GET['sa'] == 'addarticle_html') {
 				TPwysiwyg_setup();
 			}
+		}
+		if (in_array(substr($subAction, 0, 11), ['editarticle', 'addarticle_'], true) && TPArticle::schedulingEnabled()
+			&& (allowedTo('admin_forum') || allowedTo('tp_articles'))) {
+			require_once SOURCEDIR . '/TPPublication.php';
+			tp_load_publication_editor();
 		}
 		do_subaction($tpsub);
 	}
@@ -1627,7 +1633,7 @@ function do_postchecks()
 					$checkboxes = ['allow_guestnews', 'forumposts_author', 'forumposts_date', 'forumposts_views', 'forumposts_replies', 'forumposts_avatar', 'use_attachment'];
 					break;
 				case 'artsettings':
-					$checkboxes = ['use_wysiwyg', 'use_dragdrop', 'hide_editarticle_link', 'print_articles', 'allow_links_article_comments', 'hide_article_facebook', 'hide_article_twitter', 'hide_article_reddit', 'hide_article_digg', 'hide_article_delicious', 'hide_article_stumbleupon'];
+					$checkboxes = ['use_wysiwyg', 'use_dragdrop', 'use_article_scheduling', 'hide_editarticle_link', 'print_articles', 'allow_links_article_comments', 'hide_article_facebook', 'hide_article_twitter', 'hide_article_reddit', 'hide_article_digg', 'hide_article_delicious', 'hide_article_stumbleupon'];
 					break;
 				case 'panels':
 					if ($panelTab === null || $panelTab === 'general') {
@@ -1729,7 +1735,7 @@ function do_postchecks()
 					$updateArray[$setting] = $setting === 'SSI_board' && !$ids ? '0' : implode(',', $ids);
 				}
 			}
-			updateTPSettings($updateArray);
+			updateTPSettings($updateArray, $from === 'artsettings' && !isset($context['TPortal']['use_article_scheduling']));
 			return $panelTab === null ? $from : 'panels;panel_tab=' . $panelTab;
 		}
 		// categories
@@ -2675,7 +2681,7 @@ function do_postchecks()
 			$blockSettings = json_decode($block['settings'], true) ?? [];
 			if (!empty($context['TPortal']['use_block_scheduling'])) {
 				try {
-					$publication = TPBlock::parsePublicationSchedule($_POST, $blockSettings);
+					$publication = TPPublication::parsePublicationSchedule($_POST, $blockSettings, 'tp_block_');
 				}
 				catch (InvalidArgumentException $e) {
 					fatal_lang_error($e->getMessage(), false);

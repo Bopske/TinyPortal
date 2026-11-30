@@ -1,8 +1,8 @@
 <?php
 /**
  * @package TinyPortal
- * @version 3.0.5
- * @author IchBin - http://www.tinyportal.net
+ * @version 3.1.0
+ * @author IchBin - https://www.tinyportal.net
  * @founder Bloc
  * @license MPL 2.0
  *
@@ -2022,10 +2022,7 @@ function art_recentitems($max = 5, $type = 'date')
 			SELECT art.id, art.date, art.subject, art.views, art.rating, art.comments
 			FROM {db_prefix}tp_articles as art
 			WHERE art.off = {int:off} and art.approved = {int:approved}
-			AND ((art.pub_start = 0 AND art.pub_end = 0)
-				OR (art.pub_start != 0 AND art.pub_start < ' . $now . ' AND art.pub_end = 0)
-				OR (art.pub_start = 0 AND art.pub_end != 0 AND art.pub_end > ' . $now . ')
-				OR (art.pub_start != 0 AND art.pub_end != 0 AND art.pub_end > ' . $now . ' AND art.pub_start < ' . $now . '))
+			' . TPArticle::publicationFilter('art', $now) . '
 			ORDER BY {raw:orderby} DESC LIMIT {int:limit}',
 		[
 			'off' => 0, 'approved' => 1, 'orderby' => $orderby, 'limit' => $max,
@@ -2599,13 +2596,14 @@ function tp_profile_articles($member_id)
 	}
 
 	// get all articles written by member
-	$max = $tpArticle->getTotalAuthorArticles($member_id, false, true);
+	$publicationTime = allowedTo('tp_articles') || (int) $member_id === (int) $context['user']['id'] ? null : time();
+	$max = $tpArticle->getTotalAuthorArticles($member_id, false, true, $publicationTime);
 
 	// get all not approved articles
-	$max_approve = $tpArticle->getTotalAuthorArticles($member_id, false, false);
+	$max_approve = $tpArticle->getTotalAuthorArticles($member_id, false, false, $publicationTime);
 
 	// get all articles currently being off
-	$max_off = $tpArticle->getTotalAuthorArticles($member_id, true, true);
+	$max_off = $tpArticle->getTotalAuthorArticles($member_id, true, true, $publicationTime);
 
 	$context['TPortal']['all_articles'] = $max;
 	$context['TPortal']['approved_articles'] = $max_approve;
@@ -2618,6 +2616,7 @@ function tp_profile_articles($member_id)
 			art.author_id as authorID, art.category, art.locked
 		FROM {db_prefix}tp_articles AS art
 		WHERE art.author_id = {int:auth}
+		' . ($publicationTime === null ? '' : TPArticle::publicationFilter('art', $publicationTime)) . '
 		ORDER BY art.{raw:sort} {raw:sorter} LIMIT {int:limit} OFFSET {int:start}',
 		['auth' => $member_id,
 			'sort' => $sorting,

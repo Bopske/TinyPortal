@@ -1,8 +1,8 @@
 <?php
 /**
  * @package TinyPortal
- * @version 3.0.6
- * @author IchBin - http://www.tinyportal.net
+ * @version 3.1.0
+ * @author IchBin - https://www.tinyportal.net
  * @founder Bloc
  * @license MPL 2.0
  *
@@ -634,7 +634,8 @@ function editBlock($block_id = 0)
 	$context['sub_template'] = 'editblock';
 
 	if (!empty($context['TPortal']['use_block_scheduling'])) {
-		$context['html_headers'] .= '<script defer src="' . $settings['default_theme_url'] . '/scripts/tinyportal/TPBlockSchedule.js?' . TPVERSION . '"></script>';
+		require_once SOURCEDIR . '/TPPublication.php';
+		tp_load_publication_editor();
 	}
 	loadtemplate('TPBlockLayout');
 }

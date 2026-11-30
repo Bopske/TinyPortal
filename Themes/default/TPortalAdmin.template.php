@@ -1,8 +1,8 @@
 <?php
 /**
  * @package TinyPortal
- * @version 3.0.6
- * @author IchBin - http://www.tinyportal.net
+ * @version 3.1.0
+ * @author IchBin - https://www.tinyportal.net
  * @founder Bloc
  * @license MPL 2.0
  *
@@ -1461,6 +1461,16 @@ function template_artsettings()
 					</dt>
 					<dd>
 						<input type="number" name="tp_image_max_size" id="tp_imagemaxsize" value="' . $context['TPortal']['image_max_size'] . '" style="width: 6em" maxlength="4"> ' . $txt['tp-kb'] . '
+					</dd>
+				</dl>
+				<hr>
+				<dl class="settings">
+					<dt>
+						<a href="', $scripturl, '?action=helpadmin;help=tp-use-article-scheduling-desc" onclick="return reqOverlayDiv(this.href);">
+						<span class="tptooltip" title="', $txt['help'], '"></span></a><label for="tp_use_article_scheduling">', $txt['tp-use-article-scheduling'], '</label>
+					</dt>
+					<dd>
+						<input type="checkbox" id="tp_use_article_scheduling" name="tp_use_article_scheduling" value="1"', \TinyPortal\Article::schedulingEnabled() ? ' checked' : '', '>
 					</dd>
 				</dl>
 				<hr>
