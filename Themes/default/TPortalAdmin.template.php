@@ -366,6 +366,8 @@ function template_frontpage()
 					</dd>
 				</dl>
 				<hr>
+				<details class="clearthefloat">
+					<summary><strong>', $txt['tp-frontpage-section-layout'], '</strong></summary>
 				<div><strong>', $txt['tp-frontpage_layout'], '</strong></div>
 				<div>
 					<div class="tp_artlayoutfp"><input type="radio" id="tp_frontpage_layout1" name="tp_frontpage_layout" value="1" ' ,
@@ -434,7 +436,10 @@ function template_frontpage()
 				<span class="tptooltip" title="', $txt['help'], '"></span></a>', $txt['reset_custom_template_layout'] ,'</h4>
 				<textarea class="tp_customlayout" name="tp_frontpage_template">' . $context['TPortal']['frontpage_template'] . '</textarea>
 			</div>
-			<hr>
+				</details>
+				<hr>
+				<details class="clearthefloat">
+					<summary><strong>', $txt['tp-frontpage-section-articles'], '</strong></summary>
 				<dl class="settings">
 					<dt>
 						<label for="tp_frontpage_limit">', $txt['tp-numberofposts'], '</label>
@@ -459,8 +464,10 @@ function template_frontpage()
 						</select>
 					</dd>
 				</dl>
+				</details>
 				<hr>
-				<span class="font-strong">' . $txt['tp-boardnewsoptions'] . '</span>
+				<details class="clearthefloat">
+					<summary><strong>', $txt['tp-frontpage-section-forum-topics'], '</strong></summary>
 				<dl class="settings">
 					<dt>
 						<a href="', $scripturl, '?action=helpadmin;help=tp-allowguestsdesc" onclick="return reqOverlayDiv(this.href);">
@@ -498,7 +505,7 @@ function template_frontpage()
 					</dd>
 				</dl>
 				<span class="font-strong">' . $txt['tp-details'] . '</span>
-				<dl class="tp_title settings">
+				<dl class="settings">
 					<dt>
 						<a href="', $scripturl, '?action=helpadmin;help=tp-forumposts_avatardesc" onclick="return reqOverlayDiv(this.href);">
 						<span class="tptooltip" title="', $txt['help'], '"></span></a><label for="tp_forumposts_avatar">', $txt['tp-forumposts_avatar'], '</label>
@@ -539,7 +546,7 @@ function template_frontpage()
 					</dd>
 				</dl>
 				<span class="font-strong">' . $txt['tp-others'] . '</span>
-				<dl class="tp_title settings">
+				<dl class="settings">
 					<dt>
 						<label for="tp_boardnews_divheader">' . $txt['tp-boardnews_divheader'] . '</label>
 					</dt>
@@ -570,6 +577,7 @@ function template_frontpage()
 						</select>
 					</dd>
 				</dl>
+				</details>
 				<input type="submit" class="button" name="' . $txt['tp-send'] . '" value="' . $txt['tp-send'] . '">
 			</div>
 		</div>
@@ -700,9 +708,18 @@ function template_editcategory()
 					<dd>
 						<input type="number" id="tp_category_articlecount" name="tp_category_articlecount" value="' , empty($mg['articlecount']) ? $context['TPortal']['frontpage_limit'] : $mg['articlecount']  , '" style="width: 6em">
 					</dd>
+					<dt>
+						<label for="tp_category_showchild1">', $txt['tp-showchilds'], '</label>
+					</dt>
+					<dd>
+						<input type="radio" name="tp_category_showchild" id="tp_category_showchild1" value="1"' , (isset($mg['showchild']) && $mg['showchild'] == 1) ? ' checked="checked"' : '' , '>' , $txt['tp-yes'] , '
+						<input type="radio" name="tp_category_showchild" id="tp_category_showchild0" value="0"' , ((isset($mg['showchild']) && $mg['showchild'] == 0) || !isset($mg['showchild'])) ? ' checked="checked"' : '' , '>' , $txt['tp-no'] , '
+					</dd>
 				</dl>
 				<input type="submit" class="button floatnone" name="' . $txt['tp-send'] . '" value="' . $txt['tp-send'] . '">
 				<hr>
+				<details class="clearthefloat">
+					<summary><strong>', $txt['tp-block-section-appearance'], '</strong></summary>
 				<div>
 					<div><strong>', $txt['tp-catlayouts'], '</strong></div>
 
@@ -777,15 +794,7 @@ function template_editcategory()
 					<span class="tptooltip" title="', $txt['help'], '"></span></a>', $txt['reset_custom_template_layout'] ,'</h4>
 					<textarea class="tp_customlayout" name="tp_category_value9">' . $mg['value9'] . '</textarea><br><br>
 				</div>
-				<hr>
 				<dl class="tp_title settings">
-					<dt>
-						<label for="tp_category_showchild1">', $txt['tp-showchilds'], '</label>
-					</dt>
-					<dd>
-						<input type="radio" name="tp_category_showchild" id="tp_category_showchild1" value="1"' , (isset($mg['showchild']) && $mg['showchild'] == 1) ? ' checked="checked"' : '' , '>' , $txt['tp-yes'] , '
-						<input type="radio" name="tp_category_showchild" id="tp_category_showchild0" value="0"' , ((isset($mg['showchild']) && $mg['showchild'] == 0) || !isset($mg['showchild'])) ? ' checked="checked"' : '' , '>' , $txt['tp-no'] , '<br><br>
-					</dd>
 					<dt>
 						<strong>', $txt['tp-allpanels'], '</strong>
 					</dt>
@@ -826,9 +835,13 @@ function template_editcategory()
 						' . (($context['TPortal']['adminbottompanel'] !== '1') ? ' ' . $txt['tp-paneloff'] . '' : '<input type="checkbox" id="tp_category_bottompanel" name="tp_category_bottompanel" value="1"' . (!empty($mg['bottompanel']) ? ' checked="checked"' : '') . ' />') . '
 					</dd>
 				</dl>
+				</details>
+				<hr>
+				<details class="clearthefloat">
+					<summary><strong>', $txt['tp-block-section-visibility'], '</strong></summary>
 				<dl class="tp_title settings">
 					<dt>
-						<span class="font-strong">' . $txt['tp-allowedgroups'] . '</span>
+						' . $txt['tp-allowedgroups'] . '
 					</dt>
 					<dd>
 						<div class="tp_largelist2">';
@@ -850,6 +863,7 @@ function template_editcategory()
 						<input type="hidden" name="tp_catgroup-2" value="' . $mg['id'] . '">
 					</dd>
 				</dl>
+				</details>
 				<input type="submit" class="button" name="' . $txt['tp-send'] . '" value="' . $txt['tp-send'] . '">
 			</div>
 		</div>
@@ -2436,7 +2450,9 @@ function template_blockoverview()
 	$groups = $context['TPmembergroups'] ?? [];
 	$groupIds = array_column($groups, 'id');
 	$groupCount = count($groupIds);
-	$escape = static fn ($value) => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+	$escape = static function ($value) {
+		return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+	};
 
 	echo '
 		<div class="cat_bar"><h3 class="catbg">', $txt['tp-blockoverview'], '</h3></div>

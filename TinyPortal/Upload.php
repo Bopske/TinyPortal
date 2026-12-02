@@ -11,7 +11,7 @@
  * author: tinoest - https://tinoest.co.uk
  * license: BSD-3-Clause
  *
- * @version 3.0.5
+ * @version 3.1.0
  *
  */
 
@@ -150,7 +150,7 @@ class Upload
 		if (function_exists('finfo_open')) {
 			$finfo = finfo_open(FILEINFO_MIME);
 			$mime_type = finfo_file($finfo, $filename);
-			finfo_close($finfo);
+			unset($finfo);
 		}
 		elseif (function_exists('mime_content_type')) {
 			$mime_type = mime_content_type($filename);
@@ -300,7 +300,7 @@ class Upload
 		$prefix = preg_replace('/[^a-z0-9_-]/i', '', $prefix);
 
 		if ($prefix === null) {
-			imagedestroy($image);
+			unset($image);
 			$this->set_error(202);
 			return false;
 		}
@@ -341,13 +341,13 @@ class Upload
 			}
 		}
 		catch (\Throwable $e) {
-			imagedestroy($image);
+			unset($image);
 			$this->set_error(202);
 			return false;
 		}
 
 		if ($handle !== true) {
-			imagedestroy($image);
+			unset($image);
 			$this->set_error(202);
 			return false;
 		}
@@ -373,7 +373,7 @@ class Upload
 				$success = false;
 		}
 
-		imagedestroy($image);
+		unset($image);
 
 		// Verify that GD actually wrote a non-empty image of the
 		// expected type before returning its filename.

@@ -17,7 +17,7 @@
  *
  */
 
-define('TP_MINIMUM_PHP_VERSION', '6.9.9');
+define('TP_MINIMUM_PHP_VERSION', '7.3.0');
 
 global $smcFunc, $db_prefix, $modSettings, $existing_tables, $boardurl, $db_type, $boarddir, $render, $context;
 $manual = false;
@@ -41,7 +41,7 @@ elseif (!defined('SMF')) {
 }
 
 if ((!function_exists('version_compare') || version_compare(TP_MINIMUM_PHP_VERSION, PHP_VERSION, '>'))) {
-	die('<strong>Install Error:</strong> - please install a version of php greater than ' . TP_MINIMUM_PHP_VERSION);
+	die('<strong>Install Error:</strong> - please install PHP version ' . TP_MINIMUM_PHP_VERSION . ' or later.');
 }
 
 // make sure we avoid timeouts
@@ -1233,7 +1233,7 @@ function updateBlocks()
 		'',
 		'
 		SELECT id, type, settings FROM {db_prefix}tp_blocks
-		WHERE 1=1',
+		WHERE 1=1'
 	);
 
 	if ($smcFunc['db_num_rows']($request) > 0) {

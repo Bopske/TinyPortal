@@ -4,6 +4,13 @@
 		return;
 	}
 
+	const section = schedule.closest('details');
+	if (section) {
+		schedule.addEventListener('invalid', () => {
+			section.open = true;
+		}, true);
+	}
+
 	const modes = schedule.querySelectorAll('[data-tp-publication-mode]');
 	const fields = schedule.querySelectorAll('[data-tp-publication]');
 	const updateVisibility = () => {

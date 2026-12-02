@@ -272,7 +272,9 @@ function adminBlocks()
 		$blocks = $tpBlock->getBlocks();
 		$context['TPortal']['copyblocks'] = $canManageCodeBlocks ? $blocks : array_filter(
 			$blocks,
-			static fn (array $block): bool => !TPBlock::isExecutableBlockType((int) $block['type'])
+			static function (array $block): bool {
+				return !TPBlock::isExecutableBlockType((int) $block['type']);
+			}
 		);
 	}
 
@@ -495,6 +497,7 @@ function editBlock($block_id = 0)
 		$acc2 = explode(',', $row['display']);
 		$set = json_decode($row['settings'], true) ?? [];
 		$context['TPortal']['blockedit'] = $row + $set;
+		$context['TPortal']['block_edit_panels'] = $tpBlock->getBlockBar();
 		$context['TPortal']['blockedit']['display2'] = $context['TPortal']['blockedit']['display'];
 		$context['TPortal']['blockedit']['body'] = $row['body'];
 		unset($context['TPortal']['blockedit']['display']);
@@ -552,7 +555,7 @@ function editBlock($block_id = 0)
 			$context['TPortal']['blockedit']['langfiles'] = [];
 			$lang = explode('|', $context['TPortal']['blockedit']['lang']);
 			$num = count($lang);
-			for ($i = 0; $i < $num; $i = $i + 2) {
+			for ($i = 0; $i + 1 < $num; $i = $i + 2) {
 				$context['TPortal']['blockedit']['langfiles'][$lang[$i]] = $lang[$i + 1];
 			}
 		}
@@ -560,7 +563,7 @@ function editBlock($block_id = 0)
 		$context['TPortal']['blockcodes'] = TPcollectSnippets();
 		get_catnames();
 		get_grps();
-		get_langfiles();
+		$context['TPortal']['block_title_languages'] = getBlockTitleLanguages();
 		get_boards();
 		get_articles();
 		tp_getDLcats();

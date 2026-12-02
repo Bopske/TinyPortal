@@ -129,6 +129,10 @@ function TPortalAdmin()
 
 		call_user_func_array($subActions[$subAction][1], $subActions[$subAction][2]);
 	}
+	elseif ($subAction === 'addarticle') {
+		$categoryId = TPUtil::filter('cu', 'get', 'int');
+		redirectexit('action=tpadmin;sa=addarticle_html' . ($categoryId > 0 ? ';cu=' . $categoryId : ''));
+	}
 	elseif (isset($_GET['sa'])) {
 		$context['TPortal']['subaction'] = $tpsub = $_GET['sa'];
 		if (substr($_GET['sa'], 0, 11) == 'editarticle') {
@@ -1475,7 +1479,7 @@ function do_articles()
 
 function do_admin($tpsub = 'overview')
 {
-	global $context, $txt, $scripturl;
+	global $context, $txt, $scripturl, $settings;
 
 	get_boards();
 	$context['TPortal']['SSI_boards'] = explode(',', $context['TPortal']['SSI_board']);
@@ -1496,6 +1500,7 @@ function do_admin($tpsub = 'overview')
 		}
 		elseif ($tpsub == 'frontpage') {
 			TPadd_linktree($scripturl . '?action=tpadmin;sa=frontpage', $txt['tp-frontpage']);
+			$context['html_headers'] .= '<script defer src="' . $settings['default_theme_url'] . '/scripts/tinyportal/TPFrontpageSettings.js?' . TPVERSION . '"></script>';
 		}
 
 		isAllowedTo('tp_settings');
@@ -2706,7 +2711,13 @@ function do_postchecks()
 
 			$tpgroups = [];
 			$access = [];
-			$lang = [];
+			$titleLanguages = getBlockTitleLanguages();
+			$translatedTitles = [];
+			foreach (array_chunk(explode('|', $block['lang']), 2) as $translation) {
+				if (isset($translation[1]) && $translation[0] !== '') {
+					$translatedTitles[$translation[0]] = $translation[1];
+				}
+			}
 			$typechange = false;
 
 			foreach ($_POST as $what => $value) {
@@ -2745,7 +2756,7 @@ function do_postchecks()
 										$value = $code['code'];
 									}
 									else {
-										$separator = $value === '' || str_ends_with($value, "\n") ? '' : "\n";
+										$separator = $value === '' || substr($value, -1) === "\n" ? '' : "\n";
 										$value .= $separator . $code['code'];
 									}
 								}
@@ -2849,8 +2860,9 @@ function do_postchecks()
 					}
 				}
 				elseif (substr($what, 0, 8) == 'tp_lang_') {
-					if (substr($what, 8) != '') {
-						$lang[] = substr($what, 8) . '|' . ($canManageCodeBlocks ? $value : htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false));
+					$titleLanguage = substr($what, 8);
+					if (isset($titleLanguages[$titleLanguage]) && is_string($value)) {
+						$translatedTitles[$titleLanguage] = $canManageCodeBlocks ? $value : htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
 					}
 				}
 				elseif (substr($what, 0, 18) == 'tp_userbox_options') {
@@ -2875,6 +2887,11 @@ function do_postchecks()
 					$themebox[] = $theme . '|' . $value . '|' . $tpath;
 				}
 			}
+			$lang = [];
+			foreach ($translatedTitles as $titleLanguage => $translatedTitle) {
+				$lang[] = $titleLanguage . '|' . $translatedTitle;
+			}
+
 			// construct the access++
 			$smcFunc['db_query'](
 				'',
@@ -2917,6 +2934,12 @@ function do_postchecks()
 				tp_createthumb($context['TPortal']['image_upload_path'] . $name, 50, 50, $context['TPortal']['image_upload_path'] . 'thumbs/thumb_' . $name);
 			}
 
+			$panel = $_POST['tp_block_panel'] ?? null;
+			$panelId = is_string($panel) ? $tpBlock->getBlockBarId($panel) : false;
+			if ($panelId !== false && $panelId !== (int) $block['bar']) {
+				$tpBlock->updateBlock($where, ['bar' => $panelId]);
+			}
+
 			updateTPSettings($updateArray);
 
 			redirectexit('action=tpadmin&amp;sa=editblock&amp;id=' . $where . ';' . $context['session_var'] . '=' . $context['session_id']);
@@ -2945,6 +2968,16 @@ function get_langfiles()
 			$context['TPortal']['langfiles'][$l] = $ln['name'];
 		}
 	}
+}
+
+function getBlockTitleLanguages(): array
+{
+	global $context;
+
+	get_langfiles();
+	$languages = $context['TPortal']['langfiles'];
+
+	return count($languages) > 1 ? $languages : [];
 }
 
 function get_catlayouts()

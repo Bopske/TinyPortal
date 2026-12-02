@@ -36,6 +36,9 @@ function template_submitarticle()
 		$context['TPortal']['category_name'] = $txt['tp-uncategorised'];
 	}
 
+	$articleSubaction = $context['TPortal']['subaction'] ?? '';
+	$useEditSections = $articleSubaction === 'editarticle' || strpos($articleSubaction, 'addarticle_') === 0;
+
 	$action = 'tportal;sa=savearticle';
 	if (allowedTo('admin_forum') || allowedTo('tp_articles')) {
 		$action = 'tpadmin';
@@ -281,16 +284,30 @@ function template_submitarticle()
 		}
 		echo '</dl>';
 		if (\TinyPortal\Article::schedulingEnabled()) {
+			if ($useEditSections) {
+				echo '
+				<hr>
+				<details class="clearthefloat">
+					<summary><strong>', $txt['tp-publication-mode'], '</strong></summary>';
+			}
 			template_tp_publication_schedule(
 				\TinyPortal\Article::publicationSchedule($mg),
 				'tp_article_',
 				\TinyPortal\Article::yearlySchedulingAvailable()
 			);
-			echo '<hr>';
+			if ($useEditSections) {
+				echo '</details>';
+			}
 		}
 	}
 
 	if (allowedTo('admin_forum') || allowedTo('tp_articles')) {
+		if ($useEditSections) {
+			echo '
+				<hr>
+				<details class="clearthefloat">
+					<summary><strong>', $txt['tp-block-section-appearance'], '</strong></summary>';
+		}
 		echo '
 					<dl class="tp_title settings">
 						<dt>
@@ -330,18 +347,29 @@ function template_submitarticle()
 						<dd>
 						<input type="file" name="tp_article_illupload" ' . template_tp_image_upload_attributes() . '>
 					</dd>
-				</dl>
-				<input type="submit" class="button" name="' . $txt['tp-send'] . '" value="' . $txt['tp-send'] . '" >';
+				</dl>';
+		if ($useEditSections) {
+			echo '</details>';
+		}
+
 		$opts = ['', 'date', 'title', 'author', 'linktree', 'top', 'cblock', 'rblock', 'lblock', 'bblock', 'tblock', 'lbblock', 'category', 'catlist', 'comments', 'commentallow', 'commentupshrink', 'views', 'rating', 'ratingallow', 'nolayer', 'avatar', 'inherit', 'social', 'nofrontsetting'];
 		$tmp = explode(',', $mg['options']);
 		$options = [];
 		foreach ($tmp as $tp => $val) {
 			$options[$val] = 1;
 		}
-		echo '
-				<hr>
+		echo '<hr>';
+		if ($useEditSections) {
+			echo '
+				<details class="clearthefloat">
+					<summary><strong>', $txt['tp-articleoptions'], '</strong></summary>';
+		}
+		else {
+			echo '
 				<div>
-					<span class="font-strong">' . $txt['tp-articleoptions'] . '</span>
+					<span class="font-strong">', $txt['tp-articleoptions'], '</span>';
+		}
+		echo '
 					<div class="article-details">';
 		// article details options
 		echo '
@@ -442,7 +470,7 @@ function template_submitarticle()
 						' , $txt['tp-articleheaders'] , '<br>
 						<textarea id="tp_article_headers" rows="5" cols="40"', $codeReadOnly ? ' readonly' : ' name="tp_article_headers"', '>', htmlspecialchars((string) $mg['headers'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), '</textarea>
 					</div>
-				</div><br>
+				</div>', $useEditSections ? '</details>' : '</div>', '<br>
 			<input type="submit" class="button" name="' . $txt['tp-send'] . '" value="' . $txt['tp-send'] . '" >';
 	}
 	elseif (!$codeReadOnly) {

@@ -1,7 +1,7 @@
 <?php
 /**
  * @package TinyPortal
- * @version 3.0.5
+ * @version 3.1.0
  * @author IchBin - https://www.tinyportal.net
  * @founder Bloc
  * @license MPL 2.0
@@ -129,7 +129,7 @@ function TPShoutPost()
 
 	isAllowedTo('tp_can_shout');
 
-	if (!empty($_POST['tp_shout']) && !empty($_POST['tp-shout-name'])) {
+	if (is_string($_POST['tp_shout'] ?? null) && $_POST['tp_shout'] !== '' && !empty($_POST['tp-shout-name'])) {
 		// Check the session id.
 		checkSession('post');
 
@@ -137,7 +137,7 @@ function TPShoutPost()
 			require_once $sourcedir . '/Subs-Post.php';
 		}
 
-		$shout = $smcFunc['htmlspecialchars'](substr($_POST['tp_shout'], 0, $context['TPortal']['shoutbox_maxlength']));
+		$shout = $smcFunc['htmlspecialchars']($smcFunc['substr']($_POST['tp_shout'], 0, $context['TPortal']['shoutbox_maxlength']));
 		preparsecode($shout);
 
 		// collect the color for shoutbox
@@ -927,7 +927,7 @@ function TPShoutAdmin()
 			}
 			elseif (substr($what, 0, 16) == 'tp_shoutbox_item') {
 				$val = substr($what, 16);
-				$bshout = $smcFunc['htmlspecialchars'](substr($value, 0, $context['TPortal']['shoutbox_maxlength']));
+				$bshout = $smcFunc['htmlspecialchars']($smcFunc['substr']($value, 0, $context['TPortal']['shoutbox_maxlength']));
 				preparsecode($bshout);
 				$bshout = str_ireplace(['<br />', '<br>', '<br/>'], "\r\n", $bshout);
 				$smcFunc['db_query'](

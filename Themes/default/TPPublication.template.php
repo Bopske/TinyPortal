@@ -66,7 +66,6 @@ function template_tp_publication_schedule(array $stored, string $prefix, bool $a
 	}
 
 	echo '
-				<hr>
 				<div data-tp-publication-form>
 					<div class="infobox">
 						<strong>', $txt['tp-publication-saved'], '</strong> ', $txt['tp-publication-' . $publicationMode];
