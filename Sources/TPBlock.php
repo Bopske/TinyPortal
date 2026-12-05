@@ -26,10 +26,6 @@ function TPBlockInit()
 {
 	global $context, $txt;
 
-	if (loadLanguage('TPmodules') == false) {
-		loadLanguage('TPmodules', 'english');
-	}
-
 	if (loadLanguage('TPortalAdmin') == false) {
 		loadLanguage('TPortalAdmin', 'english');
 	}

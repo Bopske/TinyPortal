@@ -670,7 +670,7 @@ function template_editcategory()
 					</dt>
 					<dd>
 						<select name="tp_category_value2" id="tp_category_value2" style="max-width:100%;">
-							<option value="0"' , $mg['value2'] == 0 || $mg['value2'] == '9999' ? ' selected="selected"' : '' , '>' , $txt['tp-noname'] , '</option>';
+							<option value="0"' , $mg['value2'] == 0 || $mg['value2'] == '9999' ? ' selected="selected"' : '' , '>' , $txt['tp-tportaladmin-noname'] , '</option>';
 	foreach ($context['TPortal']['editcats'] as $b => $parent) {
 		if ($parent['id'] != $mg['id']) {
 			echo '
@@ -1003,7 +1003,7 @@ function template_articles()
 				<div class="tp_admflexbox">
 				<div class="tp_admfirst">
 					<div class="tp_pos">' , $context['TPortal']['sort'] == 'parse' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-position'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-position'] . '" href="' . $scripturl . '?action=tpadmin;sa=articles;cu=' . $context['TPortal']['categoryID'] . ';sort=parse">' , $txt['tp-pos'] , '</a></div>
-					<div class="tp_name float-items">' , $context['TPortal']['sort'] == 'subject' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-subject'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-subject'] . '" href="' . $scripturl . '?action=tpadmin;sa=articles;cu=' . $context['TPortal']['categoryID'] . ';sort=subject">' , $txt['tp-arttitle'] , '</a></div>
+					<div class="tp_name float-items">' , $context['TPortal']['sort'] == 'subject' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-subject'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-subject'] . '" href="' . $scripturl . '?action=tpadmin;sa=articles;cu=' . $context['TPortal']['categoryID'] . ';sort=subject">' , $txt['tp-title'] , '</a></div>
 					<div class="tp_author title-admin-area float-items"> ' , $context['TPortal']['sort'] == 'author_id' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-author'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-author'] . '" href="' . $scripturl . '?action=tpadmin;sa=articles;cu=' . $context['TPortal']['categoryID'] . ';sort=author_id">' , $txt['tp-author'] , '</a></div>
 					<div class="tp_date title-admin-area float-items"> ' , $context['TPortal']['sort'] == 'date' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-date'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-date'] . '" href="' . $scripturl . '?action=tpadmin;sa=articles;cu=' . $context['TPortal']['categoryID'] . ';sort=date">' , $txt['tp-date'] , '</a></div>
 					<div class="tp_articleopts title-admin-area float-items tpleft">
@@ -1060,7 +1060,7 @@ function template_articles()
 								<div class="show-on-responsive">' . $txt['tp-editarticleoptions2'] . '</div>
 								<div class="size-on-responsive">
 									<img class="toggleActive tp_cursor_pointer" id="artActive' . $alink['id'] . '" title="' . $txt['tp-activate'] . '" src="' . $settings['tp_images_url'] . '/TPactive' , $alink['off'] == '1' ? '1' : '2' , '.png" alt="' . $txt['tp-activate'] . '"  />
-									<a href="',$scripturl, '?page=',$alink['id'],'"><img title="' . $txt['tp-preview'] . '" src="' . $settings['tp_images_url'] . '/TPfilter.png" alt="" /></a>
+									<a href="',$scripturl, '?page=',$alink['id'],'"><img title="' . $txt['tp-viewarticle'] . '" src="' . $settings['tp_images_url'] . '/TPfilter.png" alt="" /></a>
 									' , $alink['locked'] == 0 ?
 									'<a href="' . $scripturl . '?action=tpadmin;sa=editarticle;article=' . $alink['id'] . '"><img title="' . $txt['tp-edit'] . '" src="' . $settings['tp_images_url'] . '/TPconfig_sm.png" alt="' . $txt['tp-edit'] . '"  /></a>' : '<img title="' . $txt['tp-islocked'] . '" src="' . $settings['tp_images_url'] . '/TPconfig_sm2.png" alt="' . $txt['tp-islocked'] . '"  />' , '
 									<img class="toggleSticky tp_cursor_pointer" id="artSticky' . $alink['id'] . '" title="' . $txt['tp-setsticky'] . '" src="' . $settings['tp_images_url'] . '/TPsticky' , $alink['sticky'] == '1' ? '1' : '2' , '.png" alt="' . $txt['tp-setsticky'] . '"  />
@@ -1141,7 +1141,7 @@ function template_strays()
 						<div class="tp_admflexbox">
 							<div class="tp_admfirst">
 								<div class="tp_pos">' . $txt['tp-select'] . '</div>
-								<div class="tp_name">' , $context['TPortal']['sort'] == 'subject' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-subject'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-subject'] . '" href="' . $scripturl . '?action=tpadmin;sa=strays;sort=subject">' , $txt['tp-arttitle'] , '</a></div>
+								<div class="tp_name">' , $context['TPortal']['sort'] == 'subject' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-subject'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-subject'] . '" href="' . $scripturl . '?action=tpadmin;sa=strays;sort=subject">' , $txt['tp-title'] , '</a></div>
 								<div class="tp_author title-admin-area"> ' , $context['TPortal']['sort'] == 'author_id' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-author'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-author'] . '" href="' . $scripturl . '?action=tpadmin;sa=strays;sort=author_id">' , $txt['tp-author'] , '</a></div>
 								<div class="tp_date title-admin-area"> ' , $context['TPortal']['sort'] == 'date' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-date'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-date'] . '" href="' . $scripturl . '?action=tpadmin;sa=strays;sort=date">' , $txt['tp-date'] , '</a></div>
 								<div class="tp_articleopts title-admin-area">' . $txt['tp-actions'] . '</div>
@@ -1172,7 +1172,7 @@ function template_strays()
 									<input type="checkbox" name="tp_article_stray' . $alink['id'] . '" value="1"  />&nbsp;&nbsp;
 								</div>
 								<div class="tp_name">
-									' , $alink['locked'] == 0 ? '<a href="' . $scripturl . '?action=tpadmin;sa=editarticle;article=' . $alink['id'] . '">' . (!empty($alink['subject_html']) ? $alink['subject_html'] : $txt['tp-noname']) . '</a>' : '<img title="' . $txt['tp-islocked'] . '" src="' . $settings['tp_images_url'] . '/TPlock1.png" alt="' . $txt['tp-islocked'] . '"  />&nbsp;' . (!empty($alink['subject_html']) ? $alink['subject_html'] : $txt['tp-noname']) , '
+									' , $alink['locked'] == 0 ? '<a href="' . $scripturl . '?action=tpadmin;sa=editarticle;article=' . $alink['id'] . '">' . (!empty($alink['subject_html']) ? $alink['subject_html'] : $txt['tp-tportaladmin-noname']) . '</a>' : '<img title="' . $txt['tp-islocked'] . '" src="' . $settings['tp_images_url'] . '/TPlock1.png" alt="' . $txt['tp-islocked'] . '"  />&nbsp;' . (!empty($alink['subject_html']) ? $alink['subject_html'] : $txt['tp-tportaladmin-noname']) , '
 								</div>
 							</div>
 							<div class="tp_admlast">
@@ -1196,7 +1196,7 @@ function template_strays()
 										<div class="show-on-responsive">' . $txt['tp-editarticleoptions2'] . '</div>
 										<div class="size-on-responsive">
 											<img class="toggleActive tp_cursor_pointer" id="artActive' . $alink['id'] . '" title="' . $txt['tp-activate'] . '" src="' . $settings['tp_images_url'] . '/TPactive' , $alink['off'] == '1' ? '1' : '2' , '.png" alt="' . $txt['tp-activate'] . '"  />
-											<a href="',$scripturl, '?page=',$alink['id'],'"><img title="' . $txt['tp-preview'] . '" src="' . $settings['tp_images_url'] . '/TPfilter.png" alt="" /></a>
+											<a href="',$scripturl, '?page=',$alink['id'],'"><img title="' . $txt['tp-viewarticle'] . '" src="' . $settings['tp_images_url'] . '/TPfilter.png" alt="" /></a>
 											' , $alink['locked'] == 0 ?
 											'<a href="' . $scripturl . '?action=tpadmin;sa=editarticle;article=' . $alink['id'] . '"><img title="' . $txt['tp-edit'] . '" src="' . $settings['tp_images_url'] . '/TPconfig_sm.png" alt="' . $txt['tp-edit'] . '"  /></a>' : '<img title="' . $txt['tp-islocked'] . '" src="' . $settings['tp_images_url'] . '/TPconfig_sm2.png" alt="' . $txt['tp-islocked'] . '"  />' , '
 											<img class="toggleSticky tp_cursor_pointer" id="artSticky' . $alink['id'] . '" title="' . $txt['tp-setsticky'] . '" src="' . $settings['tp_images_url'] . '/TPsticky' , $alink['sticky'] == '1' ? '1' : '2' , '.png" alt="' . $txt['tp-setsticky'] . '"  />
@@ -1295,7 +1295,7 @@ function template_submission()
 							<div class="tp_admflexbox">
 							<div class="tp_admfirst">
 								<div class="tp_pos">' . $txt['tp-select'] . '</div>
-								<div class="tp_name">' , $context['TPortal']['sort'] == 'subject' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_up.png" alt="' . $txt['tp-sort-on-subject'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-subject'] . '" href="' . $scripturl . '?action=tpadmin;sa=submission;sort=subject">' , $txt['tp-arttitle'] , '</a></div>
+								<div class="tp_name">' , $context['TPortal']['sort'] == 'subject' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_up.png" alt="' . $txt['tp-sort-on-subject'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-subject'] . '" href="' . $scripturl . '?action=tpadmin;sa=submission;sort=subject">' , $txt['tp-title'] , '</a></div>
 								<div class="tp_author title-admin-area float-items"> ' , $context['TPortal']['sort'] == 'author_id' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_up.png" alt="' . $txt['tp-sort-on-author'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-author'] . '" href="' . $scripturl . '?action=tpadmin;sa=submission;sort=author_id">' , $txt['tp-author'] , '</a></div>
 								<div class="tp_date title-admin-area float-items"> ' , $context['TPortal']['sort'] == 'date' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-date'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-date'] . '" href="' . $scripturl . '?action=tpadmin;sa=submission;sort=date">' , $txt['tp-date'] , '</a></div>
 								<div class="tp_articleopts title-admin-area">' . $txt['tp-actions'] . '</div>
@@ -1320,7 +1320,7 @@ function template_submission()
 										<input type="checkbox" name="tp_article_submission' . $alink['id'] . '" value="1"  />
 									</div>
 									<div class="tp_name">
-										' , $alink['locked'] == 0 ? '<a href="' . $scripturl . '?action=tpadmin;sa=editarticle;article=' . $alink['id'] . '"> ' . (!empty($alink['subject_html']) ? $alink['subject_html'] : $txt['tp-noname']) . '</a>' : '<img title="' . $txt['tp-islocked'] . '" src="' . $settings['tp_images_url'] . '/TPlock1.png" alt="' . $txt['tp-islocked'] . '"  />&nbsp;' . (!empty($alink['subject_html']) ? $alink['subject_html'] : $txt['tp-noname']) , '
+										' , $alink['locked'] == 0 ? '<a href="' . $scripturl . '?action=tpadmin;sa=editarticle;article=' . $alink['id'] . '"> ' . (!empty($alink['subject_html']) ? $alink['subject_html'] : $txt['tp-tportaladmin-noname']) . '</a>' : '<img title="' . $txt['tp-islocked'] . '" src="' . $settings['tp_images_url'] . '/TPlock1.png" alt="' . $txt['tp-islocked'] . '"  />&nbsp;' . (!empty($alink['subject_html']) ? $alink['subject_html'] : $txt['tp-tportaladmin-noname']) , '
 									</div>
 								</div>
 								<div class="tp_admlast">
@@ -1338,7 +1338,7 @@ function template_submission()
 											<div class="show-on-responsive">' . $txt['tp-editarticleoptions2'] . '</div>
 											<div class="size-on-responsive">
 											<img class="toggleActive tp_cursor_pointer" id="artActive' . $alink['id'] . '" title="' . $txt['tp-activate'] . '" src="' . $settings['tp_images_url'] . '/TPactive' , $alink['off'] == '1' ? '1' : '2' , '.png" alt="' . $txt['tp-activate'] . '"  />
-											<a href="',$scripturl, '?page=',$alink['id'],'"><img title="' . $txt['tp-preview'] . '" src="' . $settings['tp_images_url'] . '/TPfilter.png" alt="" /></a>
+											<a href="',$scripturl, '?page=',$alink['id'],'"><img title="' . $txt['tp-viewarticle'] . '" src="' . $settings['tp_images_url'] . '/TPfilter.png" alt="" /></a>
 											' , $alink['locked'] == 0 ?
 											'<a href="' . $scripturl . '?action=tpadmin;sa=editarticle;article=' . $alink['id'] . '"><img title="' . $txt['tp-edit'] . '" src="' . $settings['tp_images_url'] . '/TPconfig_sm.png" alt="' . $txt['tp-edit'] . '"  /></a>' : '<img title="' . $txt['tp-islocked'] . '" src="' . $settings['tp_images_url'] . '/TPconfig_sm2.png" alt="' . $txt['tp-islocked'] . '"  />' , '
 											<img class="toggleSticky tp_cursor_pointer" id="artSticky' . $alink['id'] . '" title="' . $txt['tp-setsticky'] . '" src="' . $settings['tp_images_url'] . '/TPsticky' , $alink['sticky'] == '1' ? '1' : '2' , '.png" alt="' . $txt['tp-setsticky'] . '"  />
@@ -2438,7 +2438,7 @@ function template_blockoverview()
 	};
 
 	echo '
-		<div class="cat_bar"><h3 class="catbg">', $txt['tp-blockoverview'], '</h3></div>
+		<div class="cat_bar"><h3 class="catbg">', $txt['tp-tportaladmin-blockoverview'], '</h3></div>
 		<p class="information">', $txt['tp-block-access-help'], '</p>';
 	tp_template_button_strip($tabs, 'left', ['id' => 'block-admin-tabs']);
 

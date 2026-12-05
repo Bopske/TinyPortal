@@ -86,7 +86,7 @@ function template_tp_articles()
 			<th scope="col">
 				<div class="tp_admflexbox">
 					<div class="tp_admfirst">
-						<div class="tp_name tpleft">', $context['TPortal']['tpsort'] == 'subject' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_up.png" alt="" /> ' : '' ,'<a href="' . $scripturl . '?action=profile;u=' . $context['TPortal']['memID'] . ';area=tparticles;tpsort=subject">' . $txt['tp-arttitle'] . '</a></div>
+						<div class="tp_name tpleft">', $context['TPortal']['tpsort'] == 'subject' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_up.png" alt="" /> ' : '' ,'<a href="' . $scripturl . '?action=profile;u=' . $context['TPortal']['memID'] . ';area=tparticles;tpsort=subject">' . $txt['tp-title'] . '</a></div>
 						<div class="tp_date title-admin-area tpleft">', ($context['TPortal']['tpsort'] == 'date' || $context['TPortal']['tpsort'] == '') ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="" /> ' : '' ,'<a href="' . $scripturl . '?action=profile;u=' . $context['TPortal']['memID'] . ';area=tparticles;tpsort=date">' . $txt['date'] . '</a></div>
 						<div class="tp_counter title-admin-area tpcenter">', $context['TPortal']['tpsort'] == 'views' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="" /> ' : '' ,'<a href="' . $scripturl . '?action=profile;u=' . $context['TPortal']['memID'] . ';area=tparticles;tpsort=views">' . $txt['views'] . '</a></div>
 						<div class="tp_counter title-admin-area">', $context['TPortal']['tpsort'] == 'comments' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="" /> ' : '' ,'<a href="' . $scripturl . '?action=profile;u=' . $context['TPortal']['memID'] . ';area=tparticles;tpsort=comments">' . $txt['tp-comments'] . '</a></div>

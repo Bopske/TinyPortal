@@ -25,7 +25,7 @@ function template_main()
 
 	// if dl manager is off, throw a error screen but don't log it.
 	if ($context['TPortal']['show_download'] == 0 && !allowedTo('tp_dlmanager')) {
-		fatal_error($txt['tp-dlmanageroff'], false);
+		fatal_error($txt['tp-tpdlmanager-dlmanageroff'], false);
 	}
 
 	if ($context['TPortal']['dlaction'] !== 'results') {
@@ -39,7 +39,7 @@ function template_main()
 
 	$dlbuttons = [
 		'frontdl' => ['text' => 'tp-downloadss1', 'lang' => true, 'url' => $scripturl . '?action=tportal;sa=download;dl'],
-		'upload' => ['text' => 'tp-dlupload', 'test' => 'can_tp_dlupload', 'lang' => true, 'url' => $scripturl . '?action=tportal;sa=download;dl=upload'],
+		'upload' => ['text' => 'tp-upload', 'test' => 'can_tp_dlupload', 'lang' => true, 'url' => $scripturl . '?action=tportal;sa=download;dl=upload'],
 		'search' => ['text' => 'tp-search', 'lang' => true, 'url' => $scripturl . '?action=tportal;sa=download;dl=search'],
 		'stats' => ['text' => 'tp-stats', 'lang' => true, 'url' => $scripturl . '?action=tportal;sa=download;dl=stats'],
 	];
@@ -91,12 +91,12 @@ function template_main()
 				<div class="padding-div tpcenter">';
 			if ($context['TPortal']['dl_showlatest'] == 1) {
 				echo '
-					<a href="javascript:void(0);" onclick="dlshowtab(\'dlrecent\');">' , $txt['tp-recentuploads'] , $context['TPortal']['dlaction'] == 'cat' ? ' ' . $txt['tp-incategory'] . '&quot;' . $context['TPortal']['dlheader'] . '&quot;' : '' , '</a>';
+					<a href="javascript:void(0);" onclick="dlshowtab(\'dlrecent\');">' , $txt['tp-recentuploads'] , $context['TPortal']['dlaction'] == 'cat' ? ' ' . $txt['tp-tpdlmanager-incategory'] . '&quot;' . $context['TPortal']['dlheader'] . '&quot;' : '' , '</a>';
 			}
 			if ($context['TPortal']['dl_showstats'] == 1) {
 				echo '
-					' , $context['TPortal']['dl_showlatest'] == 1 ? '&nbsp;|&nbsp; ' : '' , '<a href="javascript:void(0);" onclick="dlshowtab(\'dlweekpop\');">' , $txt['tp-mostpopweek'] , $context['TPortal']['dlaction'] == 'cat' ? ' ' . $txt['tp-incategory'] . '&quot;' . $context['TPortal']['dlheader'] . '&quot;' : '' , '</a>
-					&nbsp;|&nbsp; <a href="javascript:void(0);" onclick="dlshowtab(\'dlpop\');">' , $txt['tp-mostpop'] , $context['TPortal']['dlaction'] == 'cat' ? ' ' . $txt['tp-incategory'] . '&quot;' . $context['TPortal']['dlheader'] . '&quot;' : '' , '</a>';
+					' , $context['TPortal']['dl_showlatest'] == 1 ? '&nbsp;|&nbsp; ' : '' , '<a href="javascript:void(0);" onclick="dlshowtab(\'dlweekpop\');">' , $txt['tp-mostpopweek'] , $context['TPortal']['dlaction'] == 'cat' ? ' ' . $txt['tp-tpdlmanager-incategory'] . '&quot;' . $context['TPortal']['dlheader'] . '&quot;' : '' , '</a>
+					&nbsp;|&nbsp; <a href="javascript:void(0);" onclick="dlshowtab(\'dlpop\');">' , $txt['tp-mostpop'] , $context['TPortal']['dlaction'] == 'cat' ? ' ' . $txt['tp-tpdlmanager-incategory'] . '&quot;' . $context['TPortal']['dlheader'] . '&quot;' : '' , '</a>';
 			}
 			echo '
 				</div>
@@ -107,7 +107,7 @@ function template_main()
 				echo '
 			<div id="dlrecent">
 				<div></div>
-				<div class="cat_bar"><h3 class="catbg">' , $txt['tp-recentuploads'] , $context['TPortal']['dlaction'] == 'cat' ? ' ' . $txt['tp-incategory'] . '&quot;' . $context['TPortal']['dlheader'] . '&quot;' : '' , '</h3></div>
+				<div class="cat_bar"><h3 class="catbg">' , $txt['tp-recentuploads'] , $context['TPortal']['dlaction'] == 'cat' ? ' ' . $txt['tp-tpdlmanager-incategory'] . '&quot;' . $context['TPortal']['dlheader'] . '&quot;' : '' , '</h3></div>
 				<div class="tp_dltablelist">';
 
 				$count = 1;
@@ -155,7 +155,7 @@ function template_main()
 				echo '
 			<div id="dlweekpop" ' , $context['TPortal']['dl_showlatest'] == 1 ? 'style="display: none;"' : '' , '>
 				<div></div>
-				<div class="cat_bar"><h3 class="catbg">' , $txt['tp-mostpopweek'] , $context['TPortal']['dlaction'] == 'cat' ? ' ' . $txt['tp-incategory'] . '&quot;' . $context['TPortal']['dlheader'] . '&quot;' : '' , '</h3></div>
+				<div class="cat_bar"><h3 class="catbg">' , $txt['tp-mostpopweek'] , $context['TPortal']['dlaction'] == 'cat' ? ' ' . $txt['tp-tpdlmanager-incategory'] . '&quot;' . $context['TPortal']['dlheader'] . '&quot;' : '' , '</h3></div>
 				<div class="tp_dltablelist">';
 
 				$count = 1;
@@ -201,7 +201,7 @@ function template_main()
 				echo '
 			<div id="dlpop" style="display: none;">
 				<div></div>
-				<div class="cat_bar"><h3 class="catbg">' , $txt['tp-mostpop'] , $context['TPortal']['dlaction'] == 'cat' ? ' ' . $txt['tp-incategory'] . '&quot;' . $context['TPortal']['dlheader'] . '&quot;' : '' , '</h3></div>
+				<div class="cat_bar"><h3 class="catbg">' , $txt['tp-mostpop'] , $context['TPortal']['dlaction'] == 'cat' ? ' ' . $txt['tp-tpdlmanager-incategory'] . '&quot;' . $context['TPortal']['dlheader'] . '&quot;' : '' , '</h3></div>
 				<div class="tp_dltablelist">';
 
 				$count = 1;
@@ -334,7 +334,7 @@ function template_main()
 		if ($context['TPortal']['dlaction'] == 'cat') {
 			echo '
 			<div class="cat_bar">
-				<h3 class="catbg">' , $txt['tp-dlfiles'] , $context['TPortal']['dlaction'] == 'cat' ? ' ' . $txt['tp-incategory'] . '&quot;' . $context['TPortal']['dlheader'] . '&quot;' : '' , '</h3>
+				<h3 class="catbg">' , $txt['tp-dlfiles'] , $context['TPortal']['dlaction'] == 'cat' ? ' ' . $txt['tp-tpdlmanager-incategory'] . '&quot;' . $context['TPortal']['dlheader'] . '&quot;' : '' , '</h3>
 			</div>
 			<div class="tp_dltablelist">';
 			// anything to show?
@@ -523,7 +523,7 @@ function template_main()
 		echo '
 		<form accept-charset="', $context['character_set'], '" name="tp_dlupload" id="tp_dlupload" action="' . $scripturl . '?action=tportal;sa=download;dl=upload" method="post" enctype="multipart/form-data" onsubmit="submitonce(this);">
 		<div id="tpUpload" class="tborder">
-			<div class="cat_bar"><h3 class="catbg">' . $txt['tp-dlupload'] . '</h3></div>
+			<div class="cat_bar"><h3 class="catbg">' . $txt['tp-upload'] . '</h3></div>
 			<div></div>
 			<div class="windowbg noup">';
 
@@ -535,13 +535,13 @@ function template_main()
 		echo '
 					<dl class="tp_title settings">
 						<dt>
-							<label class="tp-strong" for="tp-dluploadtitle">' . $txt['tp-dluploadtitle'] . '</label>
+							<label class="tp-strong" for="tp-dluploadtitle">' . $txt['tp-title'] . '</label>
 						</dt>
 						<dd>
 							<input type="text" id="tp-dluploadtitle" name="tp-dluploadtitle" value="' . $ftpValue . '" required autofocus>
 						</dd>
 						<dt>
-							<label class="tp-strong" for="tp-dluploadcat">' . $txt['tp-dluploadcategory'] . '</label>
+							<label class="tp-strong" for="tp-dluploadcat">' . $txt['tp-category'] . '</label>
 						</dt>
 						<dd>
 							<select id="tp-dluploadcat" name="tp-dluploadcat">';
@@ -613,7 +613,7 @@ function template_main()
 		echo '	<hr>
 				<dl class="settings">
 					<dt>
-						<label for="tp_dluploadicon">' . $txt['tp-dluploadicon'] . '</label>
+						<label for="tp_dluploadicon">' . $txt['tp-icon'] . '</label>
 					</dt>
 					<dd>
 						<select size="1" name="tp_dluploadicon" id="tp_dluploadicon" onchange="dlcheck(this.value)">';
@@ -746,7 +746,7 @@ function template_main()
 		}
 		echo '
 				<div class="padding-div">
-					<input type="submit" id="tp-uploadsubmit" class="button button_submit" name="tp-uploadsubmit" value="' . $txt['tp-dosubmit'] . '">
+					<input type="submit" id="tp-uploadsubmit" class="button button_submit" name="tp-uploadsubmit" value="' . $txt['tp-send'] . '">
 				</div>
 			</div>
 		</div>
@@ -922,13 +922,13 @@ function template_main()
 			<div class="windowbg noup padding-div">
 				<dl class="tp_title settings">
 					<dt>
-						<label class="tp-strong" for="dladmin_name' . $cat['id'] . '">' . $txt['tp-dluploadtitle'] . '</label>
+						<label class="tp-strong" for="dladmin_name' . $cat['id'] . '">' . $txt['tp-title'] . '</label>
 					</dt>
 					<dd>
 						<input type="text" id="dladmin_name' . $cat['id'] . '" name="dladmin_name' . $cat['id'] . '" value="' . $cat['name'] . '" style="width: 97%;">
 					</dd>
 					<dt>
-						<label class="tp-strong" for="dladmin_category' . $cat['id'] . '">' . $txt['tp-dluploadcategory'] . '</label>
+						<label class="tp-strong" for="dladmin_category' . $cat['id'] . '">' . $txt['tp-category'] . '</label>
 					</dt>
 					<dd>
 						<select size="1" name="dladmin_category' . $cat['id'] . '" id="dladmin_category' . $cat['id'] . '" style="margin-top: 4px;">';
@@ -994,7 +994,7 @@ function template_main()
 				<hr>
 				<dl class="settings">
 					<dt>
-						' . $txt['tp-dluploadicon'] . '
+						' . $txt['tp-icon'] . '
 					</dt>
 					<dd>
 						<select size="1" name="dladmin_icon' . $cat['id'] . '" id="dladmin_icon" onchange="dlcheck(this.value)">
@@ -1083,7 +1083,7 @@ function template_main()
 		}
 
 		echo '
-			<div class="padding-div"><input type="submit" class="button button_submit" name="dlsend" value="' . $txt['tp-submit'] . '">
+			<div class="padding-div"><input type="submit" class="button button_submit" name="dlsend" value="' . $txt['tp-send'] . '">
 				<input type="hidden" name="sc" value="' . $context['session_id'] . '">
 				<input type="hidden" name="dl_useredit" value="' . $cat['id'] . '">
 				<input type="hidden" name="', htmlspecialchars($context['session_var'], ENT_QUOTES, 'UTF-8'), '" value="', htmlspecialchars($context['session_id'], ENT_QUOTES, 'UTF-8'), '">
@@ -1148,7 +1148,7 @@ function template_main()
 		</div>';
 		if (empty($context['TPortal']['dlsearchresults'])) {
 			echo '
-			<div class="roundframe noup">', $txt['tp-dlsearch-no-results'], '</div>';
+			<div class="roundframe noup">', $txt['tp-search-no-results'], '</div>';
 		}
 		else {
 			echo '

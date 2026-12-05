@@ -67,20 +67,20 @@ function template_submitarticle()
 	}
 
 	echo'
-		<div class="cat_bar"><h3 class="catbg"><img class="tp_article_on" src="' . $settings['tp_images_url'] . '/TP' , $mg['off'] == '1' ? 'red' : 'green' , '.png" alt=""  />' , $mg['id'] == '' ? $txt['tp-addarticle'] . '' . $txt['tp-incategory'] . (html_entity_decode($context['TPortal']['category_name'])) : $txt['tp-editarticle'] . ' ' . $mg['subject_html'] , '' , $mg['id'] == 0 ? '' : '&nbsp;-&nbsp;<a href="' . $scripturl . '?page=' . $mg['id'] . '">[' . $txt['tp-preview'] . ']</a>';
+		<div class="cat_bar"><h3 class="catbg"><img class="tp_article_on" src="' . $settings['tp_images_url'] . '/TP' , $mg['off'] == '1' ? 'red' : 'green' , '.png" alt=""  />' , $mg['id'] == '' ? $txt['tp-addarticle'] . '' . $txt['tp-incategory'] . (html_entity_decode($context['TPortal']['category_name'])) : $txt['tp-editarticle'] . ' ' . $mg['subject_html'] , '' , $mg['id'] == 0 ? '' : '&nbsp;-&nbsp;<a href="' . $scripturl . '?page=' . $mg['id'] . '">[' . $txt['tp-viewarticle'] . ']</a>';
 	echo '</h3></div>
 		<div id="edit-add-single-article">
 		<div class="windowbg noup">
 			<dl class="tp_title settings">
 				<dt>
-					<label class="tp-strong" for="tp_article_subject">' , $txt['tp-arttitle'] , '</label>
+					<label class="tp-strong" for="tp_article_subject">' , $txt['tp-title'] , '</label>
 				</dt>
 				<dd>
 					<input type="text" id="tp_article_subject" name="tp_article_subject" value="' . ($mg['subject_input'] ?? '') . '" required>
 				</dd>
 				<dt>
 					<a href="', $scripturl, '?action=helpadmin;help=tp-shortname_articledesc" onclick="return reqOverlayDiv(this.href);">
-					<span class="tptooltip" title="', $txt['help'], '"></span></a><label class="tp-strong" for="tp_article_shortname">' . $txt['tp-shortname_article'] . '</label>
+					<span class="tptooltip" title="', $txt['help'], '"></span></a><label class="tp-strong" for="tp_article_shortname">' . $txt['tp-shortname'] . '</label>
 				</dt>
 				<dd>
 					<input type="text" id="tp_article_shortname" name="tp_article_shortname" value="' . $mg['shortname'] . '" size=20 pattern="[^\'\x22;:]+" >
@@ -146,7 +146,7 @@ function template_submitarticle()
 			<dl class="tp_title settings">
 					<dt>
 						<a href="', $scripturl, '?action=helpadmin;help=tp-useintrodesc" onclick="return reqOverlayDiv(this.href);">
-						<span class="tptooltip" title="', $txt['help'], '"></span></a>', $txt['tp-useintro'], '
+						<span class="tptooltip" title="', $txt['help'], '"></span></a>', $txt['tp-tparticle-useintro'], '
 					</dt>
 					<dd>
 							<input type="radio" name="tp_article_useintro" id="tp_article_useintroyes" value="1" ', $mg['useintro'] == '1' ? 'checked' : '' ,'><label for="tp_article_useintroyes"> ' . $txt['tp-yes'] . '</label>
@@ -382,7 +382,7 @@ function template_submitarticle()
 		}
 		echo '
 					</dl>
-					<span class="font-strong">' . $txt['tp-panels'] . '</span>
+					<span class="font-strong">' . $txt['tp-tportaladmin-panels'] . '</span>
 					<dl class="tp_title settings">
 						<dt>
 							<label for="tp_article_options_' . $opts[8] . '">', $txt['tp-articleoptions8'], '</label><br>
@@ -552,7 +552,7 @@ function template_editcomment()
                 <input type="text" name="tp_editcomment_title" value="' . $context['TPortal']['comment_edit']['title'] . '"> <br>
                 <textarea name="tp_editcomment_body" rows="6" cols="20" style="width: 90%;" wrap="on">' . $context['TPortal']['comment_edit']['body'] . '</textarea>
                 <br>
-                <input type="submit" id="tp_editcomment_submit" value="' . $txt['tp-submit'] . '">
+                <input type="submit" id="tp_editcomment_submit" value="' . $txt['tp-send'] . '">
                 <input type="hidden" name="tp_editcomment_type" value="article_comment">
                 <input type="hidden" name="tp_editcomment_id" value="' . $context['TPortal']['comment_edit']['id'] . '">
             </form>
@@ -719,7 +719,7 @@ function template_showarticle()
 				<th scope="col" class="myarticles">
 					<div class="tp_flexrow">
 						<div class="tp_admfirst">
-							<div class="tp_name tpleft">', $context['TPortal']['tpsort'] == 'subject' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_up.png" alt="" /> ' : '' ,'<a href="' . $scripturl . '?action=tportal;sa=myarticles;tpsort=subject">' . $txt['tp-arttitle'] . '</a></div>
+							<div class="tp_name tpleft">', $context['TPortal']['tpsort'] == 'subject' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_up.png" alt="" /> ' : '' ,'<a href="' . $scripturl . '?action=tportal;sa=myarticles;tpsort=subject">' . $txt['tp-title'] . '</a></div>
 						</div>
 					</div>
 				</th>

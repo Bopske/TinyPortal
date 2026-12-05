@@ -136,6 +136,9 @@ function TPortalAdmin()
 	elseif (isset($_GET['sa'])) {
 		$context['TPortal']['subaction'] = $tpsub = $_GET['sa'];
 		if (substr($_GET['sa'], 0, 11) == 'editarticle') {
+			if (loadLanguage('TParticle') == false) {
+				loadLanguage('TParticle', 'english');
+			}
 			loadTemplate('TParticle');
 			$context['sub_template'] = 'submitarticle';
 			$tpsub = 'articles';
@@ -144,6 +147,9 @@ function TPortalAdmin()
 		elseif (substr($_GET['sa'], 0, 11) == 'addarticle_') {
 			if (in_array($_GET['sa'], ['addarticle_php', 'addarticle_import'], true)) {
 				isAllowedTo('admin_forum');
+			}
+			if (loadLanguage('TParticle') == false) {
+				loadLanguage('TParticle', 'english');
 			}
 			loadTemplate('TParticle');
 			$context['sub_template'] = 'submitarticle';

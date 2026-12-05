@@ -28,8 +28,8 @@ function TPSearch($results = false)
 
 	isAllowedTo('tp_can_search');
 
-	if (loadLanguage('TPmodules') == false) {
-		loadLanguage('TPmodules', 'english');
+	if (loadLanguage('TPortal') == false) {
+		loadLanguage('TPortal', 'english');
 	}
 
 	loadLanguage('Search');

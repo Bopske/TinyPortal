@@ -683,7 +683,7 @@ echo '
 		if ($context['TPortal']['show_download'] == '1') {
 			echo '
 						<dt>' . $txt['tp-sitemapmodules'] . '<ul class="disc"></dt>
-						<dd><li>' . $txt['tp-dldownloads'] . '</li></ul></dd>';
+						<dd><li>' . $txt['tp-downloads'] . '</li></ul></dd>';
 		}
 		echo '
 					</dl>';

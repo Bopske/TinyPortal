@@ -53,7 +53,7 @@ function template_main()
 	// Settings page
 	if ($context['TPortal']['dlsub'] == 'adminsettings') {
 		echo '
-		<div class="cat_bar"><h3 class="catbg">' . $txt['tp-dlsettings'] . '</h3></div>
+		<div class="cat_bar"><h3 class="catbg">' . $txt['tp-settings'] . '</h3></div>
 		<div id="dlsettings">
 			<div class="windowbg noup">
 					<dl class="tp_title settings">
@@ -75,7 +75,7 @@ function template_main()
 						<input type="text" id="tp_dl_allowed_types" name="tp_dl_allowed_types" value="' . $context['TPortal']['dl_allowed_types'] . '" size=60><br><br>
 					</dd>
 					<dt>
-						<label for="tp_dluploadsize">' . $txt['tp-dlallowedsize'] . '</label>
+						<label for="tp_dluploadsize">' . $txt['tp-maxuploadsize'] . '</label>
 					</dt>
 					<dd>
 						<input type="number" id="tp_dluploadsize" name="tp_dluploadsize" value="' . $context['TPortal']['dl_max_upload_size'] . '" size="10"> ' . $txt['tp-kb'] . '<br><br>
@@ -121,15 +121,15 @@ function template_main()
 					</dt>
 					<dd>
 						<input type="radio" id="tp_dl_fileprefix1" name="tp_dl_fileprefix" value="K" ', $context['TPortal']['dl_fileprefix'] == 'K' ? 'checked' : '' ,'><label for="tp_dl_fileprefix1">' . $txt['tp-kb'] . '</label>
-						<input type="radio" id="tp_dl_fileprefix2" name="tp_dl_fileprefix" value="M" ', $context['TPortal']['dl_fileprefix'] == 'M' ? 'checked' : '' ,'><label for="tp_dl_fileprefix2">' . $txt['tp-mb'] . '</label>
-						<input type="radio" id="tp_dl_fileprefix3" name="tp_dl_fileprefix" value="G" ', $context['TPortal']['dl_fileprefix'] == 'G' ? 'checked' : '' ,'><label for="tp_dl_fileprefix3">' . $txt['tp-gb'] . '</label><br><br>
+						<input type="radio" id="tp_dl_fileprefix2" name="tp_dl_fileprefix" value="M" ', $context['TPortal']['dl_fileprefix'] == 'M' ? 'checked' : '' ,'><label for="tp_dl_fileprefix2">' . $txt['tp-tportaladmin-mb'] . '</label>
+						<input type="radio" id="tp_dl_fileprefix3" name="tp_dl_fileprefix" value="G" ', $context['TPortal']['dl_fileprefix'] == 'G' ? 'checked' : '' ,'><label for="tp_dl_fileprefix3">' . $txt['tp-tportaladmin-gb'] . '</label><br><br>
 					</dd>
 					<dt>
 						' . $txt['tp-dlusescreenshot'] . '
 					</dt>
 					<dd>
 						<input type="radio" id="tp_dl_usescreenshotyes" name="tp_dl_usescreenshot" value="1" ', $context['TPortal']['dl_usescreenshot'] == '1' ? 'checked' : '' ,'><label for="tp_dl_usescreenshotyes">' . $txt['tp-yes'] . '</label>
-						<input type="radio" id="tp_dl_usescreenshotno" name="tp_dl_usescreenshot" value="0" ', $context['TPortal']['dl_usescreenshot'] == '0' ? 'checked' : '' ,'><label for="tp_dl_usescreenshotno">' . $txt['tp-sayno'] . '</label><br><br>
+						<input type="radio" id="tp_dl_usescreenshotno" name="tp_dl_usescreenshot" value="0" ', $context['TPortal']['dl_usescreenshot'] == '0' ? 'checked' : '' ,'><label for="tp_dl_usescreenshotno">' . $txt['tp-no'] . '</label><br><br>
 					</dd>
 					<dt>
 						' . $txt['tp-dlscreenshotsize1'] . '
@@ -172,7 +172,7 @@ function template_main()
 					</dt>
 					<dd>
 						<input type="radio" name="tp_dl_showfeatured" value="1" ', $context['TPortal']['dl_showfeatured'] == '1' ? 'checked' : '' ,'> ' . $txt['tp-yes'] . '&nbsp;&nbsp;
-						<input type="radio" name="tp_dl_showfeatured" value="0" ', $context['TPortal']['dl_showfeatured'] == '0' ? 'checked' : '' ,'> ' . $txt['tp-sayno'] . '<br><br>
+						<input type="radio" name="tp_dl_showfeatured" value="0" ', $context['TPortal']['dl_showfeatured'] == '0' ? 'checked' : '' ,'> ' . $txt['tp-no'] . '<br><br>
 					</dd>
 					<dt>
 						<label for="tp_dl_featured">' . $txt['tp-dlfeatured'] . '</label>
@@ -192,21 +192,21 @@ function template_main()
 					</dt>
 					<dd>
 						<input type="radio" name="tp_dl_showrecent" value="1" ', $context['TPortal']['dl_showlatest'] == '1' ? 'checked' : '' ,'> ' . $txt['tp-yes'] . '&nbsp;&nbsp;
-						<input type="radio" name="tp_dl_showrecent" value="0" ', $context['TPortal']['dl_showlatest'] == '0' ? 'checked' : '' ,'> ' . $txt['tp-sayno'] . '<br><br>
+						<input type="radio" name="tp_dl_showrecent" value="0" ', $context['TPortal']['dl_showlatest'] == '0' ? 'checked' : '' ,'> ' . $txt['tp-no'] . '<br><br>
 					</dd>
 					<dt>
 						' . $txt['tp-dlusestats'] . '
 					</dt>
 					<dd>
 						<input type="radio" name="tp_dl_showstats" value="1" ', $context['TPortal']['dl_showstats'] == '1' ? 'checked' : '' ,'> ' . $txt['tp-yes'] . '&nbsp;&nbsp;
-						<input type="radio" name="tp_dl_showstats" value="0" ', $context['TPortal']['dl_showstats'] == '0' ? 'checked' : '' ,'> ' . $txt['tp-sayno'] . '<br><br>
+						<input type="radio" name="tp_dl_showstats" value="0" ', $context['TPortal']['dl_showstats'] == '0' ? 'checked' : '' ,'> ' . $txt['tp-no'] . '<br><br>
 					</dd>
 					<dt>
 						' . $txt['tp-dlusecategorytext'] . '
 					</dt>
 					<dd>
 						<input type="radio" name="tp_dl_showcategorytext" value="1" ', $context['TPortal']['dl_showcategorytext'] == '1' ? 'checked' : '' ,'> ' . $txt['tp-yes'] . '&nbsp;&nbsp;
-						<input type="radio" name="tp_dl_showcategorytext" value="0" ', $context['TPortal']['dl_showcategorytext'] == '0' ? 'checked' : '' ,'> ' . $txt['tp-sayno'] . '<br><br>
+						<input type="radio" name="tp_dl_showcategorytext" value="0" ', $context['TPortal']['dl_showcategorytext'] == '0' ? 'checked' : '' ,'> ' . $txt['tp-no'] . '<br><br>
 					</dd>
 					<dt>
 						<label for="tp_dl_limit_length">', $txt['tp-dllimitlength'], '</label>
@@ -242,7 +242,7 @@ function template_main()
 					</dd>
 				</dl>
 				<input type="hidden" name="dlsettings" value="1" />
-				<input type="submit" class="button" name="dlsend" value="' . $txt['tp-submit'] . '">
+				<input type="submit" class="button" name="dlsend" value="' . $txt['tp-send'] . '">
 				<input type="hidden" name="', htmlspecialchars($context['session_var'], ENT_QUOTES, 'UTF-8'), '" value="', htmlspecialchars($context['session_id'], ENT_QUOTES, 'UTF-8'), '">
 			</div>
 		</div>';
@@ -250,7 +250,7 @@ function template_main()
 	// Admin page
 	elseif ($context['TPortal']['dlsub'] == 'admin') {
 		echo '
-		<div class="cat_bar"><h3 class="catbg">' . $txt['tp-dltabs4'] . ' - ' . $txt['tp-categories'] . '</h3></div>
+		<div class="cat_bar"><h3 class="catbg">' . $txt['tp-tportaladmin-dltabs4'] . ' - ' . $txt['tp-categories'] . '</h3></div>
 		<div id="user-download">
 			<p class="information">' , $txt['tp-helpdownload1'] , '</p>';
 		echo '
@@ -260,8 +260,8 @@ function template_main()
 						<th scope="col">
 						<div class="tp_admflexbox">
 							<div class="tp_pos">' . $txt['tp-pos'] . '</div>
-							<div class="tp_name">' . $txt['tp-dluploadcategory'] . '</div>
-							<div class="tp_articleopts80 title-admin-area">' . $txt['tp-dlicon'] . '</div>
+							<div class="tp_name">' . $txt['tp-category'] . '</div>
+							<div class="tp_articleopts80 title-admin-area">' . $txt['tp-icon'] . '</div>
 							<div class="tp_articleopts80 title-admin-area">' . $txt['tp-dlfiles'] . '</div>
 							<div class="tp_articleopts80 title-admin-area">' . $txt['tp-dlsubmitted'] . '</div>
 							<div class="tp_articleopts80 title-admin-area">' . $txt['tp-dledit'] . '</div>
@@ -290,7 +290,7 @@ function template_main()
 								<a href="" class="clickme">' . $txt['tp-more'] . '</a>
 								<div class="box">
 									<div class="tp_articleopts80 fullwidth-on-res-layout float-items tpcenter">
-										<div class="show-on-responsive">' . $txt['tp-dlicon'] . '</div>
+										<div class="show-on-responsive">' . $txt['tp-icon'] . '</div>
 										', !empty($cat['icon']) ? '<img src="' . $cat['icon'] . '" alt="" />' : '' ,'
 									</div>
 									<div class="tp_articleopts80 fullwidth-on-res-layout float-items tpcenter">
@@ -305,7 +305,7 @@ function template_main()
 										<div class="show-on-responsive" style="word-break: break-all;">' . $txt['tp-dledit'] . '</div>
 										<a href="',$scripturl, '?action=tportal;sa=download;dl=cat',$cat['id'],'"><img title="' . $txt['tp-dlviewcat'] . '" src="' . $settings['tp_images_url'] . '/TPfilter.png" alt="" /></a>&nbsp;
 										<a href="' . $cat['href2'] . '"><img title="' . $txt['tp-edit'] . '" src="' . $settings['tp_images_url'] . '/TPconfig_sm.png" alt="' . $txt['tp-edit'] . '"  /></a>&nbsp;
-										<a href="' . $cat['href3'] . '" onclick="javascript:return confirm(\'' . $txt['tp-confirmdelete'] . '\')"><img title="' . $txt['tp-dldelete'] . '" src="' . $settings['tp_images_url'] . '/TPdelete2.png" alt=""  /></a>
+										<a href="' . $cat['href3'] . '" onclick="javascript:return confirm(\'' . $txt['tp-tportaladmin-confirmdelete'] . '\')"><img title="' . $txt['tp-dldelete'] . '" src="' . $settings['tp_images_url'] . '/TPdelete2.png" alt=""  /></a>
 									</div>
 									<p class="clearthefloat"></p>
 								</div>
@@ -328,7 +328,7 @@ function template_main()
 		echo '
 					</tbody>
 				</table>
-			<div class="padding-div"><input type="submit" class="button" name="dlsend" value="' . $txt['tp-submit'] . '"></div>
+			<div class="padding-div"><input type="submit" class="button" name="dlsend" value="' . $txt['tp-send'] . '"></div>
 		</div>';
 	}
 	// Files in category page
@@ -344,7 +344,7 @@ function template_main()
 		}
 		// output any subcats
 		echo '
-		<div class="cat_bar"><h3 class="catbg">' . $txt['tp-dltabs4'] . '</h3></div>
+		<div class="cat_bar"><h3 class="catbg">' . $txt['tp-tportaladmin-dltabs4'] . '</h3></div>
 		<div id="any-subcats" class=>
 			<p class="information">' , $txt['tp-helpdownload2'] , '</p>';
 		if (isset($context['TPortal']['admcats']) && $ccount > 0) {
@@ -357,8 +357,8 @@ function template_main()
 						<div class="tp_admflexbox">
 						<div class="tp_admfirst">
 							<div class="tp_pos">' . $txt['tp-pos'] . '</div>
-							<div class="tp_name float-items">' . $txt['tp-dluploadcategory'] . '</div>
-							<div class="tp_articleopts80 float-items title-admin-area">' . $txt['tp-dlicon'] . '</div>
+							<div class="tp_name float-items">' . $txt['tp-category'] . '</div>
+							<div class="tp_articleopts80 float-items title-admin-area">' . $txt['tp-icon'] . '</div>
 							<div class="tp_articleopts80 float-items title-admin-area">' . $txt['tp-dlfiles'] . '</div>
 							<div class="tp_articleopts80 float-items title-admin-area">' . $txt['tp-dlsubmitted'] . '</div>
 							<div class="tp_articleopts80 float-items title-admin-area">' . $txt['tp-dledit'] . '</div>
@@ -384,7 +384,7 @@ function template_main()
 								<a href="" class="clickme">' . $txt['tp-more'] . '</a>
 								<div class="box">
 									<div class="tp_articleopts80 smalltext fullwidth-on-res-layout float-items tpcenter">
-										<div class="show-on-responsive">' . $txt['tp-dlicon'] . '</div>
+										<div class="show-on-responsive">' . $txt['tp-icon'] . '</div>
 										', !empty($cat['icon']) ? '<img src="' . $cat['icon'] . '" alt="" />' : '' ,'
 									</div>
 									<div class="tp_articleopts80 fullwidth-on-res-layout float-items tpcenter">
@@ -399,7 +399,7 @@ function template_main()
 										<div class="show-on-responsive" style="word-break: break-all;">' . $txt['tp-dledit'] . '</div>
 										<a href="',$scripturl, '?action=tportal;sa=download;dl=cat',$cat['id'],'"><img title="' . $txt['tp-dlviewcat'] . '" src="' . $settings['tp_images_url'] . '/TPfilter.png" alt="" /></a>&nbsp;
 										<a href="' . $cat['href2'] . '"><img title="' . $txt['tp-edit'] . '" src="' . $settings['tp_images_url'] . '/TPconfig_sm.png" alt="' . $txt['tp-edit'] . '"  /></a>&nbsp;
-										<a href="' . $cat['href3'] . '" onclick="javascript:return confirm(\'' . $txt['tp-confirmdelete'] . '\')"><img title="' . $txt['tp-dldelete'] . '" src="' . $settings['tp_images_url'] . '/TPdelete2.png" alt=""  /></a>
+										<a href="' . $cat['href3'] . '" onclick="javascript:return confirm(\'' . $txt['tp-tportaladmin-confirmdelete'] . '\')"><img title="' . $txt['tp-dldelete'] . '" src="' . $settings['tp_images_url'] . '/TPdelete2.png" alt=""  /></a>
 									</div>
 								</div>
 							</div>
@@ -411,7 +411,7 @@ function template_main()
 			echo '
 				</tbody>
 			</table>
-			<div class="padding-div"><input type="submit" class="button" name="dlsend" value="' . $txt['tp-submit'] . '"></div>
+			<div class="padding-div"><input type="submit" class="button" name="dlsend" value="' . $txt['tp-send'] . '"></div>
 		</div>
 		<p class="clearthefloat"></p>';
 		}
@@ -434,8 +434,8 @@ function template_main()
 				<th scope="col">
 				<div class="tp_admflexbox">
 					<div class="tp_admfirst">
-						<div class="tp_dlicon">' . $txt['tp-dlicon'] . '</div>
-						<div class="tp_name tpleft">' . $txt['tp-dlname'] . '</div>
+						<div class="tp_dlicon">' . $txt['tp-icon'] . '</div>
+						<div class="tp_name tpleft">' . $txt['tp-name'] . '</div>
 					</div>
 					<div>
 						<div class="tp_counter float-items title-admin-area">' . $txt['tp-dlviews'] . '</div>
@@ -522,13 +522,13 @@ function template_main()
 			<div class="windowbg noup">
 				<dl class="tp_title settings">
 					<dt>
-						<label class="tp-strong" for="dladmin_name' . $cat['id'] . '">' . $txt['tp-dluploadtitle'] . '</label>
+						<label class="tp-strong" for="dladmin_name' . $cat['id'] . '">' . $txt['tp-title'] . '</label>
 					</dt>
 					<dd>
 						<input type="text" id="dladmin_name' . $cat['id'] . '" name="dladmin_name' . $cat['id'] . '" value="' . $cat['name'] . '" style="width: 92%;" required>
 					</dd>
 					<dt>
-						<label class="tp-strong" for="dladmin_category' . $cat['id'] . '">' . $txt['tp-dluploadcategory'] . '</label>
+						<label class="tp-strong" for="dladmin_category' . $cat['id'] . '">' . $txt['tp-category'] . '</label>
 					</dt>
 					<dd>
 						<select size="1" name="dladmin_category' . $cat['id'] . '" id="dladmin_category' . $cat['id'] . '" style="margin-top: 4px">';
@@ -612,7 +612,7 @@ function template_main()
 				<hr>
 				<dl class="settings">
 					<dt>
-						<label for="dladmin_icon">' . $txt['tp-dluploadicon'] . '</label>
+						<label for="dladmin_icon">' . $txt['tp-icon'] . '</label>
 					</dt>
 					<dd>
 						<select size="1" name="dladmin_icon' . $cat['id'] . '" id="dladmin_icon" onchange="dlcheck(this.value)">';
@@ -720,13 +720,13 @@ function template_main()
 						<input type="checkbox" id="dladmin_delete" name="dladmin_delete' . $cat['id'] . '" value="ON" onclick="javascript:return confirm(\'' . $txt['tp-confirm'] . '\')">&nbsp;&nbsp;<img title="' . $txt['tp-dldelete'] . '" border="0" src="' . $settings['tp_images_url'] . '/TPdelete2.png" alt="' . $txt['tp-dldelete'] . '"  />
 					</dd>
 				</dl>
-				<input type="submit" class="button" name="dlsend" value="' . $txt['tp-submit'] . '">
+				<input type="submit" class="button" name="dlsend" value="' . $txt['tp-send'] . '">
 			</div>';
 	}
 	// Submissions page
 	elseif ($context['TPortal']['dlsub'] == 'adminsubmission') {
 		echo '
-		<div class="cat_bar"><h3 class="catbg">' . $txt['tp-dlsubmissions'] . '</h3></div>
+		<div class="cat_bar"><h3 class="catbg">' . $txt['tp-tportaladmin-dlsubmissions'] . '</h3></div>
 		<p class="information">' , $txt['tp-helpdlsubmissions'] , '</p>
 		<div id="any-submitted">';
 		if (isset($context['TPortal']['dl_admitems']) && count($context['TPortal']['dl_admitems']) > 0) {
@@ -736,7 +736,7 @@ function template_main()
 				<tr class="title_bar">
 					<th scope="col">
 					<div class="tp_admflexbox">
-						<div class="tp_name float-items tpleft">' . $txt['tp-dlname'] . '</div>
+						<div class="tp_name float-items tpleft">' . $txt['tp-name'] . '</div>
 						<div class="tp_filename title-admin-area float-items tpleft">' . $txt['tp-dlfilename'] . '</div>
 						<div class="tp_date title-admin-area float-items">' . $txt['tp-created'] . '</div>
 						<div class="tp_author title-admin-area float-items">' . $txt['tp-uploadedby'] . '</div>
@@ -797,7 +797,7 @@ function template_main()
 	// FTP page
 	elseif ($context['TPortal']['dlsub'] == 'adminftp') {
 		echo '
-		<div class="cat_bar"><h3 class="catbg">' . $txt['tp-dlftp'] . '</h3></div>
+		<div class="cat_bar"><h3 class="catbg">' . $txt['tp-tportaladmin-dlftp'] . '</h3></div>
 		<p class="information">' . $txt['tp-assignftp'] . '</p>
 		<div class="cat_bar"><h3 class="catbg">' . $txt['tp-ftpstrays'] . '</h3></div>
 		<div id="ftp-files" class="windowbg noup">
@@ -874,7 +874,7 @@ function template_main()
 					<input type="text" name="assign-ftp-newcat" placeholder= "' . $txt['tp-newcatassign'] . '" value="" size="40">
 				</dd>
 				<dt>
-					<label for="tp_newdladmin_icon">' . $txt['tp-dluploadicon'] . '</label>
+					<label for="tp_newdladmin_icon">' . $txt['tp-icon'] . '</label>
 				</dt>
 				<dd>
 					<select size="1" name="tp_newdladmin_icon" id="tp_newdladmin_icon" onchange="dlcheck(this.value)">
@@ -911,7 +911,7 @@ function template_main()
 			<div class="windowbg noup">
 				<dl class="tp_title settings">
 					<dt>
-						<label class="tp-strong" for="dladmin_name">' . $txt['tp-dlname'] . '</label>
+						<label class="tp-strong" for="dladmin_name">' . $txt['tp-name'] . '</label>
 					</dt>
 					<dd>
 						<input type="text" id="dladmin_name"  name="dladmin_name' . $cat['id'] . '" value="' . $cat['name'] . '" size="50" style="max-width:92%;" required>
@@ -1022,7 +1022,7 @@ function template_main()
 			</dl>';
 		}
 		echo '
-			<input type="submit" class="button" name="dlsend" value="' . $txt['tp-submit'] . '">
+			<input type="submit" class="button" name="dlsend" value="' . $txt['tp-send'] . '">
 		</div>
 	</div>';
 	}
@@ -1135,7 +1135,7 @@ function template_main()
 				</dl>';
 
 		echo '
-				<input type="submit" class="button" name="newdlsend" value="' . $txt['tp-submit'] . '">
+				<input type="submit" class="button" name="newdlsend" value="' . $txt['tp-send'] . '">
 			</div>
 		</div>';
 	}

@@ -14,6 +14,9 @@ function tp_load_publication_editor()
 {
 	global $context, $settings;
 
+	if (loadLanguage('TPortalAdmin') == false) {
+		loadLanguage('TPortalAdmin', 'english');
+	}
 	loadTemplate('TPPublication');
 	$context['html_headers'] .= '<script defer src="' . $settings['default_theme_url'] . '/scripts/tinyportal/TPBlockSchedule.js?' . TPVERSION . '-publication"></script>';
 }

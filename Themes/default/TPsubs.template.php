@@ -2294,7 +2294,7 @@ function article_comments($render = true)
 		}
 
 		$data .= '
-						<div class="tp_pad"><input type="submit" id="tp_article_comment_submit" class="button button_submit" value="' . $txt['tp-submit'] . '"></div>
+						<div class="tp_pad"><input type="submit" id="tp_article_comment_submit" class="button button_submit" value="' . $txt['tp-send'] . '"></div>
 						<input type="hidden" name="tp_article_type" value="article_comment">
 						<input type="hidden" name="tp_article_id" value="' . $context['TPortal']['article']['id'] . '">
 						<input type="hidden" name="sc" value="' . $context['session_id'] . '" />
@@ -2824,7 +2824,7 @@ function template_tp_article_icon_upload_attributes()
 		. ' data-tp-article-icon-url="' . htmlspecialchars($scripturl . '?action=tportal;sa=uploadarticleicon', ENT_QUOTES, 'UTF-8') . '"'
 		. ' data-tp-session-var="' . htmlspecialchars($context['session_var'], ENT_QUOTES, 'UTF-8') . '"'
 		. ' data-tp-session-id="' . htmlspecialchars($context['session_id'], ENT_QUOTES, 'UTF-8') . '"'
-		. ' data-tp-upload-failed="' . htmlspecialchars($txt['tp-article-icon-upload-failed'], ENT_QUOTES, 'UTF-8') . '"';
+		. ' data-tp-upload-failed="' . htmlspecialchars($txt['tp-tportal-article-icon-upload-failed'], ENT_QUOTES, 'UTF-8') . '"';
 }
 
 function TPwysiwyg($textarea, $body, $upload = true, $uploadname = false, $use = 1, $uploadInPlace = false, $fieldName = null)

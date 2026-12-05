@@ -1,6 +1,6 @@
 <?php
 
-// Version: 3.0.4; TPortal
+// Version: 3.1.0; TPortal
 
 global $txt, $context, $scripturl;
 
@@ -91,69 +91,68 @@ $txt['whoall_tpmod_dlcat'] = 'Viewing a file category.';
 $txt['whoall_tpmod_dlitem'] = 'Viewing a files item.';
 
 // Articles
-$txt['tp-author'] = 'Author';
-$txt['tp-by'] = 'Written by';
-$txt['tp-bycom'] = 'Comment by';
-$txt['tp_rate'] = 'Rate it!';
-$txt['tp-articlenotexist'] = 'This article is not available. You may not have permission to see the article, it isn\'t active, hasn\'t been approved yet, or simply does not exist.';
-$txt['tp-articlessubmitted'] = 'New article(s): ';
-$txt['tp-cannotcomment'] = 'You don\'t have permission to comment, or comments have been turned off for this article.';
-$txt['tp-nolinkcomments'] = '(It is not allowed to post links in comments)';
-$txt['tp-categorynotexist'] = 'The category doesn\'t exist.';
 $txt['tp-categorynoarticles'] = 'This category doesn\'t have any articles assigned to it.';
-$txt['tp-comments'] = 'Comments';
-$txt['tp-comment'] = 'Comment';
-$txt['tp-writecomment'] = 'Write comment';
-$txt['tp-numreplies'] = 'Replies';
-$txt['tp-onereply'] = 'Reply';
-$txt['tp-reply'] = 'Reply';
-$txt['tp-confirmcommentdelete'] = 'Are you sure you want to delete this comment?';
-$txt['tp-confirmdelete'] = 'Are you sure you want to delete this article?';
-$txt['tp-delete'] = 'Delete';
-$txt['tp-editarticle'] = 'Edit article';
-$txt['tp-viewarticle'] = 'View article';
 $txt['tp-incategory'] = ' in ';
+$txt['tp-editarticle'] = 'Edit article';
+$txt['tp-author'] = 'Author';
+$txt['tp-articlenotexist'] = 'This article is not available. You may not have permission to see the article, it isn\'t active, hasn\'t been approved yet, or simply does not exist.';
+$txt['tp-delete'] = 'Delete';
+$txt['tp-viewarticle'] = 'View article';
+$txt['tp-comments'] = 'Comments';
+$txt['tp-categorynotexist'] = 'The category doesn\'t exist.';
+$txt['tp-ratings'] = 'Ratings';
+$txt['tp-ratingaverage'] = 'Rating: ';
+$txt['tp-ratingvotes'] = 'Rates: ';
+$txt['tp-by'] = 'Written by';
+$txt['tp-readmore'] = 'Read More';
+$txt['tp-submitarticlebbc'] = 'Write BBC article';
+$txt['tp-articlessubmitted'] = 'New article(s): ';
+$txt['tp-permanent'] = 'Permanent?';
+$txt['tp-confirmdelete'] = 'Are you sure you want to delete this article?';
+$txt['tp-views'] = 'Views';
+$txt['tp-onereply'] = 'Reply';
+$txt['tp-numreplies'] = 'Replies';
+$txt['tp-reply'] = 'Reply';
 $txt['tp-noimportarticle'] = 'Sorry, the article could not be loaded.';
 $txt['tp-noname'] = '-no name-';
-$txt['tp-permanent'] = 'Permanent?';
-$txt['tp-print'] = 'Print';
+$txt['tp-comment'] = 'Comment';
+$txt['tp-writecomment'] = 'Write comment';
 $txt['tp-printgoback'] = 'Go back to article';
-$txt['tp-ratingaverage'] = 'Rating: ';
-$txt['tp-ratings'] = 'Ratings';
-$txt['tp-ratingvotes'] = 'Rates: ';
-$txt['tp-readmore'] = 'Read More';
-$txt['tp-submit'] = 'Save';
-$txt['tp-submitarticlebbc'] = 'Write BBC article';
+$txt['tp-print'] = 'Print';
+$txt['tp-confirmcommentdelete'] = 'Are you sure you want to delete this comment?';
+$txt['tp-bycom'] = 'Comment by';
+$txt['tp-nolinkcomments'] = '(It is not allowed to post links in comments)';
+$txt['tp-cannotcomment'] = 'You don\'t have permission to comment, or comments have been turned off for this article.';
 $txt['tp-viewcat'] = 'Viewing a';
 $txt['tp-viewcat2'] = 'category of articles.';
 $txt['tp-viewpage'] = 'Viewing an';
 $txt['tp-viewpage2'] = 'article.';
-$txt['tp-views'] = 'Views';
+$txt['tp_rate'] = 'Rate it!';
 $txt['tp-written'] = 'written';
 
 // Blocks
+$txt['tp-unread'] = 'Show unread';
+$txt['tp-stats'] = 'Stats';
+$txt['tp-guest'] = 'Guest';
 $txt['block-upshrink_description'] = 'Collapse or expand block';
 $txt['edit_description'] = 'Edit block contents';
-$txt['tp-changetheme'] = 'Change';
-$txt['tp-guest'] = 'Guest';
-$txt['tp-guests'] = 'Guests';
-$txt['tp-itemviews'] = 'Views';
-$txt['tp-latest'] = 'Latest';
-$txt['tp-loggedintime'] = 'Total logged in:';
-$txt['tp-mostonline'] = 'Online ever';
-$txt['tp-mostonline-today'] = 'Online today';
-$txt['tp-nothemeschosen'] = 'No themes are chosen';
 $txt['tp-pm'] = 'PM: ';
 $txt['tp-pm2'] = 'New: ';
 $txt['tp-replies'] = 'Show replies';
 $txt['tp-showownposts'] = 'Show own posts';
-$txt['tp-showshouts'] = 'Show last';
-$txt['tp-stats'] = 'Stats';
+$txt['tp-loggedintime'] = 'Total logged in:';
 $txt['tp-submitarticle'] = 'Write HTML article';
-$txt['tp-total'] = 'Total';
-$txt['tp-unread'] = 'Show unread';
-$txt['tp-users'] = 'Users';
 $txt['tp-quick_login_dec'] = 'Login with username, password and session length';
+$txt['tp-latest'] = 'Latest';
+$txt['tp-mostonline-today'] = 'Online today';
+$txt['tp-mostonline'] = 'Online ever';
+$txt['tp-showshouts'] = 'Show last';
+$txt['tp-users'] = 'Users';
+$txt['tp-guests'] = 'Guests';
+$txt['tp-total'] = 'Total';
+$txt['tp-changetheme'] = 'Change';
+$txt['tp-nothemeschosen'] = 'No themes are chosen';
+$txt['tp-itemviews'] = 'Views';
 // argument(s): forum name, login URL, login JavaScript snippet
 $txt['tp-welcome_guest'] = 'Welcome to <strong>%1$s</strong>. Please <a href="%2$s" onclick="%3$s">login</a>.';
 // argument(s): forum name, login URL, login JavaScript snippet, signup URL
@@ -163,59 +162,58 @@ $txt['tp-notopics'] = 'No topics found';
 
 // Search
 $txt['tp-nosearchentered'] = 'Nothing to search for!';
-$txt['tp-search'] = 'Search';
-$txt['tp-searcharticles'] = 'Extended search';
 $txt['tp-searcharticles2'] = 'Search articles';
+$txt['tp-search'] = 'Search';
 $txt['tp-searcharticleshelp'] = 'Search through all allowed articles.';
+$txt['tp-searcharticles'] = 'Extended search';
 $txt['tp-searcharticleshelp2'] = '<span class="smalltext"><b>You can use the following operators:</b><br>
 <B>+</B>&nbsp;&nbsp;include, the word must be present.<br>
 <B>-</B>&nbsp;&nbsp;exclude, the word must not be present.<br>
 <B>*</B>&nbsp;&nbsp;wildcard at the end of the word.<br><br>
 Example: <i>+Morrissey +album +live  <b>OR</B> +Morrissey +album -live <b>OR</B> morris*</i></span>';
-$txt['tp-searchdownloads'] = 'Search Downloads Manager';
-$txt['tp-searchinbody'] = 'Search in article texts';
 $txt['tp-searchintitle'] = 'Search in titles';
+$txt['tp-searchinbody'] = 'Search in article texts';
+$txt['tp-searchdownloads'] = 'Search Downloads Manager';
 
 // Profile
 $txt['articlesprofile'] = 'Articles';
 $txt['articlesprofile2'] = 'All the articles the member has written. Note that articles currently not active or not approved cannot be viewed from here. These can be accessed from the My articles page in TinyPortal';
-$txt['downloadsprofile'] = 'Uploaded files';
-$txt['downloadsprofile2'] = 'All the files uploaded in File Manager. Files not yet approved are shown in italic style.';
-$txt['shoutboxprofile'] = 'View shouts';
-$txt['shoutboxprofile2'] = 'All shouts made by the member.';
 $txt['tp-category'] = 'Category';
-$txt['tp-locked'] = 'Locked';
-$txt['tp-more'] = 'More ';
-$txt['tp-notlocked'] = 'Not locked';
+$txt['tpsummary'] = 'Portal summary';
 $txt['tp-prof_allarticles'] = 'Total number of articles written:';
 $txt['tp-prof_alldownloads'] = 'Total number of submitted files:';
-$txt['tp-prof_allshouts'] = 'Total number of shouts:';
-$txt['tp-prof_approvdownloads'] = 'Uploads waiting for approval:';
-$txt['tp-prof_offarticles'] = 'Articles not currently active:';
-$txt['tp-prof_offarticles2'] = 'All articles are marked as active.';
 $txt['tp-prof_waitapproval1'] = 'This member has ';
+$txt['tp-locked'] = 'Locked';
 $txt['tp-prof_waitapproval2'] = 'articles waiting approval.';
-$txt['tpsummary'] = 'Portal summary';
+$txt['tp-notlocked'] = 'Not locked';
+$txt['tp-prof_offarticles2'] = 'All articles are marked as active.';
+$txt['tp-prof_offarticles'] = 'Articles not currently active:';
+$txt['tp-more'] = 'More ';
 $txt['tp-wysiwygchoice'] = 'Use WYSIWYG editor';
+$txt['downloadsprofile'] = 'Uploaded files';
+$txt['downloadsprofile2'] = 'All the files uploaded in File Manager. Files not yet approved are shown in italic style.';
+$txt['tp-prof_approvdownloads'] = 'Uploads waiting for approval:';
+$txt['shoutboxprofile'] = 'View shouts';
+$txt['shoutboxprofile2'] = 'All shouts made by the member.';
+$txt['tp-prof_allshouts'] = 'Total number of shouts:';
 
 // File Manager
-$txt['tp-dlhaverated'] = 'You have rated this file.';
+$txt['tp-downloads'] = 'Downloads';
 $txt['tp-dlmanageroff'] = 'The DL Manager module is not active.';
 $txt['tp-dlsettings'] = 'Settings';
 $txt['tp-dluploaded'] = 'New upload(s)';
-$txt['tp-downloads'] = 'Downloads';
-$txt['tp-downloadss1'] = 'Files';
 $txt['tp-uploadedby'] = 'Uploaded by ';
+$txt['tp-dlhaverated'] = 'You have rated this file.';
 
 // Shoutbox
-$txt['shout!'] = 'Shout!';
-$txt['tp-shout'] = 'Shout';
-$txt['tp-shouts'] = 'Shouts:';
 $txt['tp-shoutbox'] = 'TinyPortal shoutbox';
-$txt['tp-shoutboxitems'] = 'Edit/Remove last shouts';
 $txt['tp-shoutboxsettings'] = 'Shoutbox settings';
+$txt['tp-shouts'] = 'Shouts:';
+$txt['tp-shoutboxitems'] = 'Edit/Remove last shouts';
+$txt['shout!'] = 'Shout!';
 $txt['tp-shout-history'] = 'History';
 $txt['tp-shout-refresh'] = 'Refresh';
+$txt['tp-shout'] = 'Shout';
 $txt['tpsummary_noshout'] = 'No shout messages found';
 $txt['alert_shout_mention'] = 'You have been mentioned by {user_mention} in a shoutbox message';
 $txt['alert_tp_comment_mention'] = 'You have been mentioned by {user_mention} in an article comment';
@@ -249,69 +247,67 @@ $txt['tp-menumanager'] = 'Menu manager';
 $txt['custom_modules'] = 'TP modules';
 
 // Various
-$txt['tp-forum'] = 'Forum';
-$txt['tp-tphelp'] = 'TinyPortal';
-$txt['tp-edit'] = 'Edit';
 $txt['tp-send'] = 'Save';
-$txt['tp-tpadmin'] = 'TP admin';
+$txt['tp-tphelp'] = 'TinyPortal';
+$txt['tp-none'] = '- none -';
+$txt['tp-settings'] = 'Settings';
 $txt['tp-profilesection'] = 'TinyPortal';
-$txt['tp-acronymdays'] = 'd ';
-$txt['tp-acronymhours'] = 'h ';
-$txt['tp-acronymminutes'] = 'm ';
-$txt['tp_unapproved_members'] = 'Unapproved: ';
-$txt['tp_maintenace'] = 'Maintenance mode';
-$txt['tp_articles_help'] = '';
-$txt['tp_modreports'] = 'Modreports:';
+$txt['tp-frontpage'] = 'Frontpage';
+$txt['tp-articles'] = 'Articles';
 $txt['tp-addarticle'] = 'Add';
+$txt['tp-myarticles'] = 'My articles';
+$txt['tp-nocomments3'] = 'No new article comments found since your last visit';
+$txt['tp_articles_help'] = '';
+$txt['tp-notapproved'] = 'This article hasn\'t been approved yet.';
+$txt['tp-noton'] = 'This article isn\'t active.';
 $txt['tp-admin'] = 'TP admin';
 $txt['tp-article'] = 'Article';
-$txt['tp-articles'] = 'Articles';
-$txt['tp-authorinfo'] = 'About the author';
+$txt['tp-noarticlesfound'] = 'No articles were found.';
+$txt['tp-hide'] = 'Hide';
 $txt['tp-blockoverview'] = 'Block access';
 $txt['tp-blocks'] = 'Blocks';
 $txt['tp-cannotfetchfile'] = 'Text is unavailable.';
 $txt['tp-categories'] = 'Categories';
-$txt['tp-error'] = 'TP error';
+$txt['tp-edit'] = 'Edit';
 $txt['tp-expired-start'] = 'This article is not published!';
 $txt['tp-expired-start2'] = ' until ';
 $txt['tp-from'] = 'From ';
-$txt['tp-fromcategory'] = 'Posted in ';
-$txt['tp-frontpage'] = 'Frontpage';
+$txt['tp-forum'] = 'Forum';
+$txt['tp_unapproved_members'] = 'Unapproved: ';
 $txt['tp-generalsettings'] = 'General settings';
 $txt['tp-haverated'] = 'You have rated.';
-$txt['tp-hide'] = 'Hide';
+$txt['tp_modreports'] = 'Modreports:';
 $txt['tp-miscblocks'] = 'Menus';
 $txt['tp-morecategories'] = 'More';
-$txt['tp-myarticles'] = 'My articles';
+$txt['tp-showcomments'] = 'Show article comments';
 $txt['tp-newcomment'] = 'New comment';
 $txt['tp-no-sa-url'] = 'No subaction found in url';
 $txt['tp-no-sa-list'] = 'This is not a valid subaction';
 $txt['tp-noadmin'] = 'Sorry, you are not allowed to access this TinyPortal admin page.';
-$txt['tp-noarticlesfound'] = 'No articles were found.';
+$txt['tp_maintenace'] = 'Maintenance mode';
 $txt['tp-nocategory'] = 'This article isn\'t assigned to a category yet.';
-$txt['tp-none'] = '- none -';
+$txt['tp-acronymdays'] = 'd ';
 $txt['tp-notallowed'] = 'Sorry, you are not allowed to view this article.';
-$txt['tp-notapproved'] = 'This article hasn\'t been approved yet.';
-$txt['tp-noton'] = 'This article isn\'t active.';
+$txt['tp-acronymhours'] = 'h ';
+$txt['tp-acronymminutes'] = 'm ';
 $txt['tp-panels'] = 'Panels';
 $txt['tp-permissions'] = 'Permissions';
+$txt['tp-fromcategory'] = 'Posted in ';
+$txt['tp-authorinfo'] = 'About the author';
 $txt['tp-poster1'] = ' registered at ';
 $txt['tp-poster2'] = ' on ';
 $txt['tp-poster3'] = ' and has posted ';
-$txt['tp-poster4'] = ' posts in the boards since then. Last visit was  ';
-$txt['tp-poster5'] = ' is no longer a member with this community.';
 $txt['tp-poster6'] = 'The member has written ';
 $txt['tp-poster7'] = ' articles.';
 $txt['tp-publish'] = 'Promote topic';
-$txt['tp-quicklist'] = 'My images quick-list';
-$txt['tp-quicklist2'] = 'The images below are small thumbnails of the original pictures. By dragging them into the editor the picture is inserted into the editor.';
+$txt['tp-poster4'] = ' posts in the boards since then. Last visit was  ';
+$txt['tp-poster5'] = ' is no longer a member with this community.';
 $txt['tp-rates'] = 'rates';
-$txt['tp-settings'] = 'Settings';
+$txt['tp-error'] = 'TP error';
 $txt['tp-artsettings'] = 'Article settings';
 $txt['tp-show'] = 'Show';
-$txt['tp-showcomments'] = 'Show article comments';
-$txt['tp-nocomments3'] = 'No new article comments found since your last visit';
-$txt['tp-showallcomments'] = 'Click here to try all comments';
+$txt['tp-image-upload-type-error'] = 'Choose a JPEG, PNG, or GIF image.';
+$txt['tp-image-upload-failed'] = 'The image could not be uploaded.';
 $txt['tp-showall'] = 'Show all comments';
 $txt['tp-showlatest'] = 'Show 50 latest';
 $txt['tp-showrelated'] = 'Related';
@@ -320,11 +316,59 @@ $txt['tp-submissions'] = 'Submissions';
 $txt['tp-toggle'] = 'Toggle panel';
 $txt['tp-ungroupedmembers'] = 'Ungrouped members';
 $txt['tp-unpublish'] = 'Remove promotion';
+$txt['tp-quicklist'] = 'My images quick-list';
+$txt['tp-quicklist2'] = 'The images below are small thumbnails of the original pictures. By dragging them into the editor the picture is inserted into the editor.';
 $txt['tp-uploadfile'] = 'Upload a new image into the quick-list';
-$txt['tp-image-upload-type-error'] = 'Choose a JPEG, PNG, or GIF image.';
-$txt['tp-image-upload-failed'] = 'The image could not be uploaded.';
 
 $txt['tp-bytes'] = ' bytes';
 $txt['tp-kb'] = ' Kb';
 $txt['tp-mb'] = ' Mb';
 $txt['tp-gb'] = ' Gb';
+
+// TPprofile
+
+// TPSearch
+$txt['tp-search-no-results'] = 'Sorry, no matches were found';
+
+// TPsubs
+$txt['tp-adminmenu'] = 'TinyPortal admin menu';
+$txt['tp-tportal-article-icon-upload-failed'] = 'The article icon could not be uploaded.';
+
+// Shared labels and messages
+$txt['tp-title'] = 'Title';
+$txt['tp-uncategorised'] = 'Uncategorized';
+$txt['tp-shortname'] = 'Short name';
+$txt['tp-yes'] = 'Yes';
+$txt['tp-no'] = 'No';
+$txt['tp-islocked'] = 'This article is locked for editing';
+$txt['tp-upload'] = 'Upload';
+$txt['tp-icon'] = 'Icon';
+$txt['tp-name'] = 'Name';
+$txt['tp-download'] = 'Download';
+$txt['tp-confirm'] = 'Are you sure?';
+$txt['tp-approve'] = 'Approve';
+$txt['tp-maxsize'] = 'File size limit';
+
+// Shared download labels and messages
+$txt['tp-dlviews'] = 'Views / downloads';
+$txt['tp-dlfeatured'] = 'Featured download';
+$txt['tp-noneicon'] = 'None';
+$txt['tp-dluploadtext'] = 'Description';
+$txt['tp-maxuploadsize'] = 'Max upload size';
+$txt['tp-dlcreatetopic'] = 'Create new topic';
+$txt['tp-dlfilesize'] = 'Filesize';
+$txt['tp-dlmorefiles'] = 'Download additional files:';
+$txt['tp-useredit'] = 'Edit file';
+$txt['tp-dlpreview'] = 'View download';
+$txt['tp-dlfilename'] = 'Filename:';
+$txt['tp-uploadnewfileexisting'] = 'Upload a new file <br><span class="smalltext"> (the existing file will be replaced.)</span>';
+$txt['tp-uploadnewpicexisting'] = 'Existing screenshot/image';
+$txt['tp-uploadnewpic'] = 'Upload a new image<br><span class="smalltext">(supported extensions: jpg, gif or png. The existing image will be replaced.)</span>';
+$txt['tp-dldelete'] = 'Delete?';
+$txt['tp-dlattachloose'] = 'Detach it?';
+$txt['tp-dlmorefiles2'] = 'Link to existing download';
+$txt['tp-dlapprove'] = 'Approval?';
+$txt['tp-childcategories'] = 'Child categories';
+$txt['tp-dlfiles'] = 'Files';
+$txt['tp-nofiles'] = 'There are no files in this category.';
+$txt['tp-secuploadtypenotallowed'] = 'This file type is not permitted for download uploads.';

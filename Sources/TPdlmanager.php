@@ -36,14 +36,6 @@ function TPdlmanager()
 {
 	global $settings, $context, $scripturl, $txt, $user_info, $sourcedir, $boarddir, $smcFunc;
 
-	if (loadLanguage('TPmodules') == false) {
-		loadLanguage('TPmodules', 'english');
-	}
-
-	if (loadLanguage('TPortalAdmin') == false) {
-		loadLanguage('TPortalAdmin', 'english');
-	}
-
 	// get subaction
 	$tpsub = '';
 	if (isset($_GET['sub'])) {
@@ -124,6 +116,9 @@ function TPdlmanager()
 		}
 	}
 	elseif ($tpsub == 'dlsubmitsuccess') {
+		if (loadLanguage('TPdlmanager') == false) {
+			loadLanguage('TPdlmanager', 'english');
+		}
 		$context['TPortal']['subaction'] = 'dlsubmitsuccess';
 		loadtemplate('TPdlmanager');
 		$context['sub_template'] = 'dlsubmitsuccess';
@@ -386,7 +381,7 @@ function TPortalDLManager()
 
 	// is the DLmanager even active?
 	if (!$context['TPortal']['show_download']) {
-		fatal_error($txt['tp-dlmanageroff'], false);
+		fatal_error($txt['tp-tpdlmanager-dlmanageroff'], false);
 	}
 
 	// add visual options to this section
@@ -451,9 +446,9 @@ function TPortalDLManager()
 			}
 		}
 		// a file it is
-		$title = isset($_POST['tp-dluploadtitle']) ? strip_tags($_POST['tp-dluploadtitle']) : $txt['tp-no_title'];
+		$title = isset($_POST['tp-dluploadtitle']) ? strip_tags($_POST['tp-dluploadtitle']) : $txt['tp-dlupload-no-title'];
 		if ($title == '') {
-			$title = $txt['tp-no_title'];
+			$title = $txt['tp-dlupload-no-title'];
 		}
 		$text = isset($_POST['tp_dluploadtext']) ? $_POST['tp_dluploadtext'] : '';
 		$category = isset($_POST['tp-dluploadcat']) ? (int) $_POST['tp-dluploadcat'] : 0;
@@ -2351,6 +2346,10 @@ function TPortalDLAdmin()
 
 	// check permissions
 	isAllowedTo('tp_dlmanager');
+
+	if (loadLanguage('TPortalAdmin') == false) {
+		loadLanguage('TPortalAdmin', 'english');
+	}
 	if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		checkSession('post');
 	}
@@ -3771,7 +3770,7 @@ function TPortalDLAdmin()
 				$catparent = $context['TPortal']['linkcats'][$catparent]['parent'];
 			}
 			// make the linktree
-			TPadd_linktree($scripturl . '?action=tportal;sa=download;dl=admin', $txt['tp-dldownloads']);
+			TPadd_linktree($scripturl . '?action=tportal;sa=download;dl=admin', $txt['tp-downloads']);
 
 			if (isset($parents)) {
 				$parts = array_reverse($parents, true);
@@ -3789,14 +3788,6 @@ function TPortalDLAdmin()
 	}
 
 	loadTemplate('TPdladmin');
-
-	if (loadLanguage('TPmodules') == false) {
-		loadLanguage('TPmodules', 'english');
-	}
-
-	if (loadLanguage('TPortalAdmin') == false) {
-		loadLanguage('TPortalAdmin', 'english');
-	}
 
 	// setup admin tabs according to subaction
 	$context['admin_area'] = 'tp_dlmanager';
@@ -3982,13 +3973,6 @@ function TPortalDLUser($item)
 		TP_dlgeticons();
 
 		loadTemplate('TPdlmanager');
-		if (loadLanguage('TPmodules') == false) {
-			loadLanguage('TPmodules', 'english');
-		}
-		if (loadLanguage('TPortalAdmin') == false) {
-			loadLanguage('TPortalAdmin', 'english');
-		}
-
 		if ($context['TPortal']['dl_wysiwyg'] == 'bbc') {
 			$context['TPortal']['editor_id'] = 'tp_dladmintext' . $item;
 			TP_prebbcbox($context['TPortal']['editor_id'], $description);
