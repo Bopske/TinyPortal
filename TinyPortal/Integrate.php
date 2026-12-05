@@ -917,7 +917,7 @@ class Integrate
 			}
 		}
 		// how about dlmanager, any custom theme there?
-		elseif (isset($_GET['action']) && $_GET['action'] == 'tportal' && isset($_GET['dl'])) {
+		elseif (($_GET['action'] ?? '') === 'tportal' && (($_GET['sa'] ?? '') === 'download' || isset($_GET['dl']))) {
 			if (($theme = cache_get_data('tpDLTheme', 120)) == null) {
 				// fetch the custom theme if any
 				$request = $dB->db_query(

@@ -1,7 +1,7 @@
 <?php
 /**
  * @package TinyPortal
- * @version 3.0.5
+ * @version 3.1.0
  * @author IchBin - https://www.tinyportal.net
  * @founder Bloc
  * @license MPL 2.0
@@ -116,14 +116,14 @@ function template_tpshout_admin_settings()
 							<label for="tp_shoutbox_scrollduration">' . $txt['tp-shoutboxduration'] . '</label>
 						</dt>
 						<dd>
-							<input type="number" name="tp_shoutbox_scrollduration" id="tp_shoutbox_scrollduration" value="' . $context['TPortal']['shoutbox_scrollduration'] . '" style="width: 6em" min="1" max="5" step="1" /><br>
+							<input type="number" name="tp_shoutbox_scrollduration" id="tp_shoutbox_scrollduration" value="' . $context['TPortal']['shoutbox_scrollduration'] . '" class="tp_compact_input" min="1" max="5" step="1" /><br>
 						</dd>
 						<dt>
 							<label for="tp_shoutbox_refresh">' . $txt['tp-shout-autorefresh'] . '</label><br>
 							<div class="noticebox">' . $txt['tp-shout-autorefreshdesc'] . '</div>
 						</dt>
 						<dd>
-							<input type="number" name="tp_shoutbox_refresh" id="tp_shoutbox_refresh" value="' ,$context['TPortal']['shoutbox_refresh'], '" style="width: 6em" min="0" max="60" step="1" /><br>
+							<input type="number" name="tp_shoutbox_refresh" id="tp_shoutbox_refresh" value="' ,$context['TPortal']['shoutbox_refresh'], '" class="tp_compact_input" min="0" max="60" step="1" /><br>
 						</dd>
 						<dt>
 							' . $txt['shout_submit_returnkey'] . '
@@ -141,13 +141,13 @@ function template_tpshout_admin_settings()
 							<label for="tp_shoutbox_limit">' . $txt['tp-shoutboxlimit'] . '</label>
 						</dt>
 						<dd>
-							<input type="number" id="tp_shoutbox_limit" name="tp_shoutbox_limit" value="' ,$context['TPortal']['shoutbox_limit'], '" style="width: 6em" /><br>
+							<input type="number" id="tp_shoutbox_limit" name="tp_shoutbox_limit" value="' ,$context['TPortal']['shoutbox_limit'], '" class="tp_compact_input" /><br>
 						</dd>
 						<dt>
 							<label for="tp_shoutbox_maxlength">' . $txt['tp-shoutboxmaxlength'] . '</label>
 						</dt>
 						<dd>
-							<input type="number" id="tp_shoutbox_maxlength" name="tp_shoutbox_maxlength" value="' ,$context['TPortal']['shoutbox_maxlength'], '" style="width: 6em" /><br>
+							<input type="number" id="tp_shoutbox_maxlength" name="tp_shoutbox_maxlength" value="' ,$context['TPortal']['shoutbox_maxlength'], '" class="tp_compact_input" /><br>
 						</dd>
 						<dt>
 							<a href="', $scripturl, '?action=helpadmin;help=time_format" onclick="return reqOverlayDiv(this.href);">
@@ -159,10 +159,9 @@ function template_tpshout_admin_settings()
 					</dl>
 					<hr>
 					<dl class="settings">
-						<dt>
-							<span class="font-strong">
+						<dt class="tp-strong">
 							<a href="', $scripturl, '?action=helpadmin;help=tp-shoutboxcolorsdesc" onclick="return reqOverlayDiv(this.href);">
-							<span class="tptooltip" title="', $txt['help'], '"></span></a>' . $txt['tp-shoutboxcolors'] . '</span>
+							<span class="tptooltip" title="', $txt['help'], '"></span></a>' . $txt['tp-shoutboxcolors'] . '
 						</dt>
 						<dd></dd>';
 	if (isset($context['TPortal']['use_groupcolor']) && (($context['TPortal']['use_groupcolor']) != 1)) {
@@ -236,7 +235,7 @@ function template_tpshout_admin()
 			<div class="windowbg noup">
 				<div class="tp_addborder">
 					<div class="tp_flexbox">
-						<div class="tp_name"><b>' . $txt['tp-shoutboxitems'] . '</b></div>
+						<div class="tp_name tp-strong">' . $txt['tp-shoutboxitems'] . '</div>
 						<div>' . $context['TPortal']['shoutbox_pageindex'] . '</div>
 					</div>
 				</div>';
@@ -253,14 +252,14 @@ function template_tpshout_admin()
 					</div>
 					<div>
 						<input type="hidden" name="tp_shoutbox_hidden' . $admin_shouts['id'] . '" value="1">
-						<div><b><input type="checkbox" name="tp_shoutbox_remove' . $admin_shouts['id'] . '" value="ON"> ' . $txt['tp-remove'] . '</b></div>
+						<div class="tp-strong"><input type="checkbox" name="tp_shoutbox_remove' . $admin_shouts['id'] . '" value="ON"> ' . $txt['tp-remove'] . '</div>
 					</div>
 				</div>';
 	}
 	echo '
 				<div class="tpright">' . $context['TPortal']['shoutbox_pageindex'] . '</div>
 				<div class="padding-div">
-					<input type="checkbox" name="tp_shoutsdelall" value="ON" onclick="javascript:return confirm(\'' . $txt['tp-confirm'] . '\')"> <strong>' . $txt['tp-deleteallshouts'] . '</strong>
+					<input type="checkbox" name="tp_shoutsdelall" value="ON" onclick="javascript:return confirm(\'' . $txt['tp-confirm'] . '\')"> <span class="tp-strong">' . $txt['tp-deleteallshouts'] . '</span>
 					<input type="submit" class="button" name="' . $txt['tp-send'] . '" value="' . $txt['tp-send'] . '">
 					<p class="clearthefloat"></p>
 				</div>
@@ -511,7 +510,7 @@ function template_tpshout_profile()
 		<p class="information">' . $txt['shoutboxprofile2'] . '</p>
 		<div id="tpshout_profile">
 			<div class="windowbg">
-				' . $txt['tp-prof_allshouts'] . ' <b>', $context['TPortal']['all_shouts'] ,'</b>
+				' . $txt['tp-prof_allshouts'] . ' <span class="tp-strong">', $context['TPortal']['all_shouts'] ,'</span>
 			</div>';
 
 	if (isset($context['TPortal']['profile_shouts']) && sizeof($context['TPortal']['profile_shouts']) > 0) {

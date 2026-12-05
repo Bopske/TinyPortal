@@ -163,7 +163,10 @@ function TPortal_init()
 
 	// Load the stylesheet stuff
 	tpLoadCSS();
-	$context['html_headers'] .= '<script defer src="' . $settings['default_theme_url'] . '/scripts/tinyportal/TPUpload.js?' . TPVERSION . '"></script>';
+	$uploadScript = '/scripts/tinyportal/TPUpload.js';
+	$uploadScriptPath = $settings['default_theme_dir'] . $uploadScript;
+	$uploadScriptVersion = is_file($uploadScriptPath) ? (filemtime($uploadScriptPath) ?: TPVERSION) : TPVERSION;
+	$context['html_headers'] .= '<script defer src="' . $settings['default_theme_url'] . $uploadScript . '?v=' . $uploadScriptVersion . '"></script>';
 
 	// if we are in permissions admin section, load all permissions
 	if ((isset($_GET['action']) && $_GET['action'] == 'permissions') || (isset($_GET['area']) && $_GET['area'] == 'permissions')) {

@@ -2333,7 +2333,7 @@ function TPdownloadme()
 				}
 			}
 			else {
-				$error = '<div class="errorbox">' . $txt['tp-dlfileerror'] . '.</div><br>' . $txt['tp-dlerrorfile'] . ': <b>' . $real_filename . '</b>';
+				$error = '<div class="errorbox">' . $txt['tp-dlfileerror'] . '.</div><br>' . $txt['tp-dlerrorfile'] . ': <span class="tp-strong">' . $real_filename . '</span>';
 				fatal_error($error, false);
 			}
 		}
@@ -3150,6 +3150,9 @@ function TPortalDLAdmin()
 
 		// update all the changes settings finally
 		updateTPSettings($changeArray);
+		if (array_key_exists('dlmanager_theme', $changeArray)) {
+			cache_put_data('tpDLTheme', null, 120);
+		}
 
 		// if we came from useredit screen..
 		if (isset($_POST['dl_useredit'])) {

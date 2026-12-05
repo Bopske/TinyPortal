@@ -73,52 +73,76 @@ function template_submitarticle()
 		<div class="windowbg noup">
 			<dl class="tp_title settings">
 				<dt>
-					<span class="font-strong"><label for="tp_article_subject">' , $txt['tp-arttitle'] , '</label></span>
+					<label class="tp-strong" for="tp_article_subject">' , $txt['tp-arttitle'] , '</label>
 				</dt>
 				<dd>
-					<input type="text" id="tp_article_subject" name="tp_article_subject" value="' . ($mg['subject_input'] ?? '') . '" style="width: 92%;" required>
+					<input type="text" id="tp_article_subject" name="tp_article_subject" value="' . ($mg['subject_input'] ?? '') . '" required>
 				</dd>
 				<dt>
-					<span class="font-strong">
 					<a href="', $scripturl, '?action=helpadmin;help=tp-shortname_articledesc" onclick="return reqOverlayDiv(this.href);">
-					<span class="tptooltip" title="', $txt['help'], '"></span></a><label for="tp_article_shortname">' . $txt['tp-shortname_article'] . '</label></span>
+					<span class="tptooltip" title="', $txt['help'], '"></span></a><label class="tp-strong" for="tp_article_shortname">' . $txt['tp-shortname_article'] . '</label>
 				</dt>
 				<dd>
 					<input type="text" id="tp_article_shortname" name="tp_article_shortname" value="' . $mg['shortname'] . '" size=20 pattern="[^\'\x22;:]+" >
 				</dd>
-			</dl>
-			<div>';
+			</dl>';
 	$codeReadOnly = !empty($context['TPortal']['article_code_read_only']);
-	$tp_use_wysiwyg = $context['TPortal']['show_wysiwyg'];
-	if ($article_type == 'php') {
-		if ($codeReadOnly) {
-			echo '<p class="noticebox">', $txt['tp_article_code_readonly'], '</p>';
-		}
-		echo '<textarea id="tp_article_body" wrap="auto"', $codeReadOnly ? ' readonly' : ' name="tp_article_body"', '>',
-			htmlspecialchars((string) $mg['body'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), '</textarea><br>';
-	}
-	elseif (($tp_use_wysiwyg > 0) && ($article_type == 'html')) {
-		TPwysiwyg('tp_article_body', $mg['body'], true, 'qup_tp_article_body', $tp_use_wysiwyg, true);
-	}
-	elseif (($tp_use_wysiwyg == 0) && ($article_type == 'html')) {
-		echo '<textarea name="tp_article_body" id="tp_article_body" wrap="auto">' , $mg['body'], '</textarea><br>';
-	}
-	elseif ($article_type == 'bbc') {
-		TP_bbcbox($context['TPortal']['editor_id']);
-	}
-	if (allowedTo('admin_forum')) {
+	$isExternalArticle = $article_type === 'import';
+	$showArticleType = !empty($mg['id']) && (allowedTo('admin_forum') || allowedTo('tp_articles'));
+	if ($showArticleType) {
 		echo '
-			<dl class="tp_title settings">
+				<dl class="tp_title settings">
+					<dt>
+						', $txt['tp-switchmode'], '
+					</dt>
+					<dd>';
+			if ($codeReadOnly) {
+				echo $txt['tp-gophp'];
+			}
+			else {
+				echo '
+						<input type="radio" id="gohtml" name="tp_article_type" value="html"' , $article_type == 'html' ? ' checked="checked"' : '' ,'><label for="gohtml"> ' . $txt['tp-gohtml'] . '</label><br>
+						<input type="radio" id="gobbc" name="tp_article_type" value="bbc"' , $article_type == 'bbc' ? ' checked="checked"' : '' ,'><label for="gobbc"> ' . $txt['tp-gobbc'] . '</label><br>';
+				if (allowedTo('admin_forum')) {
+					echo '
+						<input type="radio" id="gophp" name="tp_article_type" value="php"' , $article_type == 'php' ? ' checked="checked"' : '' ,'><label for="gophp"> ' . $txt['tp-gophp'] . '</label><br>
+						<input type="radio" id="goimport" name="tp_article_type" value="import"' , $article_type == 'import' ? ' checked="checked"' : '' ,'><label for="goimport"> ' . $txt['tp-goimport'] . '</label>';
+				}
+			}
+			echo '
+					</dd>';
+		echo '</dl>';
+	}
+	elseif (!$codeReadOnly) {
+		echo '<input type="hidden" name="tp_article_type" value="', $article_type, '">';
+	}
+
+	if (allowedTo('admin_forum') && !$codeReadOnly && ($isExternalArticle || $showArticleType)) {
+		echo '
+			<dl id="tp_article_external" class="tp_title settings"', $isExternalArticle ? '' : ' hidden', '>
 				<dt><label for="tp_article_fileimport">', $txt['tp-importarticle'], '</label></dt>
 				<dd>
 					<input type="text" id="tp_article_fileimport" name="tp_article_fileimport" value="',
-						htmlspecialchars($mg['fileimport'] ?? '', ENT_QUOTES, 'UTF-8'), '" size="50">
+						htmlspecialchars($mg['fileimport'] ?? '', ENT_QUOTES, 'UTF-8'), '" size="50"', $isExternalArticle ? ' required' : ' disabled', '>
 					<div class="smalltext">', $txt['tp_article_import_hint'], '</div>
 				</dd>
 			</dl>';
 	}
+
 	echo '
-			</div>
+			<fieldset id="tp_article_content"', $isExternalArticle ? ' hidden disabled' : '', '>';
+
+	$editorTypes = [$article_type];
+	if ($showArticleType && !$codeReadOnly) {
+		$editorTypes = allowedTo('admin_forum') ? ['html', 'bbc', 'php'] : ['html', 'bbc'];
+	}
+	$multipleEditors = count($editorTypes) > 1;
+
+	foreach ($editorTypes as $editorType) {
+		template_tp_article_editor($editorType, 'body', $article_type, $mg, $codeReadOnly, $multipleEditors);
+	}
+
+	echo '
 			<dl class="tp_title settings">
 					<dt>
 						<a href="', $scripturl, '?action=helpadmin;help=tp-useintrodesc" onclick="return reqOverlayDiv(this.href);">
@@ -130,135 +154,61 @@ function template_submitarticle()
 					</dd>
 				</dl>
 					';
-	if ($article_type == 'php' || $article_type == 'html') {
-		echo '<div id="tp_article_show_intro"', ($mg['useintro'] == 0) ? ' style="display: none;">' : '>' , '<span class="font-strong">' . $txt['tp-introtext'] . '</span>';
-		if (($tp_use_wysiwyg > 0) && ($article_type == 'html')) {
-			TPwysiwyg('tp_article_intro', $mg['intro'], true, 'qup_tp_article_intro', $tp_use_wysiwyg, true);
-		}
-		elseif ($article_type === 'php') {
-			echo '<textarea id="tp_article_intro" rows="5" cols="20" wrap="soft"', $codeReadOnly ? ' readonly' : ' name="tp_article_intro"', '>',
-				htmlspecialchars((string) $mg['intro'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), '</textarea>';
-		}
-		else {
-			echo '<textarea name="tp_article_intro" id="tp_article_intro" rows=5 cols=20 wrap="soft">' . $mg['intro'] . '</textarea>';
-		}
-		echo '</div>';
+	echo '<div id="tp_article_show_intro"', empty($mg['useintro']) ? ' hidden' : '', '>';
+	foreach ($editorTypes as $editorType) {
+		template_tp_article_editor($editorType, 'intro', $article_type, $mg, $codeReadOnly, $multipleEditors);
 	}
-	elseif ($article_type == 'bbc' || $article_type == 'import') {
-		echo '<div id="tp_article_show_intro"', ($mg['useintro'] == 0) ? ' style="display: none;">' : '>' ,
-		'<span class="font-strong">' . $txt['tp-introtext'] . '</span>
-					<div>
-						<textarea name="tp_article_intro" id="tp_article_intro" rows=5 cols=20 wrap="soft">' . $mg['intro'] . '</textarea>
-					</div>
-					</div>';
-	}
-
-	echo '
-					<input type="submit" class="button" name="' . $txt['tp-send'] . '" value="' . $txt['tp-send'] . '" >';
+	echo '</div>';
+	echo '</fieldset>';
 
 	if (allowedTo('admin_forum') || allowedTo('tp_articles')) {
+		echo '<hr>';
+		if ($useEditSections) {
+			echo '
+				<details class="tp_article_section">
+					<summary>', $txt['tp-article-management'], '</summary>';
+		}
+
 		echo '
-				<hr>
 				<dl class="tp_title settings">
 					<dt>
-						<label for="tp_article_authorid">', $txt['tp-author'], '</label>
+						<label for="tp_article_author_search">', $txt['tp-author'], '</label>
 					</dt>
 					<dd>
-						<b><a href="' . $scripturl . '?action=profile;u=' . $mg['author_id'] . '" target="_blank">' . $mg['real_name'] . '</a></b>
-						&nbsp;' . $txt['tp-assignnewauthor'] . ' <input type="number" id="tp_article_authorid" name="tp_article_authorid" value="' . $mg['author_id'] . '" size="10" maxlength="12" required><br><br>
+						<input type="hidden" id="tp_article_authorid" name="tp_article_authorid" value="', (int) $mg['author_id'], '">
+						<input type="text" id="tp_article_author_search" value="',
+							htmlspecialchars($mg['real_name'] ?? $context['user']['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),
+							'" placeholder="', htmlspecialchars($txt['tp-assignnewauthor'], ENT_QUOTES, 'UTF-8'),
+							'" data-selection-message="', htmlspecialchars($txt['tp-article-author-invalid'], ENT_QUOTES, 'UTF-8'),
+							'" autocomplete="off">
 					</dd>
 					<dt>
 						<label for="tp_article_created_at">', $txt['tp-created'], '</label>
 					</dt>
 					<dd>
-						<input type="datetime-local" id="tp_article_created_at" name="tp_article_created_at" value="', date('Y-m-d\TH:i', $mg['date']), '" required><br><br>
-					</dd>
-					<dt>
-						', $txt['tp-approved'], '
-					</dt>
-					<dd>
-					<div class="switch-field">
-						<input type="radio" class="switch-on" id="tp_article_approvedyes" name="tp_article_approved" value="1" ', $mg['approved'] == '1' ? 'checked' : '' ,'><label for="tp_article_approvedyes">' . $txt['tp-yes'] . '</label>
-						<input type="radio" class="switch-off" id="tp_article_approvedno" name="tp_article_approved" value="0" ', $mg['approved'] == '0' ? 'checked' : '' ,'><label for="tp_article_approvedno">' . $txt['tp-no'] . '</label>
-					</div>
-					</dd>
-				</dl>
-				<hr>
-				<dl class="tp_title settings">
-					<dt>
-						', $txt['tp-switchmode'], '
-					</dt>
-					<dd>
-';
-		if ($codeReadOnly) {
-			echo $txt['tp-gophp'];
-		}
-		else {
-			echo '
-						<input type="radio" id="gohtml" name="tp_article_type" value="html"' , $article_type == 'html' ? ' checked="checked"' : '' ,'><label for="gohtml"> ' . $txt['tp-gohtml'] . '</label><br>
-';
-			if (allowedTo('admin_forum')) {
-				echo '
-						<input type="radio" id="gophp" name="tp_article_type" value="php"' , $article_type == 'php' ? ' checked="checked"' : '' ,'><label for="gophp"> ' . $txt['tp-gophp'] . '</label><br>
-';
-			}
-			echo '
-						<input type="radio" id="gobbc" name="tp_article_type" value="bbc"' , $article_type == 'bbc' ? ' checked="checked"' : '' ,'><label for="gobbc"> ' . $txt['tp-gobbc'] . '</label><br>
-';
-			if (allowedTo('admin_forum')) {
-				echo '
-						<input type="radio" id="goimport" name="tp_article_type" value="import"' , $article_type == 'import' ? ' checked="checked"' : '' ,'><label for="goimport"> ' . $txt['tp-goimport'] . '</label><br><br>
-';
-			}
-		}
-		echo '
-					</dd>
-					<dt>
-						', $txt['tp-status'], '
-					</dt>
-					<dd>
-					<div class="switch-field">
-						<input type="radio" class="switch-on" id="tp_article_on" name="tp_article_off" value="0" ' , $mg['off'] == '0' ? 'checked' : '' , '><label for="tp_article_on"> ' . $txt['tp-articleon'] . '</label><br>
-						<input type="radio" class="switch-off" id="tp_article_off" name="tp_article_off" value="1" ' , $mg['off'] == '1' ? 'checked' : '' , '><label for="tp_article_off"> ' . $txt['tp-articleoff'] . '</label>
-					</div>
+						<input type="datetime-local" id="tp_article_created_at" name="tp_article_created_at" value="', date('Y-m-d\TH:i', $mg['date']), '" required>
 					</dd>';
-		if (!empty($mg['id']) && !$codeReadOnly) {
-			echo '
-					<dt>
-						', $txt['tp-articledelete'], '<br>
-						<span class="smalltext">', $txt['tp-articledeletedesc'], '</span>
-					</dt>
-					<dd>
-						<a href="' . $scripturl . '?action=tpadmin;' . $context['session_var'] . '=' . $context['session_id'] . ';artdelete=' . $mg['id'] , !empty($_GET['cu']) ? ';cu=' . $_GET['cu'] : '' , '" onclick="javascript:return confirm(\'' . $txt['tp-articleconfirmdelete'] . '\')">
-						<div class="padding-div"><input type="delete" class="button button_submit" name="' . $txt['tp-delete'] . '" value="' . $txt['tp-delete'] . '" ></div></a>
-					</dd>';
-		}
-		echo '
-				</dl>
-				<hr>
-				<dl class="tp_title settings">';
 
 		if (!empty($context['TPortal']['allcats'])) {
 			echo '
-				<dt>
-					<label for="tp_article_category">', $txt['tp-category'], '</label>
-				</dt>
-				<dd>
-					<div>
-						<select size="1" name="tp_article_category" id="tp_article_category">
-							<option value="0">' . $txt['tp-none2'] . '</option>';
+					<dt>
+						<label for="tp_article_category">', $txt['tp-category'], '</label>
+					</dt>
+					<dd>
+						<div>
+							<select size="1" name="tp_article_category" id="tp_article_category">
+								<option value="0">' . $txt['tp-none2'] . '</option>';
 			foreach ($context['TPortal']['allcats'] as $cats) {
 				if ($cats['id'] < 9999 && $cats['id'] > 0) {
 					echo '<option value="' . $cats['id'] . '" ', $cats['id'] == $mg['category'] ? 'selected' : '' ,'>' . str_repeat('-', isset($cats['indent']) ? $cats['indent'] : 0) . ' ' . $cats['name'] . '</option>';
 				}
 			}
-			echo '</select>';
-			if (allowedTo('admin_forum') || allowedTo('tp_articles')) {
-				echo '&nbsp;<a href="', $scripturl, '?action=tpadmin;sa=categories;cu=' . $mg['category'] . ';sesc=' . $context['session_id'] . '">',$txt['tp-editcategory'],'</a>';
-			}
 			echo '
-						</div><br>
+							</select>
+						</div>
 					</dd>
+				</dl>
+				<dl class="tp_title settings">
 					<dt>
 						<a href="', $scripturl, '?action=helpadmin;help=tp-statusdesc" onclick="return reqOverlayDiv(this.href);">
 						<span class="tptooltip" title="', $txt['help'], '"></span></a>', $txt['tp-status'], '
@@ -267,9 +217,9 @@ function template_submitarticle()
 			if (!empty($context['TPortal']['editing_article'])) {
 				// show checkboxes since we have these features aren't available until the article is saved.
 				echo '
-						<img style="cursor: pointer;" class="toggleFront" id="artFront' . $mg['id'] . '" title="' . $txt['tp-setfrontpage'] . '" src="' . $settings['tp_images_url'] . '/TPfront' , $mg['frontpage'] == '1' ? '' : '2' , '.png" alt="' . $txt['tp-setfrontpage'] . '"  />
-						<img style="cursor: pointer;" class="toggleSticky" id="artSticky' . $mg['id'] . '" title="' . $txt['tp-setsticky'] . '" src="' . $settings['tp_images_url'] . '/TPsticky' , $mg['sticky'] == '1' ? '1' : '2' , '.png" alt="' . $txt['tp-setsticky'] . '"  />
-						<img style="cursor: pointer;" class="toggleLock" id="artLock' . $mg['id'] . '" title="' . $txt['tp-setlock'] . '" src="' . $settings['tp_images_url'] . '/TPlock' , $mg['locked'] == '1' ? '1' : '2' , '.png" alt="' . $txt['tp-setlock'] . '"  />';
+						<img class="toggleFront tp_cursor_pointer" id="artFront' . $mg['id'] . '" title="' . $txt['tp-setfrontpage'] . '" src="' . $settings['tp_images_url'] . '/TPfront' , $mg['frontpage'] == '1' ? '' : '2' , '.png" alt="' . $txt['tp-setfrontpage'] . '"  />
+						<img class="toggleSticky tp_cursor_pointer" id="artSticky' . $mg['id'] . '" title="' . $txt['tp-setsticky'] . '" src="' . $settings['tp_images_url'] . '/TPsticky' , $mg['sticky'] == '1' ? '1' : '2' , '.png" alt="' . $txt['tp-setsticky'] . '"  />
+						<img class="toggleLock tp_cursor_pointer" id="artLock' . $mg['id'] . '" title="' . $txt['tp-setlock'] . '" src="' . $settings['tp_images_url'] . '/TPlock' , $mg['locked'] == '1' ? '1' : '2' , '.png" alt="' . $txt['tp-setlock'] . '"  />';
 			}
 			else {
 				// Must be a new article, so lets show the check boxes instead.
@@ -279,16 +229,53 @@ function template_submitarticle()
 						<input type="checkbox" id="artLock' . $mg['id'] . '" name="tp_article_locked" value="1" /><label for="artLock' . $mg['id'] . '">' . $txt['tp-setlock'] . '</label>';
 			}
 			echo '
-						<br><br>
-					</dd>';
+				</dd>
+			</dl>';
 		}
-		echo '</dl>';
+		echo '
+			<dl class="tp_title settings">
+				<dt>
+					', $txt['tp-approved'], '
+				</dt>
+				<dd>
+				<div class="switch-field">
+					<input type="radio" class="switch-on" id="tp_article_approvedyes" name="tp_article_approved" value="1" ', $mg['approved'] == '1' ? 'checked' : '' ,'><label for="tp_article_approvedyes">' . $txt['tp-yes'] . '</label>
+					<input type="radio" class="switch-off" id="tp_article_approvedno" name="tp_article_approved" value="0" ', $mg['approved'] == '0' ? 'checked' : '' ,'><label for="tp_article_approvedno">' . $txt['tp-no'] . '</label>
+				</div>
+				</dd>
+				<dt>
+					', $txt['tp-status'], '
+				</dt>
+				<dd>
+				<div class="switch-field">
+					<input type="radio" class="switch-on" id="tp_article_on" name="tp_article_off" value="0" ' , $mg['off'] == '0' ? 'checked' : '' , '><label for="tp_article_on"> ' . $txt['tp-articleon'] . '</label>
+					<input type="radio" class="switch-off" id="tp_article_off" name="tp_article_off" value="1" ' , $mg['off'] == '1' ? 'checked' : '' , '><label for="tp_article_off"> ' . $txt['tp-articleoff'] . '</label>
+				</div>
+				</dd>';
+		if (!empty($mg['id']) && !$codeReadOnly) {
+			echo '
+				<dt>
+					<a href="', $scripturl, '?action=helpadmin;help=tp-articledeletedesc" onclick="return reqOverlayDiv(this.href);">
+					<span class="tptooltip" title="', $txt['help'], '"></span></a>', $txt['tp-articledelete'], '
+				</dt>
+				<dd>
+					<a href="' . $scripturl . '?action=tpadmin;' . $context['session_var'] . '=' . $context['session_id'] . ';artdelete=' . $mg['id'] , !empty($_GET['cu']) ? ';cu=' . $_GET['cu'] : '' , '" onclick="javascript:return confirm(\'' . $txt['tp-articleconfirmdelete'] . '\')">
+					<div class="padding-div"><input type="delete" class="button button_submit" name="' . $txt['tp-delete'] . '" value="' . $txt['tp-delete'] . '" ></div></a>
+				</dd>';
+		}
+		echo '
+			</dl>';
+
+		if ($useEditSections) {
+			echo '</details>';
+		}
+
 		if (\TinyPortal\Article::schedulingEnabled()) {
 			if ($useEditSections) {
 				echo '
 				<hr>
-				<details class="clearthefloat">
-					<summary><strong>', $txt['tp-publication-mode'], '</strong></summary>';
+				<details class="tp_article_section">
+					<summary>', $txt['tp-publication-mode'], '</summary>';
 			}
 			template_tp_publication_schedule(
 				\TinyPortal\Article::publicationSchedule($mg),
@@ -305,8 +292,8 @@ function template_submitarticle()
 		if ($useEditSections) {
 			echo '
 				<hr>
-				<details class="clearthefloat">
-					<summary><strong>', $txt['tp-block-section-appearance'], '</strong></summary>';
+				<details class="tp_article_section">
+					<summary>', $txt['tp-block-section-appearance'], '</summary>';
 		}
 		echo '
 					<dl class="tp_title settings">
@@ -345,7 +332,7 @@ function template_submitarticle()
 							<span class="smalltext">', $txt['tp-maxsize'] ,' ', $context['TPortal']['icon_max_size'] ,' ' . $txt['tp-kb'] . '</span>
 						</dt>
 						<dd>
-						<input type="file" name="tp_article_illupload" ' . template_tp_image_upload_attributes() . '>
+						<input type="file" name="tp_article_illupload" ' . template_tp_article_icon_upload_attributes() . '>
 					</dd>
 				</dl>';
 		if ($useEditSections) {
@@ -361,8 +348,8 @@ function template_submitarticle()
 		echo '<hr>';
 		if ($useEditSections) {
 			echo '
-				<details class="clearthefloat">
-					<summary><strong>', $txt['tp-articleoptions'], '</strong></summary>';
+				<details class="tp_article_section">
+					<summary>', $txt['tp-articleoptions'], '</summary>';
 		}
 		else {
 			echo '
@@ -470,11 +457,9 @@ function template_submitarticle()
 						' , $txt['tp-articleheaders'] , '<br>
 						<textarea id="tp_article_headers" rows="5" cols="40"', $codeReadOnly ? ' readonly' : ' name="tp_article_headers"', '>', htmlspecialchars((string) $mg['headers'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), '</textarea>
 					</div>
-				</div>', $useEditSections ? '</details>' : '</div>', '<br>
-			<input type="submit" class="button" name="' . $txt['tp-send'] . '" value="' . $txt['tp-send'] . '" >';
+				</div>', $useEditSections ? '</details>' : '</div>';
 	}
 	elseif (!$codeReadOnly) {
-		echo '<input name="tp_article_type" type="hidden" value="' . $article_type . '">';
 		// set defaults for submissions?
 		echo '	<input type="hidden" name="tp_article_authorid" value="' . $context['user']['id'] . '">
 						<input type="hidden" name="tp_article_frame" value="theme">
@@ -487,30 +472,66 @@ function template_submitarticle()
 						<input type="hidden" name="tp_article_options_social" value="social">';
 	}
 
-	echo'
+	echo '
+			<div class="tp_article_actions">
+				<input type="submit" class="button" name="', $txt['tp-send'], '" value="', $txt['tp-send'], '">
+			</div>
 			</div>
 		</div>
 	</form>';
 
-	$context['insert_after_template'] =
-		'<script>
-        $(function () {
-                $(\'input[type=radio][name=tp_article_useintro]\').change(function() {
-                    switch($(this).val()){
-                        case "1":
-                            $("#tp_article_show_intro").show()
-                            break;
-                        case "0":
-                            $("#tp_article_show_intro").hide()
-                            break;
-                        default:
-                            $("#tp_article_show_intro").hide()
-                }
-            });
-        });
-        </script>';
+	$editorScript = '/scripts/tinyportal/TPArticleEditor.js';
+	$editorScriptPath = $settings['default_theme_dir'] . $editorScript;
+	$editorScriptVersion = is_file($editorScriptPath) ? (hash_file('sha256', $editorScriptPath) ?: TPVERSION) : TPVERSION;
+	echo '<script defer src="', $settings['default_theme_url'], $editorScript, '?v=', $editorScriptVersion, '"></script>';
 }
 
+// Article editor
+function template_tp_article_editor($editorType, $field, $articleType, $article, $codeReadOnly, $multipleEditors)
+{
+	global $context, $txt;
+
+	if ($editorType === 'import') {
+		return;
+	}
+
+	$name = 'tp_article_' . $field;
+	$id = $name;
+	$bbcEditor = $editorType === 'bbc' && $field === 'body' && !empty($context['TPortal']['editor_id']);
+	if ($multipleEditors && !$bbcEditor) {
+		$id .= '_' . $editorType;
+	}
+
+	$active = $editorType === $articleType;
+	$htmlEditor = $editorType === 'html' && !empty($context['TPortal']['show_wysiwyg'])
+		&& ($active || !empty($context['TPortal']['switchable_article_editors']));
+	$value = $active ? (string) $article[$field] : '';
+
+	echo '<fieldset class="tp_article_editor" data-tp-article-editor="', $editorType, '"', $active ? '' : ' hidden disabled', '>';
+	if ($field === 'intro') {
+		echo '<label class="font-strong" for="', $id, '">', $txt['tp-introtext'], '</label>';
+	}
+	elseif ($codeReadOnly) {
+		echo '<p class="noticebox">', $txt['tp_article_code_readonly'], '</p>';
+	}
+
+	if ($bbcEditor) {
+		TP_bbcbox($context['TPortal']['editor_id']);
+	}
+	elseif ($htmlEditor) {
+		TPwysiwyg($id, $value, $field === 'body', 'qup_' . $name, $context['TPortal']['show_wysiwyg'], true, $name);
+	}
+	else {
+		if ($editorType === 'php') {
+			$value = htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+		}
+		echo '<textarea id="', $id, '"', $codeReadOnly ? ' readonly' : ' name="' . $name . '"',
+			$field === 'intro' ? ' rows="5" cols="20"' : ' rows="12"', '>', $value, '</textarea>';
+	}
+	echo '</fieldset>';
+}
+
+// Submit Success
 function template_submitsuccess()
 {
 	global $txt, $scripturl;

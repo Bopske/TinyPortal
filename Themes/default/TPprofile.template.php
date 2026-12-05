@@ -1,7 +1,7 @@
 <?php
 /**
  * @package TinyPortal
- * @version 3.0.5
+ * @version 3.1.0
  * @author IchBin - https://www.tinyportal.net
  * @founder Bloc
  * @license MPL 2.0
@@ -30,10 +30,10 @@ function template_tp_summary()
 	<div class="cat_bar"><h3 class="catbg">' . $txt['tpsummary'] . '</h3></div>
 	<div id="tp_summary" class="windowbg">
 		<div>
-			' . $txt['tp-prof_allarticles'] . ' <b>' . $context['TPortal']['tpsummary']['articles'] . '</b>
+			' . $txt['tp-prof_allarticles'] . ' <span class="tp-strong">' . $context['TPortal']['tpsummary']['articles'] . '</span>
 		</div>
 		<div>
-			' . $txt['tp-prof_alldownloads'] . ' <b>' . $context['TPortal']['tpsummary']['uploads'] . '</b>
+			' . $txt['tp-prof_alldownloads'] . ' <span class="tp-strong">' . $context['TPortal']['tpsummary']['uploads'] . '</span>
 		</div>
 	</div><br>';
 }
@@ -48,12 +48,12 @@ function template_tp_articles()
 	<div>
 		<div id="tp_profile_articles">
 			<div class="windowbg">
-				' . $txt['tp-prof_allarticles'] . ' <b>' . $context['TPortal']['all_articles'] . '</b><br>';
+				' . $txt['tp-prof_allarticles'] . ' <span class="tp-strong">' . $context['TPortal']['all_articles'] . '</span><br>';
 
 		if ($context['TPortal']['all_articles'] > 0) {
 			if ($context['TPortal']['approved_articles'] > 0) {
 				echo '
-				' . $txt['tp-prof_waitapproval1'] . ' <b>' . $context['TPortal']['approved_articles'] . '</b> ' . $txt['tp-prof_waitapproval2'] . '<br>';
+				' . $txt['tp-prof_waitapproval1'] . ' <span>' . $context['TPortal']['approved_articles'] . '</span> ' . $txt['tp-prof_waitapproval2'] . '<br>';
 			}
 
 			if ($context['TPortal']['off_articles'] == 0) {
@@ -62,7 +62,7 @@ function template_tp_articles()
 			}
 			else {
 				echo '
-					' . $txt['tp-prof_offarticles'] . ' <b>' . $context['TPortal']['off_articles'] . '</b><br>';
+					' . $txt['tp-prof_offarticles'] . ' <span class="tp-strong">' . $context['TPortal']['off_articles'] . '</span><br>';
 			}
 		}
 		echo '
@@ -191,7 +191,7 @@ function template_tp_articles()
 			echo '
 			<div>
 				<dl class="tp_title settings">
-					<dt><strong>' . $txt['tp-wysiwygchoice'] . ':</strong>
+					<dt><span class="tp-strong">' . $txt['tp-wysiwygchoice'] . ':</span>
 					</dt>
 					<dd><fieldset>
 						<input type="radio" name="tpwysiwyg" value="2" ' , $context['TPortal']['selected_member_choice'] == '2' ? 'checked' : '' , '> ' . $txt['tp-yes'] . '<br>
@@ -222,10 +222,10 @@ function template_tp_download()
 		<p class="information">' . $txt['downloadsprofile2'] . '</p>
 		<div id="tp_profile_uploaded">
 			<div class="windowbg">
-				' . $txt['tp-prof_alldownloads'] . ' <b>' . $context['TPortal']['all_downloads'] . '</b><br>';
+				' . $txt['tp-prof_alldownloads'] . ' <span class="tp-strong">' . $context['TPortal']['all_downloads'] . '</span><br>';
 	if ($context['TPortal']['approved_downloads'] > 0) {
 		echo '
-				' . $txt['tp-prof_approvdownloads'] . ' <b>' . $context['TPortal']['approved_downloads'] . '</b><br>';
+				' . $txt['tp-prof_approvdownloads'] . ' <span class="tp-strong">' . $context['TPortal']['approved_downloads'] . '</span><br>';
 	}
 	echo '
 			</div>';

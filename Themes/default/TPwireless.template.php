@@ -1,7 +1,7 @@
 <?php
 /**
  * @package TinyPortal
- * @version 3.0.5
+ * @version 3.1.0
  * @author IchBin - https://www.tinyportal.net
  * @founder Bloc
  * @license MPL 2.0
@@ -175,7 +175,7 @@ function render_frontp($single = false)
 		foreach ($context['TPortal']['article']['comment_posts'] as $post) {
 			echo '
 		<p class="windowbg">
-		[' . $counter . '] <b>' . $post['subject'] . ' ' . $txt['by'] . ' ' . $post['poster'] . '</b>
+		[' . $counter . '] <span class="tp-strong">' . $post['subject'] . ' ' . $txt['by'] . ' ' . $post['poster'] . '</span>
 		<br>
 		' . $post['text'] . '
 		</p>	';

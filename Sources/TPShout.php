@@ -1190,7 +1190,7 @@ function TPShoutAdmin()
 				'sort_member' => '<a href="' . $scripturl . '?action=tpshout;shout=admin;u=' . $row['member_id'] . '">' . $txt['tp-allshoutsbymember'] . '</a>',
 				'sort_ip' => '<a href="' . $scripturl . '?action=tpshout;shout=admin;ip=' . $row['member_ip'] . '">' . $txt['tp-allshoutsbyip'] . '</a>',
 				'sort_shoutbox_id' => '<a href="' . $scripturl . '?action=tpshout;shout=admin;shoutbox_id=' . $row['shoutbox_id'] . '">' . $txt['tp-allshoutsbyid'] . '</a>',
-				'single' => isset($single) ? '<hr><a href="' . $scripturl . '?action=tpshout;shout=admin"><b>' . $txt['tp-allshouts'] . '</b></a>' : '',
+				'single' => isset($single) ? '<hr><a href="' . $scripturl . '?action=tpshout;shout=admin">' . $txt['tp-allshouts'] . '</a>' : '',
 				'shoutbox_id' => $row['shoutbox_id'],
 			];
 		}

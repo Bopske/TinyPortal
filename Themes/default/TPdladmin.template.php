@@ -1,7 +1,7 @@
 	<?php
 /**
  * @package TinyPortal
- * @version 3.0.5
+ * @version 3.1.0
  * @author IchBin - https://www.tinyportal.net
  * @founder Bloc
  * @license MPL 2.0
@@ -101,7 +101,7 @@ function template_main()
 			<hr>
 				<div>
 					<div>
-						<b>' . $txt['tp-dlintrotext'] . '</b>
+						<span class="tp-strong">' . $txt['tp-dlintrotext'] . '</span>
 					</div>';
 		if ($context['TPortal']['dl_wysiwyg'] == 'html') {
 			TPwysiwyg('tp_dl_introtext', $context['TPortal']['dl_introtext'], true, 'qup_tp_dladmintext', isset($context['TPortal']['usersettings']['wysiwyg']) ? $context['TPortal']['usersettings']['wysiwyg'] : 0, true);
@@ -212,7 +212,7 @@ function template_main()
 						<label for="tp_dl_limit_length">', $txt['tp-dllimitlength'], '</label>
 						</dt>
 						<dd>
-						  <input type="number" id="tp_dl_limit_length" name="tp_dl_limit_length"value="' ,$context['TPortal']['dl_limit_length'], '" style="width: 6em" maxlength="5" min="100"><br><br>
+						  <input type="number" id="tp_dl_limit_length" name="tp_dl_limit_length"value="' ,$context['TPortal']['dl_limit_length'], '" class="tp_compact_input" maxlength="5" min="100"><br><br>
 						</dd>
 					<dt>
 						' . $txt['tp-dlvisualoptions'] . '
@@ -349,7 +349,7 @@ function template_main()
 			<p class="information">' , $txt['tp-helpdownload2'] , '</p>';
 		if (isset($context['TPortal']['admcats']) && $ccount > 0) {
 			echo '
-			<div class="padding-div"><b>' . $txt['tp-childcategories'] . '</b></div>
+			<div class="tp-strong padding-div">' . $txt['tp-childcategories'] . '</div>
 			<table class="table_grid">
 				<thead>
 					<tr class="title_bar">
@@ -418,7 +418,7 @@ function template_main()
 		// output any subcats files
 		echo '
 		<div class="padding-div">
-			<b>' . $txt['tp-dlfiles'] . '</b>';
+			<span class="tp-strong">' . $txt['tp-dlfiles'] . '</span>';
 		if (!empty($context['TPortal']['sortlinks'])) {
 			echo '
 			<div class="tp_dlsortlinks floatright">' . $context['TPortal']['sortlinks'] . '</div>';
@@ -522,16 +522,16 @@ function template_main()
 			<div class="windowbg noup">
 				<dl class="tp_title settings">
 					<dt>
-						<label for="dladmin_name' . $cat['id'] . '"><b>' . $txt['tp-dluploadtitle'] . '</b></label>
+						<label class="tp-strong" for="dladmin_name' . $cat['id'] . '">' . $txt['tp-dluploadtitle'] . '</label>
 					</dt>
 					<dd>
 						<input type="text" id="dladmin_name' . $cat['id'] . '" name="dladmin_name' . $cat['id'] . '" value="' . $cat['name'] . '" style="width: 92%;" required>
 					</dd>
 					<dt>
-						<label for="dladmin_category"><b>' . $txt['tp-dluploadcategory'] . '</b>
+						<label class="tp-strong" for="dladmin_category' . $cat['id'] . '">' . $txt['tp-dluploadcategory'] . '</label>
 					</dt>
 					<dd>
-						<select size="1" name="dladmin_category' . $cat['id'] . '" id="dladmin_category"> style="margin-top: 4px">';
+						<select size="1" name="dladmin_category' . $cat['id'] . '" id="dladmin_category' . $cat['id'] . '" style="margin-top: 4px">';
 
 				foreach ($context['TPortal']['admuploadcats'] as $ucats) {
 					echo '
@@ -555,7 +555,7 @@ function template_main()
 				</dl>
 				<hr>
 				<div>
-					<div><b>' . $txt['tp-dluploadtext'] . '</b></div>';
+					<div class="tp-strong">' . $txt['tp-dluploadtext'] . '</div>';
 
 				if ($context['TPortal']['dl_wysiwyg'] == 'html') {
 					TPwysiwyg('tp_dladmintext' . $cat['id'], html_entity_decode($cat['description'], ENT_QUOTES), true, 'qup_tp_dladmintext', isset($context['TPortal']['usersettings']['wysiwyg']) ? $context['TPortal']['usersettings']['wysiwyg'] : 0, true);
@@ -569,7 +569,7 @@ function template_main()
 				echo '
 				</div>
 			<hr>
-				<div class="padding-div tpcenter"><b><a href="' . $scripturl . '?action=tportal;sa=download;dl=get' . $cat['id'] . '">[' . $txt['tp-download'] . ']</a></b>
+				<div class="tp-strong padding-div tpcenter"><a href="' . $scripturl . '?action=tportal;sa=download;dl=get' . $cat['id'] . '">[' . $txt['tp-download'] . ']</a>
 				</div><br>
 			<dl class="settings">
 				<dt>
@@ -605,6 +605,7 @@ function template_main()
 				</dt>
 				<dd>
 					<input type="file" id="tp_dluploadfile_edit" name="tp_dluploadfile_edit" accept="' . $context['TPortal']['download_upload_accept'] . '" data-tp-upload-type-error="' . htmlspecialchars($txt['tp-secuploadtypenotallowed'], ENT_QUOTES) . '">
+					<div class="smalltext">' . $txt['tp-maxuploadsize'] . ': ' . $context['TPortal']['dl_max_upload_size'] . '' . $txt['tp-kb'] . '</div>
 					<input type="hidden" name="tp_dluploadfile_editID" value="' . $cat['id'] . '"><br>
 				</dd>
 			</dl>
@@ -660,7 +661,7 @@ function template_main()
 				' , $cat['approved'] == '0' ? '
 				<dl class="settings">
 					<dt>
-						<label for="dl_admin_approve"><b> ' . $txt['tp-dlapprove'] . '</b></label>
+						<label class="tp-strong" for="dl_admin_approve"> ' . $txt['tp-dlapprove'] . '</label>
 					</dt>
 					<dd>
 						<input type="checkbox"  id="dl_admin_approve" name="dl_admin_approve' . $cat['id'] . '" value="ON" style="vertical-align: middle;">&nbsp;&nbsp;<img title="' . $txt['tp-approve'] . '" src="' . $settings['tp_images_url'] . '/TPthumbup.png" alt="' . $txt['tp-dlapprove'] . '"  />
@@ -678,10 +679,13 @@ function template_main()
 					</dt>
 					<dd>';
 			foreach ($cat['subitem'] as $sub) {
-				echo '<div><b><a href="' , $sub['href'], '">' , $sub['name'] , '</a></b><br>(',$sub['file'],')
+				echo '
+					<div>
+						<span class="tp-strong"><a href="' , $sub['href'], '">' , $sub['name'] , '</a></span><br>(',$sub['file'],')
 						', $sub['filesize'] ,'<br><input type="checkbox" id="dladmin_delete" name="dladmin_delete' . $sub['id'] . '" value="ON" onclick="javascript:return confirm(\'' . $txt['tp-confirm'] . '\')"> ' . $txt['tp-dldelete'] . '
 						&nbsp;&nbsp;<input type="checkbox" name="dladmin_subitem' . $sub['id'] . '" value="0"> ' . $txt['tp-dlattachloose'] . '
-						<br></div>';
+						<br>
+					</div>';
 			}
 			echo '
 					</dd>';
@@ -709,7 +713,7 @@ function template_main()
 				<hr>
 				<dl class="settings">
 					<dt>
-						<label for="dladmin_delete"><b>' . $txt['tp-dldelete'] . '</b></label><br>
+						<label class="tp-strong" for="dladmin_delete">' . $txt['tp-dldelete'] . '</label><br>
 						<span class="smalltext">', $txt['tp-articledeletedesc'], '</span>
 					</dt>
 					<dd>
@@ -835,7 +839,7 @@ function template_main()
 		foreach ($context['TPortal']['tp-downloads'] as $file) {
 			if (!in_array($file['file'], $context['TPortal']['dl_allitems'])) {
 				echo '
-					<div><input type="checkbox" name="assign-ftp-checkbox' . $ccount . '" value="' . $file['file'] . '"> ' . substr($file['file'], 0, 40) . '', strlen($file['file']) > 40 ? '..' : '' , '  [' . $file['size'] . ' ' . $txt['tp-kb'] . ']  - <b><a href="' . $scripturl . '?action=tportal;sa=download;dl=upload;ftp=' . $file['file'] . '">' . $txt['tp-dlmakeitem'] . '</a></b></div>';
+					<div><input type="checkbox" name="assign-ftp-checkbox' . $ccount . '" value="' . $file['file'] . '"> ' . substr($file['file'], 0, 40) . '', strlen($file['file']) > 40 ? '..' : '' , '  [' . $file['size'] . ' ' . $txt['tp-kb'] . ']  - <a href="' . $scripturl . '?action=tportal;sa=download;dl=upload;ftp=' . $file['file'] . '"><span class="tp-strong">' . $txt['tp-dlmakeitem'] . '</span></a></div>';
 				$ccount++;
 			}
 		}
@@ -907,13 +911,13 @@ function template_main()
 			<div class="windowbg noup">
 				<dl class="tp_title settings">
 					<dt>
-						<label for="dladmin_name"><b>' . $txt['tp-dlname'] . '</b></label>
+						<label class="tp-strong" for="dladmin_name">' . $txt['tp-dlname'] . '</label>
 					</dt>
 					<dd>
 						<input type="text" id="dladmin_name"  name="dladmin_name' . $cat['id'] . '" value="' . $cat['name'] . '" size="50" style="max-width:92%;" required>
 					</dd>
 					<dt>
-						<label for="dladmin_link"><b>' . $txt['tp-shortname'] . '</b></label>
+						<label class="tp-strong" for="dladmin_link">' . $txt['tp-shortname'] . '</label>
 					</dt>
 					<dd>
 						<input type="text" id="dladmin_link" name="dladmin_link' . $cat['id'] . '" value="' . $cat['shortname'] . '" size="20" pattern="[^\'\x22;:]+"><br><br>
@@ -972,7 +976,7 @@ function template_main()
 					</dd>
 				</dl>
 				<hr>
-				<div class="padding-div"><b>' . $txt['tp-dluploadtext'] . ':</b><br>';
+				<div class="padding-div tp-strong">' . $txt['tp-dluploadtext'] . ':<br>';
 
 			if ($context['TPortal']['dl_wysiwyg'] == 'html') {
 				TPwysiwyg('tp_dladmintext' . $cat['id'], html_entity_decode($cat['description'], ENT_QUOTES), true, 'qup_tp_dladmintext', isset($context['TPortal']['usersettings']['wysiwyg']) ? $context['TPortal']['usersettings']['wysiwyg'] : 0, true);
@@ -988,8 +992,8 @@ function template_main()
 				</div>
 			<hr>
 			<dl class="settings">
-				<dt>
-					<span class="font-strong">' . $txt['tp-dlaccess'] . '</span>
+				<dt class="tp-strong">
+					' . $txt['tp-dlaccess'] . '
 				</dt>
 				<dd><div class="tp_largelist2">';
 			// access groups
@@ -1030,13 +1034,13 @@ function template_main()
 			<div class="windowbg noup">
 				<dl class="tp_title settings">
 					<dt>
-						<label for="newdladmin_name"><b>' . $txt['tp-name'] . '</b></label>
+						<label class="tp-strong" for="newdladmin_name">' . $txt['tp-name'] . '</label>
 					</dt>
 					<dd>
 						<input type="text" id="newdladmin_name" name="newdladmin_name" value="" size="50" style="max-width:92%;" required>
 					</dd>
 					<dt>
-						<label for="newdladmin_link"><b>' . $txt['tp-shortname'] . '</b></label>
+						<label class="tp-strong" for="newdladmin_link">' . $txt['tp-shortname'] . '</label>
 					</dt>
 					<dd>
 						<input type="text" id="newdladmin_link" name="newdladmin_link" value="" size="20" pattern="[^\'\x22;:]+"><br><br>
@@ -1085,7 +1089,7 @@ function template_main()
 					</dd>
 				</dl>
 				<hr>
-				<b>' . $txt['tp-dluploadtext'] . ':</b><br>';
+				<span class="tp-strong">' . $txt['tp-dluploadtext'] . ':</span><br>';
 
 		if ($context['TPortal']['dl_wysiwyg'] == 'html') {
 			TPwysiwyg('tp_newdladmintext', '', true, 'qup_tp_dladmintext', isset($context['TPortal']['usersettings']['wysiwyg']) ? $context['TPortal']['usersettings']['wysiwyg'] : 0, true);
@@ -1099,8 +1103,8 @@ function template_main()
 		echo '
 			<hr>
 				<dl class="settings">
-					<dt>
-						<span class="font-strong">' . $txt['tp-dlaccess'] . '</span>
+					<dt class="tp-strong">
+						' . $txt['tp-dlaccess'] . '
 					</dt>
 					<dd>
 						<div class="tp_largelist2">';

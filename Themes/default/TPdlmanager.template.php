@@ -177,7 +177,7 @@ function template_main()
 							<div class="tp_dlthumb"><img src="' . $settings['tp_images_url'] . '/TPnodl.png" alt="' . $wost['name'] . '"  ></div>';
 						}
 						echo '
-							<div class="tp_dldetails"><a href="' . $wost['href'] . '"><b>' . $count . '.&nbsp;' . $wost['name'] . '</b></a>
+							<div class="tp_dldetails"><a href="' . $wost['href'] . '"><span class="tp-strong">' . $count . '.&nbsp;' . $wost['name'] . '</span></a>
 								<div class="tp_dlinfo">
 									<div>' . $wost['date'] . '</div>
 									<div>' . $txt['tp-uploadedby'] . ' ' . $wost['author'] . '</div>
@@ -223,7 +223,7 @@ function template_main()
 							<div class="tp_dlthumb"><img src="' . $settings['tp_images_url'] . '/TPnodl.png" alt="' . $wost['name'] . '" ></div>';
 						}
 						echo '
-							<div class="tp_dldetails"><a href="' . $wost['href'] . '"><b>' . $count . '.&nbsp;' . $wost['name'] . '</b></a>
+							<div class="tp_dldetails"><a href="' . $wost['href'] . '"><span class="tp-strong">' . $count . '.&nbsp;' . $wost['name'] . '</span></a>
 								<div class="tp_dlinfo">
 									<div>' . $wost['date'] . '</div>
 									<div>' . $txt['tp-uploadedby'] . ' ' . $wost['author'] . '</div>
@@ -440,13 +440,13 @@ function template_main()
 				<div class="tp_dlpost">
 					<p class="tp_floatright">',$dlitem['file'] == '- empty item -' ? '<img title="' . $txt['tp-downloadss3'] . '" src="' . $settings['tp_images_url'] . '/TPnodownloadfile.png" alt="' . $txt['tp-nodownload'] . '" />' : '<a href="' . $dlitem['href'] . '"><img title="' . $txt['tp-downloadss2'] . '" src="' . $settings['tp_images_url'] . '/TPdownloadfile.png" alt="' . $txt['tp-download'] . '" /></a>','</p>
 					<ul class="tp_dlpostdetails">
-						<li><b>' . $txt['tp-dlfilesize'] . '</b>: ',isset($dlitem['filesize']) ? $dlitem['filesize'] : '','</li>
-						<li><b>' . $txt['tp-views'] . '</b>: ' . $dlitem['views'] . '</li>
-						<li><b>' . $txt['tp-downloads'] . '</b>: ' . $dlitem['downloads'] . '</li>
-						<li><b>' . $txt['tp-created'] . '</b>: ' . timeformat($dlitem['created']) . '</li>
-						<li><b>' . $txt['tp-itemlastdownload'] . '</b>: ' . timeformat($dlitem['date_last']) . '</li>
+						<li><span class="tp-strong">' . $txt['tp-dlfilesize'] . '</span>: ',isset($dlitem['filesize']) ? $dlitem['filesize'] : '','</li>
+						<li><span class="tp-strong">' . $txt['tp-views'] . '</span>: ' . $dlitem['views'] . '</li>
+						<li><span class="tp-strong">' . $txt['tp-downloads'] . '</span>: ' . $dlitem['downloads'] . '</li>
+						<li><span class="tp-strong">' . $txt['tp-created'] . '</span>: ' . timeformat($dlitem['created']) . '</li>
+						<li><span class="tp-strong">' . $txt['tp-itemlastdownload'] . '</span>: ' . timeformat($dlitem['date_last']) . '</li>
 					</ul>
-					<div id="dl_rating"><b>' . $txt['tp-ratingaverage'] . '</b> ' . ($context['TPortal']['showstars'] ? (str_repeat('<img src="' . $settings['tp_images_url'] . '/TPblue.png" style="width: .7em; height: .7em; margin-right: 2px;" alt="" />', $dlitem['rating_average'])) : $dlitem['rating_average']) . ' (' . $txt['tp-ratingvotes'] . ' ' . $dlitem['rating_votes'] . ')</div>';
+					<div id="dl_rating"><span class="tp-strong">' . $txt['tp-ratingaverage'] . '</span> ' . ($context['TPortal']['showstars'] ? (str_repeat('<img src="' . $settings['tp_images_url'] . '/TPblue.png" style="width: .7em; height: .7em; margin-right: 2px;" alt="" />', $dlitem['rating_average'])) : $dlitem['rating_average']) . ' (' . $txt['tp-ratingvotes'] . ' ' . $dlitem['rating_votes'] . ')</div>';
 
 			if ($dlitem['can_rate']) {
 				echo '
@@ -487,7 +487,7 @@ function template_main()
 					<ul>';
 				foreach ($dlitem['subitem'] as $sub) {
 					echo '
-						<li><a href="' , $sub['href'] , '"><b>', $sub['name'] ,'</b></a>&nbsp;&nbsp;<span class="smalltext">' , $sub['filesize'], ' / ', $sub['downloads'],' ',$txt['tp-downloads'],' / ', $sub['views'],' ',$txt['tp-views'],'</span></li>';
+						<li><a href="' , $sub['href'] , '">', $sub['name'] ,'</a>&nbsp;&nbsp;<span class="smalltext">' , $sub['filesize'], ' / ', $sub['downloads'],' ',$txt['tp-downloads'],' / ', $sub['views'],' ',$txt['tp-views'],'</span></li>';
 				}
 				echo '
 					</ul>
@@ -498,7 +498,7 @@ function template_main()
 		if (!empty($dlitem['screenshot'])) {
 			echo '
 			<div class="tp_dlpost">
-				<strong>' . $txt['tp-dlscreenshot'] . '</strong>
+				<span class="tp-strong">' . $txt['tp-dlscreenshot'] . '</span>
 				' . (!empty($dlitem['sshot']) ? '<div class="windowbg"><img src="' . htmlspecialchars($dlitem['bigshot'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '" alt="' . $dlitem['name'] . '" /></div>' : '<div class="errorbox">' . $txt['tp-dlfileerror'] . '. ' . $txt['tp-dlerrorfile'] . ': ' . htmlspecialchars($dlitem['screenshot'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</div>') . '
 			</div>';
 		}
@@ -529,20 +529,19 @@ function template_main()
 
 		if ($context['TPortal']['dl_approve'] == '1' && !allowedTo('tp_dlmanager')) {
 			echo '
-				<div class="padding-div tpcenter"><b>! ' . $txt['tp-warnsubmission'] . '</b></div>';
+				<div class="noticebox">' . $txt['tp-warnsubmission'] . '</div>';
 		}
 
 		echo '
-				<div class="smalltext padding-div tpcenter"><b>' . $txt['tp-maxuploadsize'] . ': ' . $context['TPortal']['dl_max_upload_size'] . '' . $txt['tp-kb'] . '</b></div>
 					<dl class="tp_title settings">
 						<dt>
-							<label for="tp-dluploadtitle"><b>' . $txt['tp-dluploadtitle'] . '</b></label>
+							<label class="tp-strong" for="tp-dluploadtitle">' . $txt['tp-dluploadtitle'] . '</label>
 						</dt>
 						<dd>
 							<input type="text" id="tp-dluploadtitle" name="tp-dluploadtitle" value="' . $ftpValue . '" required autofocus>
 						</dd>
 						<dt>
-							<label for="tp-dluploadcat"><b>' . $txt['tp-dluploadcategory'] . '</b></label>
+							<label class="tp-strong" for="tp-dluploadcat">' . $txt['tp-dluploadcategory'] . '</label>
 						</dt>
 						<dd>
 							<select id="tp-dluploadcat" name="tp-dluploadcat">';
@@ -556,7 +555,7 @@ function template_main()
 						</dd>
 					</dl>
 					<hr>
-					<div><b>' . $txt['tp-dluploadtext'] . '</b></div>
+					<div class="tp-strong">' . $txt['tp-dluploadtext'] . '</div>
 				<div>';
 
 		if ($context['TPortal']['dl_wysiwyg'] == 'html') {
@@ -583,6 +582,7 @@ function template_main()
 					</dt>
 					<dd>
 						<input type="file" id="tp-dluploadfile" name="tp-dluploadfile" accept="' . $context['TPortal']['download_upload_accept'] . '" data-tp-upload-type-error="' . htmlspecialchars($txt['tp-secuploadtypenotallowed'], ENT_QUOTES) . '">
+						<div class="smalltext">' . $txt['tp-maxuploadsize'] . ': ' . $context['TPortal']['dl_max_upload_size'] . '' . $txt['tp-kb'] . '</div>
 					</dd>
 					<dt>
 						<label for="tp-dlexternalfile">' . $txt['tp-dlexternalfile'] . '</label>
@@ -922,13 +922,13 @@ function template_main()
 			<div class="windowbg noup padding-div">
 				<dl class="tp_title settings">
 					<dt>
-						<label for="dladmin_name' . $cat['id'] . '"><b>' . $txt['tp-dluploadtitle'] . '</b></label>
+						<label class="tp-strong" for="dladmin_name' . $cat['id'] . '">' . $txt['tp-dluploadtitle'] . '</label>
 					</dt>
 					<dd>
 						<input type="text" id="dladmin_name' . $cat['id'] . '" name="dladmin_name' . $cat['id'] . '" value="' . $cat['name'] . '" style="width: 97%;">
 					</dd>
 					<dt>
-						<label for="dladmin_category' . $cat['id'] . '"><b>' . $txt['tp-dluploadcategory'] . '</b></label>
+						<label class="tp-strong" for="dladmin_category' . $cat['id'] . '">' . $txt['tp-dluploadcategory'] . '</label>
 					</dt>
 					<dd>
 						<select size="1" name="dladmin_category' . $cat['id'] . '" id="dladmin_category' . $cat['id'] . '" style="margin-top: 4px;">';
@@ -953,7 +953,7 @@ function template_main()
 				</dl>
 			<hr>
 			<div>
-				<div><b>' . $txt['tp-dluploadtext'] . '</b><br><br></div>';
+				<div class="tp-strong">' . $txt['tp-dluploadtext'] . '</div>';
 
 			if ($context['TPortal']['dl_wysiwyg'] == 'html') {
 				TPwysiwyg('tp_dladmintext' . $cat['id'], $cat['description'], true, 'qup_tp_dladmintext', isset($context['TPortal']['usersettings']['wysiwyg']) ? $context['TPortal']['usersettings']['wysiwyg'] : true);
@@ -969,7 +969,7 @@ function template_main()
 			echo '
 			</div>
 			<hr>
-			<div class="padding-div tpcenter"><b><a href="' . $scripturl . '?action=tportal;sa=download;dl=get' . $cat['id'] . '">[' . $txt['tp-download'] . ']</a></b></div><br>
+			<div class="tp-strong padding-div tpcenter"><a href="' . $scripturl . '?action=tportal;sa=download;dl=get' . $cat['id'] . '">[' . $txt['tp-download'] . ']</a></div><br>
 				<dl class="settings">
 					<dt>
 						' . $txt['tp-dlfilename'] . '
@@ -987,6 +987,7 @@ function template_main()
 						' . $txt['tp-uploadnewfileexisting'] . ':</dt>
 					<dd>
 						<input type="file" name="tp_dluploadfile_edit" accept="' . $context['TPortal']['download_upload_accept'] . '" data-tp-upload-type-error="' . htmlspecialchars($txt['tp-secuploadtypenotallowed'], ENT_QUOTES) . '" style="width: 90%;">
+						<div class="smalltext">' . $txt['tp-maxuploadsize'] . ': ' . $context['TPortal']['dl_max_upload_size'] . '' . $txt['tp-kb'] . '</div>
 						<input type="hidden" name="tp_dluploadfile_editID" value="' . $cat['id'] . '">
 					</dd>
 				</dl>
@@ -1037,7 +1038,7 @@ function template_main()
 						<img title="' . $txt['tp-approve'] . '" src="' . $settings['tp_images_url'] . '/TPexclamation.png" alt="' . $txt['tp-dlapprove'] . '"  />
 					</dt>
 					<dd>
-						<b>' . $txt['tp-dlnotapprovedyet'] . '</b>
+						<span class="tp-strong">' . $txt['tp-dlnotapprovedyet'] . '</class>
 					</dd>
 				</dl>' : '' , ' ';
 		}
@@ -1051,7 +1052,7 @@ function template_main()
 					</dt>
 					<dd>';
 			foreach ($cat['subitem'] as $sub) {
-				echo '<div><b><a href="' , $sub['href'], '">' , $sub['name'] , '</a></b><br>(',$sub['file'],')
+				echo '<div><a href="' , $sub['href'], '">' , $sub['name'] , '</a><br>(',$sub['file'],')
 							', $sub['filesize'] ,' &nbsp;&nbsp;<br><input type="checkbox" name="dladmin_delete' . $sub['id'] . '" value="ON" onclick="javascript:return confirm(\'' . $txt['tp-confirm'] . '\')"> ' . $txt['tp-dldelete'] . '
 							&nbsp;&nbsp;<input type="checkbox" name="dladmin_subitem' . $sub['id'] . '" value="0"> ' . $txt['tp-dlattachloose'] . '
 							<br></div>';
@@ -1103,7 +1104,7 @@ function template_main()
 			</div>
 			<div id="advanced_search" class="roundframe">
 				<dl class="settings" id="search_options">
-					<dt><b>' . $txt['tp-search'] . ':</b></dt>
+					<dt><label class="tp-strong" for="searchbox">' . $txt['tp-search'] . ':</label></dt>
 					<dd>
 						<input type="text" id="searchbox" name="dl_search" value="', htmlspecialchars($params['search'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), '" required/><br>
 					</dd>
@@ -1128,7 +1129,7 @@ function template_main()
 			</div>
 			<div class="roundframe">
 				<form action="', $scripturl, '?action=tportal;sa=download;dl=results" method="post" accept-charset="', $context['character_set'], '">
-					<label for="tp_search_again"><strong>', $txt['search_for'], ':</strong></label>
+					<label for="tp_search_again"><span class="tp-strong">', $txt['search_for'], ':</span></label>
 					<input type="text" size="40" id="tp_search_again" name="dl_search" value="', htmlspecialchars($context['TPortal']['dlsearchterm'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), '" required>
 					<input type="hidden" name="dl_searcharea_name" value="', (int) $context['TPortal']['dl_search_params']['title'], '">
 					<input type="hidden" name="dl_searcharea_desc" value="', (int) $context['TPortal']['dl_search_params']['body'], '">

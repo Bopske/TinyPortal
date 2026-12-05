@@ -952,7 +952,7 @@ if ($db_type == 'mysql') {
 
 $render .= '</ul>
 		<hr><p>TinyPortal\'s table structure is now installed/updated. </p>
-		<b>Thank you for trying out TinyPortal!</b>';
+		<b class="tp-strong">Thank you for trying out TinyPortal!</b>';
 
 if (!$manual) {
 	$render .= '

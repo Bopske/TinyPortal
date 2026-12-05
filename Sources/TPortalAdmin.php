@@ -149,9 +149,6 @@ function TPortalAdmin()
 			$context['sub_template'] = 'submitarticle';
 			$tpsub = 'articles';
 			$context['TPortal']['subaction'] = $_GET['sa'];
-			if ($_GET['sa'] == 'addarticle_html') {
-				TPwysiwyg_setup();
-			}
 		}
 		if (in_array(substr($subAction, 0, 11), ['editarticle', 'addarticle_'], true) && TPArticle::schedulingEnabled()
 			&& (allowedTo('admin_forum') || allowedTo('tp_articles'))) {
@@ -220,17 +217,17 @@ function TPortalAdmin()
 				'url' => $scripturl . '?action=tpadmin;sa=addarticle_html' . (isset($_GET['cu']) ? ';cu=' . $_GET['cu'] : ''),
 				'active' => $context['TPortal']['subaction'] == 'addarticle_html',
 			],
-			'addarticle_php' => [
-				'lang' => true,
-				'text' => 'tp-tabs3',
-				'url' => $scripturl . '?action=tpadmin;sa=addarticle_php' . (isset($_GET['cu']) ? ';cu=' . $_GET['cu'] : ''),
-				'active' => $context['TPortal']['subaction'] == 'addarticle_php',
-			],
 			'addarticle_bbc' => [
 				'lang' => true,
 				'text' => 'tp-addbbc',
 				'url' => $scripturl . '?action=tpadmin;sa=addarticle_bbc' . (isset($_GET['cu']) ? ';cu=' . $_GET['cu'] : ''),
 				'active' => $context['TPortal']['subaction'] == 'addarticle_bbc',
+			],
+			'addarticle_php' => [
+				'lang' => true,
+				'text' => 'tp-tabs3',
+				'url' => $scripturl . '?action=tpadmin;sa=addarticle_php' . (isset($_GET['cu']) ? ';cu=' . $_GET['cu'] : ''),
+				'active' => $context['TPortal']['subaction'] == 'addarticle_php',
 			],
 			'article_import' => [
 				'lang' => true,
@@ -322,7 +319,11 @@ function do_subaction($tpsub)
 {
 	global $context, $txt;
 
-	if (in_array($tpsub, ['articles', 'strays', 'categories', 'addcategory', 'submission', 'artsettings', 'articons', 'clist']) && (allowedTo(['tp_articles', 'tp_editownarticle']))) {
+	if (in_array($tpsub, ['addarticle_html', 'addarticle_bbc', 'addarticle_php', 'addarticle_import'], true)) {
+		isAllowedTo('tp_articles');
+		do_articles();
+	}
+	elseif (in_array($tpsub, ['articles', 'strays', 'categories', 'addcategory', 'submission', 'artsettings', 'articons', 'clist']) && allowedTo(['tp_articles', 'tp_editownarticle'])) {
 		do_articles();
 	}
 	elseif (in_array($tpsub, ['blocks', 'panels']) && (allowedTo('tp_blocks'))) {
@@ -949,11 +950,7 @@ function do_articles()
 					node.src = \'' . $boardurl . '/tp-files/tp-articles/illustrations/\' + name;
 				}
 			// ]]></script>';
-		// Add in BBC editor before we call in template so the headers are there
-		if (substr($_GET['sa'], 11) == 'bbc') {
-			$context['TPortal']['editor_id'] = 'tp_article_body';
-			TP_prebbcbox($context['TPortal']['editor_id']);
-		}
+		tp_prepare_switchable_article_editors();
 	}
 
 	// fetch categories and subcategories
@@ -1095,14 +1092,8 @@ function do_articles()
 			fatal_error($txt['tp-articlenotexist'], false);
 		}
 
-		if ($context['TPortal']['editarticle']['articletype'] == 'html') {
-			TPwysiwyg_setup();
-		}
-
-		// Add in BBC editor before we call in template so the headers are there
-		if ($context['TPortal']['editarticle']['articletype'] == 'bbc') {
-			$context['TPortal']['editor_id'] = 'tp_article_body';
-			TP_prebbcbox($context['TPortal']['editor_id'], strip_tags($context['TPortal']['editarticle']['body']));
+		if (empty($context['TPortal']['article_code_read_only'])) {
+			tp_prepare_switchable_article_editors($storedType === 'bbc' ? strip_tags($context['TPortal']['editarticle']['body']) : '');
 		}
 
 		// fetch the WYSIWYG value
@@ -1132,6 +1123,9 @@ function do_articles()
 					node.src = \'' . $boardurl . '/tp-files/tp-articles/illustrations/\' + name;
 				}
 			// ]]></script>';
+	}
+	if (($context['sub_template'] ?? '') === 'submitarticle' && (allowedTo('admin_forum') || allowedTo('tp_articles'))) {
+		loadJavaScriptFile('suggest.js', ['minimize' => true], 'smf_suggest');
 	}
 	// fetch article count for these
 	if (isset($cats)) {
@@ -1304,15 +1298,15 @@ function do_articles()
 
 			for(var i = 0; i < img.length; i++)
 			{
-				if (img[i].className == "toggleFront")
+				if (img[i].classList.contains("toggleFront"))
 					img[i].onclick = toggleFront;
-				else if (img[i].className == "toggleSticky")
+				else if (img[i].classList.contains("toggleSticky"))
 					img[i].onclick = toggleSticky;
-				else if (img[i].className == "toggleLock")
+				else if (img[i].classList.contains("toggleLock"))
 					img[i].onclick = toggleLock;
-				else if (img[i].className == "toggleActive")
+				else if (img[i].classList.contains("toggleActive"))
 					img[i].onclick = toggleActive;
-				else if (img[i].className == "toggleFeatured")
+				else if (img[i].classList.contains("toggleFeatured"))
 					img[i].onclick = toggleFeatured;
 			}
 		}
@@ -1322,7 +1316,7 @@ function do_articles()
 			var e = e ? e : window.event;
 			var target = e.target ? e.target : e.srcElement;
 
-			while(target.className != "toggleActive")
+			while(!target.classList.contains("toggleActive"))
 				  target = target.parentNode;
 
 			var id = target.id.replace("artActive", "");
@@ -1350,7 +1344,7 @@ function do_articles()
 			var e = e ? e : window.event;
 			var target = e.target ? e.target : e.srcElement;
 
-			while(target.className != "toggleFront")
+			while(!target.classList.contains("toggleFront"))
 				  target = target.parentNode;
 
 			var id = target.id.replace("artFront", "");
@@ -1378,7 +1372,7 @@ function do_articles()
 			var e = e ? e : window.event;
 			var target = e.target ? e.target : e.srcElement;
 
-			while(target.className != "toggleSticky")
+			while(!target.classList.contains("toggleSticky"))
 				  target = target.parentNode;
 
 			var id = target.id.replace("artSticky", "");
@@ -1406,7 +1400,7 @@ function do_articles()
 			var e = e ? e : window.event;
 			var target = e.target ? e.target : e.srcElement;
 
-			while(target.className != "toggleLock")
+			while(!target.classList.contains("toggleLock"))
 				  target = target.parentNode;
 
 			var id = target.id.replace("artLock", "");
@@ -1437,14 +1431,14 @@ function do_articles()
 			var aP=document.getElementsByTagName(\'img\');
 			for(var i=0; i<aP.length; i++)
 			{
-				if(aP[i].className===\'toggleFeatured\' && aP[i] != target)
+				if(aP[i].classList.contains(\'toggleFeatured\') && aP[i] != target)
 				{
 					aP[i].src=\'' . $settings['tp_images_url'] . '/TPflag2.png\';
 				}
 			}
 
 
-			while(target.className != "toggleFeatured")
+			while(!target.classList.contains("toggleFeatured"))
 				  target = target.parentNode;
 
 			var id = target.id.replace("artFeatured", "");
@@ -2257,16 +2251,12 @@ function do_postchecks()
 			checkSession('post');
 			isAllowedTo('tp_articles');
 
-			if (file_exists($_FILES['tp_article_newillustration']['tmp_name'])) {
-				$name = TPuploadpicture('tp_article_newillustration', $context['TPortal']['icon_max_size'], 'tp-files/tp-articles/illustrations', false, false);
-				tp_createthumb('tp-files/tp-articles/illustrations/' . $name, $context['TPortal']['icon_width'], $context['TPortal']['icon_height'], 'tp-files/tp-articles/illustrations/s_' . $name);
-				unlink('tp-files/tp-articles/illustrations/' . $name);
+			if (isset($_POST['tp_article_delete_icon'])) {
+				TPArticle::removeIllustration($_POST['tp_article_delete_icon']);
 			}
-			// how about deleted?
-			foreach ($_POST as $what => $value) {
-				if (substr($what, 0, 15) == 'artillustration') {
-					unlink($boarddir . '/tp-files/tp-articles/illustrations/' . $value);
-				}
+			elseif (isset($_FILES['tp_article_newillustration']['error']) && $_FILES['tp_article_newillustration']['error'] !== UPLOAD_ERR_NO_FILE) {
+				require_once SOURCEDIR . '/TPArticle.php';
+				tp_upload_article_illustration('tp_article_newillustration');
 			}
 			return $from;
 		}

@@ -68,7 +68,7 @@ function template_tp_publication_schedule(array $stored, string $prefix, bool $a
 	echo '
 				<div data-tp-publication-form>
 					<div class="infobox">
-						<strong>', $txt['tp-publication-saved'], '</strong> ', $txt['tp-publication-' . $publicationMode];
+						<span class="tp-strong">', $txt['tp-publication-saved'], '</span> ', $txt['tp-publication-' . $publicationMode];
 	foreach ($savedBounds as $bound => $value) {
 		echo '<br>', $txt['tp-publication-' . $bound], ' ', htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
 	}

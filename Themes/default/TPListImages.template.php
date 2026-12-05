@@ -1,7 +1,7 @@
 <?php
 /**
  * @package TinyPortal
- * @version 3.0.5
+ * @version 3.1.0
  * @author tinoest - https://www.tinyportal.net
  * @founder Bloc
  * @license MPL 2.0
@@ -59,7 +59,7 @@ function template_tp_list_images_admin()
 					<input type="hidden" name="id_member" value="', $member, '" />
 					<input type="hidden" name="image" value="', $image, '" />
 					<div class="tp_liimtile"><img src="', $escape($url), '" alt="', $image, '" title="', $image, '" /><br>', $image, '</div>
-					<div class="tpcenter"><button type="submit">', $txt['tp-listimage-remove'], '</button></div>
+					<div class="tpcenter"><button type="submit" class="button">', $escape($txt['delete']), '</button></div>
 				</div>
 			</form>';
 	}

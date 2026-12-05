@@ -82,6 +82,59 @@ class Article extends Base
 		];
 	}
 
+	public static function removeIllustration($file): void
+	{
+		global $boarddir, $smcFunc;
+
+		if (!is_string($file) || !preg_match('~\As_[^\\\\/:\x00-\x1f]+\.(?:gif|jpg|png)\z~i', $file)) {
+			fatal_lang_error('tp-article-icon-delete-failed', false);
+			return;
+		}
+
+		$directory = $boarddir . '/tp-files/tp-articles/illustrations';
+		$original = substr($file, 2);
+		$filenames = [strtolower($file), strtolower($original)];
+		$path = $directory . '/' . $file;
+		$originalPath = $directory . '/' . $original;
+		if (is_link($directory) || is_link($path) || !is_file($path) || is_link($originalPath)
+			|| (file_exists($originalPath) && !is_file($originalPath))) {
+			fatal_lang_error('tp-article-icon-delete-failed', false);
+			return;
+		}
+
+		$request = $smcFunc['db_query']('', '
+			SELECT illustration, body, intro, headers
+			FROM {db_prefix}tp_articles
+			WHERE LOWER(illustration) IN ({array_string:files})
+				OR LOWER(body) LIKE {string:reference} OR LOWER(intro) LIKE {string:reference} OR LOWER(headers) LIKE {string:reference}',
+			['files' => [strtolower($file), strtolower($original)], 'reference' => '%illustrations%']
+		);
+		if ($request === false) {
+			fatal_lang_error('tp-article-icon-delete-failed', false);
+			return;
+		}
+
+		$pattern = '~(?:^|[\s/"\x27=\[(,:])illustrations/' . '(?:' . preg_quote($file, '~') . '|' . preg_quote($original, '~') . ')' . '(?=$|[\s"\x27?<>&#\[\]),}])~i';
+		while ($article = $smcFunc['db_fetch_assoc']($request)) {
+			foreach (['body', 'intro', 'headers'] as $field) {
+				$article[$field] = rawurldecode(html_entity_decode((string) $article[$field], ENT_QUOTES, 'UTF-8'));
+			}
+			$illustration = strtolower((string) $article['illustration']);
+			if (in_array($illustration, $filenames, true)
+				|| preg_match($pattern, implode("\n", [$article['illustration'], $article['body'], $article['intro'], $article['headers']]))) {
+				$smcFunc['db_free_result']($request);
+				fatal_lang_error('tp-article-icon-in-use', false);
+				return;
+			}
+		}
+		$smcFunc['db_free_result']($request);
+
+		// Keep the icon visible in Articons if removing its original fails.
+		if ((is_file($originalPath) && !@unlink($originalPath)) || !@unlink($path)) {
+			fatal_lang_error('tp-article-icon-delete-failed', false);
+		}
+	}
+
 	public static function schedulingEnabled(): bool
 	{
 		global $context;
@@ -596,7 +649,7 @@ class Article extends Base
 				}
 
 				if (Util::shortenString($row['body'], $length, true)) {
-					$row['readmore'] = '... <p class="tp_readmore"><strong><a href="' . $scripturl . '?topic=' . $row['id'] . '">' . $txt['tp-readmore'] . '</a></strong></p>';
+					$row['readmore'] = '... <p class="tp_readmore"><a href="' . $scripturl . '?topic=' . $row['id'] . '">' . $txt['tp-readmore'] . '</a></p>';
 				}
 
 				// some needed addons

@@ -678,7 +678,7 @@ function tp_renderbbc($message)
 			</tr>';
 }
 
-function TPwysiwyg_setup()
+function TPwysiwyg_setup($isolateEditor = false)
 {
 	global $context, $settings, $txt, $user_info;
 
@@ -697,6 +697,10 @@ function TPwysiwyg_setup()
 			sort($images, SORT_STRING);
 		}
 		$context['TPortal']['editor_image_quicklist'] = $images;
+	}
+
+	if ($isolateEditor) {
+		$context['html_headers'] .= '<script>window.tpSmfEditor = window.sceditor;</script>';
 	}
 
 	$context['html_headers'] .= '
@@ -743,6 +747,18 @@ function TPwysiwyg_setup()
 				},
 			});
 		</script>';
+	if ($isolateEditor) {
+		if ($context['TPortal']['use_dragdrop']) {
+			$context['html_headers'] .= '<script src="' . $settings['default_theme_url'] . '/scripts/tinyportal/sceditor/minified/plugins/dragdrop.js"></script>';
+		}
+		$context['html_headers'] .= '<script>
+			window.tpHtmlEditor = window.sceditor;
+			window.sceditor = window.tpSmfEditor;
+			delete window.tpSmfEditor;
+		</script>';
+		return;
+	}
+
 	if ($context['TPortal']['use_dragdrop']) {
 		$context['html_headers'] .= '
 			<script src="' . $settings['default_theme_url'] . '/scripts/tinyportal/sceditor/minified/plugins/dragdrop.js"></script>
@@ -1236,7 +1252,7 @@ function TPageIndex($base_url, &$start, $max_value, $num_per_page)
 		// Show all the pages.
 		$display_page = 1;
 		for ($counter = 0; $counter < $max_value; $counter += $num_per_page) {
-			$pageindex .= $start == $counter && !$start_invalid ? '<b>' . $display_page++ . '</b> ' : sprintf($base_link, $counter, $display_page++);
+			$pageindex .= $start == $counter && !$start_invalid ? '<span class="tp-strong">' . $display_page++ . '</span> ' : sprintf($base_link, $counter, $display_page++);
 		}
 
 		// Show the right arrow.
@@ -1259,7 +1275,7 @@ function TPageIndex($base_url, &$start, $max_value, $num_per_page)
 
 		// Show the ... after the first page.  (1 >...< 6 7 [8] 9 10 ... 15)
 		if ($start > $num_per_page * ($PageContiguous + 1)) {
-			$pageindex .= '<b> ... </b>';
+			$pageindex .= '<span class="tp-strong"> ... </span>';
 		}
 
 		// Show the pages before the current one. (1 ... >6 7< [8] 9 10 ... 15)
@@ -1272,7 +1288,7 @@ function TPageIndex($base_url, &$start, $max_value, $num_per_page)
 
 		// Show the current page. (1 ... 6 7 >[8]< 9 10 ... 15)
 		if (!$start_invalid) {
-			$pageindex .= '[<b>' . ($start / $num_per_page + 1) . '</b>] ';
+			$pageindex .= '[<span class="tp-strong">' . ($start / $num_per_page + 1) . '</span>] ';
 		}
 		else {
 			$pageindex .= sprintf($base_link, $start, $start / $num_per_page + 1);
@@ -1289,7 +1305,7 @@ function TPageIndex($base_url, &$start, $max_value, $num_per_page)
 
 		// Show the '...' part near the end. (1 ... 6 7 [8] 9 10 >...< 15)
 		if ($start + $num_per_page * ($PageContiguous + 1) < $tmpMaxPages) {
-			$pageindex .= '<b> ... </b>';
+			$pageindex .= '<span class="tp-strong"> ... </span>';
 		}
 
 		// Show the last number in the list. (1 ... 6 7 [8] 9 10 ... >15<)
@@ -1369,7 +1385,7 @@ function tp_renderarticle($intro = '')
 		else {
 			$data .= $context['TPortal']['article']['intro'];
 		}
-		$data .= '<p class="tp_readmore"><b><a href="' . $scripturl . '?page=' . (!empty($context['TPortal']['article']['shortname']) ? $context['TPortal']['article']['shortname'] : $context['TPortal']['article']['id']) . '' . ((defined('WIRELESS') && WIRELESS) ? ';' . WIRELESS_PROTOCOL : '') . '">' . $txt['tp-readmore'] . '</a></b></p>';
+		$data .= '<p class="tp_readmore"><a href="' . $scripturl . '?page=' . (!empty($context['TPortal']['article']['shortname']) ? $context['TPortal']['article']['shortname'] : $context['TPortal']['article']['id']) . '' . ((defined('WIRELESS') && WIRELESS) ? ';' . WIRELESS_PROTOCOL : '') . '">' . $txt['tp-readmore'] . '</a></p>';
 	}
 	else {
 		if ($context['TPortal']['article']['rendertype'] == 'php') {

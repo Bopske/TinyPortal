@@ -65,6 +65,7 @@ function TPArticleActions(&$subActions)
 			'publish' => ['TPArticle.php', 'articlePublish', []],
 			'savearticle' => ['TPArticle.php', 'articleEdit', []],
 			'uploadimage' => ['TPArticle.php', 'articleUploadImage', []],
+			'uploadarticleicon' => ['TPArticle.php', 'articleUploadIcon', []],
 			'submitsuccess' => ['TPArticle.php', 'articleSubmitSuccess', []],
 		],
 		$subActions
@@ -484,7 +485,13 @@ function articleEdit()
 						break;
 					case 'authorid':
 						if ($canManageArticles) {
-							$article_data['author_id'] = (int) $value;
+							$authorId = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+							$currentAuthorId = (int) ($existing['author_id'] ?? $context['user']['id']);
+							if ($authorId === false || ($authorId !== $currentAuthorId && !tp_article_author_exists($authorId))) {
+								loadLanguage('TPortalAdmin');
+								fatal_lang_error('tp-article-author-invalid', false);
+							}
+							$article_data['author_id'] = $authorId;
 						}
 						break;
 					case 'idtheme':
@@ -611,10 +618,11 @@ function articleEdit()
 		$article_data['options'] = implode(',', $options);
 	}
 	// check if uploads are there
-	if (array_key_exists('tp_article_illupload', $_FILES) && file_exists($_FILES['tp_article_illupload']['tmp_name'])) {
-		$name = TPuploadpicture('tp_article_illupload', $context['TPortal']['icon_max_size'], 'tp-files/tp-articles/illustrations', false, false);
-		tp_createthumb('tp-files/tp-articles/illustrations/' . $name, $context['TPortal']['icon_width'], $context['TPortal']['icon_height'], 'tp-files/tp-articles/illustrations/s_' . $name);
-		$article_data['illustration'] = $name;
+	if (isset($_FILES['tp_article_illupload']['error']) && $_FILES['tp_article_illupload']['error'] !== UPLOAD_ERR_NO_FILE) {
+		$name = tp_upload_article_illustration('tp_article_illupload');
+		if ($name !== false) {
+			$article_data['illustration'] = $name;
+		}
 	}
 
 	$tpArticle = TPArticle::getInstance();
@@ -740,11 +748,71 @@ function articleShow()
 	$context['sub_template'] = 'showarticle';
 }
 
+function tp_upload_article_illustration(string $field)
+{
+	global $boarddir, $context;
+
+	$directory = $boarddir . '/tp-files/tp-articles/illustrations';
+	// Unique names avoid reusing the original name of a legacy thumbnail-only upload.
+	$name = TPuploadpicture($field, $context['TPortal']['icon_max_size'], $directory, true, false);
+	if ($name === false) {
+		return false;
+	}
+
+	$original = $directory . '/' . $name;
+	$thumbnail = $directory . '/s_' . $name;
+	$reservation = @fopen($thumbnail, 'xb');
+	if ($reservation !== false) {
+		fclose($reservation);
+		tp_createthumb($original, $context['TPortal']['icon_width'], $context['TPortal']['icon_height'], $thumbnail);
+		if (@getimagesize($thumbnail) !== false) {
+			return $name;
+		}
+		@unlink($thumbnail);
+	}
+
+	@unlink($original);
+	if (loadLanguage('TPortalAdmin') == false) {
+		loadLanguage('TPortalAdmin', 'english');
+	}
+	fatal_lang_error('tp-article-icon-upload-failed', false);
+	return false;
+}
+
+function tp_article_author_exists($authorId)
+{
+	global $smcFunc;
+
+	$request = $smcFunc['db_query']('', '
+		SELECT id_member
+		FROM {db_prefix}members
+		WHERE id_member = {int:author_id}',
+		['author_id' => $authorId]
+	);
+	$exists = $smcFunc['db_num_rows']($request) > 0;
+	$smcFunc['db_free_result']($request);
+
+	return $exists;
+}
+
+function tp_prepare_switchable_article_editors($bbcBody = '')
+{
+	global $context;
+
+	$context['TPortal']['switchable_article_editors'] = true;
+	$context['TPortal']['editor_id'] = 'tp_article_body';
+	TP_prebbcbox($context['TPortal']['editor_id'], $bbcBody);
+	if (!empty($context['TPortal']['show_wysiwyg'])) {
+		TPwysiwyg_setup(true);
+	}
+}
+
 function articleNew()
 {
-	global $context, $smcFunc, $settings;
+	global $context, $settings;
 
 	require_once SOURCEDIR . '/TPcommon.php';
+	$canSwitchType = allowedTo('admin_forum') || allowedTo('tp_articles');
 
 	// a BBC article?
 	if (isset($_GET['bbc']) || $_GET['sa'] == 'addarticle_bbc') {
@@ -755,19 +823,28 @@ function articleNew()
 
 		// Add in BBC editor before we call in template so the headers are there
 		$context['TPortal']['editor_id'] = 'tp_article_body';
-		TP_prebbcbox($context['TPortal']['editor_id']);
+		if (!$canSwitchType) {
+			TP_prebbcbox($context['TPortal']['editor_id']);
+		}
 	}
 	elseif ($_GET['sa'] == 'addarticle_html') {
 		$context['TPortal']['articletype'] = 'html';
 		isAllowedTo('tp_submithtml');
-		TPwysiwyg_setup();
+		if (!$canSwitchType) {
+			TPwysiwyg_setup();
+		}
 	}
 	else {
 		redirectexit('action=forum');
 	}
 
+	if ($canSwitchType) {
+		tp_prepare_switchable_article_editors();
+		loadJavaScriptFile('suggest.js', ['minimize' => true], 'smf_suggest');
+	}
+
 	$context['TPortal']['subaction'] = 'submitarticle';
-	if (TPArticle::schedulingEnabled() && (allowedTo('admin_forum') || allowedTo('tp_articles'))) {
+	if (TPArticle::schedulingEnabled() && $canSwitchType) {
 		require_once SOURCEDIR . '/TPPublication.php';
 		tp_load_publication_editor();
 	}
@@ -822,6 +899,33 @@ function articlePublish()
 	updateTPSettings(['frontpage_topics' => implode(',', $existing)]);
 
 	redirectexit('topic=' . $t . '.0');
+}
+
+function articleUploadIcon()
+{
+	global $boardurl;
+
+	if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+		http_response_code(405);
+		exit;
+	}
+	checkSession('post');
+	isAllowedTo(['admin_forum', 'tp_articles']);
+	require_once SOURCEDIR . '/TPcommon.php';
+
+	$original = tp_upload_article_illustration('image');
+	if ($original === false) {
+		http_response_code(400);
+		exit;
+	}
+
+	$thumbnail = 's_' . $original;
+	header('Content-Type: application/json; charset=UTF-8');
+	echo json_encode([
+		'filename' => $thumbnail,
+		'url' => $boardurl . '/tp-files/tp-articles/illustrations/' . rawurlencode($thumbnail),
+	]);
+	exit;
 }
 
 function articleUploadImage()

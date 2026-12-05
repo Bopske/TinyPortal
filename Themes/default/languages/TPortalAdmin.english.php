@@ -201,11 +201,14 @@ $txt['tp-useintrodesc'] = 'Here you can specify if an intro text for the article
 $txt['tp-introtext'] = 'Intro text';
 $txt['tp-addcategory'] = 'Add category';
 $txt['tp-author'] = 'Author';
-$txt['tp-assignnewauthor'] = 'Author ID(change to re-assign to another)';
+$txt['tp-assignnewauthor'] = 'Search for a member';
+$txt['tp-article-author-invalid'] = 'Select an author from the list of matching members.';
 $txt['tp-created'] = 'Created at';
+$txt['tp-article-management'] = 'Article Management';
 $txt['tp-notset'] = '- not set -';
 $txt['tp-category'] = 'Category';
 $txt['tp-switchmode'] = 'Type of article';
+$txt['tp-article-saved-type'] = 'Saved article type';
 $txt['tp-gohtml'] = 'HTML article';
 $txt['tp-gophp'] = 'PHP article';
 $txt['tp-gobbc'] = 'BBC article';
@@ -262,6 +265,11 @@ $txt['tp-nosubmissions'] = 'Currently there are no submissions awaiting approval
 
 // Icons
 $txt['tp-adminicons7'] = 'Article icons';
+$txt['tp-upload'] = 'Upload';
+$txt['tp-article-icon-delete-confirm'] = 'Are you sure you want to permanently delete this article icon?';
+$txt['tp-article-icon-in-use'] = 'This icon is still in use in an article. Remove its references before deleting it.';
+$txt['tp-article-icon-delete-failed'] = 'The article icon could not be deleted.';
+$txt['tp-article-icon-upload-failed'] = 'The article icon could not be uploaded.';
 $txt['tp-adminiconsinfo'] = 'Article icons may be uploaded as PNG, JPG or GIF files, max-size: %d KB. Images will be resized so the shortest side is %d px, while retaining aspect ratio. Note that the top area of the image will be used as article icon.';
 $txt['tp-adminicons6'] = 'Upload a new article icon';
 
@@ -321,7 +329,7 @@ $txt['tp-flexgrid3cols'] = 'Blocks flow in 3 column grid';
 $txt['tp-flexgrid4cols'] = 'Blocks flow in 4 column grid';
 $txt['tp-grid'] = 'Grid with featured block';
 
-$txt['tp-blockheight'] = '<b>Force</b> this height on each block';
+$txt['tp-blockheight'] = 'Force this height on each block';
 $txt['tp-pixelsorpercentage'] = 'use px for pixels or % for percentage';
 $txt['tp-panelstylehelp'] = 'Default style for the blocks in the panel';
 $txt['tp-panelstylehelpdesc'] = 'This setting determines the default style used for displaying blocks in this panel. If a specific style is chosen for a block in the block settings, the block style will take priority over any panel style chosen here.';

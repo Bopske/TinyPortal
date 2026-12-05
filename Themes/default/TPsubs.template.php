@@ -211,7 +211,7 @@ function TPortal_userbox()
 		<span class="tp_avatar">', $context['user']['avatar']['image'], '</span>';
 		}
 		echo '
-		<strong><a class="subject"  href="' . $scripturl . '?action=profile;u=' . $context['user']['id'] . '">', $context['user']['name'], '</a></strong>
+		<span class="tp-strong"><a class="subject"  href="' . $scripturl . '?action=profile;u=' . $context['user']['id'] . '">', $context['user']['name'], '</a></span>
 		<ul class="tp_user_pm">';
 
 		// Only tell them about their messages if they can read their messages!
@@ -326,7 +326,7 @@ function TPortal_userbox()
 			// any submissions?
 			if ($context['TPortal']['submitcheck']['articles'] > 0) {
 				echo '
-			<li><a href="' . $scripturl . '?action=tpadmin;sa=submission"><b> ' . $txt['tp-articlessubmitted'] . ' ' . $context['TPortal']['submitcheck']['articles'] . '</b></a></li>';
+			<li><a href="' . $scripturl . '?action=tpadmin;sa=submission"><span class="tp-strong"> ' . $txt['tp-articlessubmitted'] . ' ' . $context['TPortal']['submitcheck']['articles'] . '</span></a></li>';
 			}
 		}
 		if (allowedTo('tp_dlmanager')) {
@@ -335,7 +335,7 @@ function TPortal_userbox()
 			// any submissions?
 			if ($context['TPortal']['submitcheck']['uploads'] > 0) {
 				echo '
-			<li><a href="' . $scripturl . '?action=tportal;sa=download;dl=adminsubmission"><b>' . $context['TPortal']['submitcheck']['uploads'] . ' ' . $txt['tp-dluploaded'] . '</b></a></li>';
+			<li><a href="' . $scripturl . '?action=tportal;sa=download;dl=adminsubmission"><span class="tp-strong">' . $context['TPortal']['submitcheck']['uploads'] . ' ' . $txt['tp-dluploaded'] . '</span></a></li>';
 			}
 		}
 
@@ -429,7 +429,7 @@ function TPortal_statsbox()
 		<h5 class="mlist"><a href="' . $scripturl . '?action=mlist">' . $txt['members'] . '</a></h5>
 		<ul class="tp_stats_members">
 			<li>' . $txt['total_members'] . ': ' , isset($modSettings['memberCount']) ? comma_format($modSettings['memberCount']) : comma_format($modSettings['totalMembers']) , '</li>
-			<li>' . $txt['tp-latest'] . ': <a href="', $scripturl, '?action=profile;u=', $modSettings['latestMember'], '"><strong>', $modSettings['latestRealName'], '</strong></a></li>
+			<li>' . $txt['tp-latest'] . ': <a href="', $scripturl, '?action=profile;u=', $modSettings['latestMember'], '"><span class="tp-strong">', $modSettings['latestRealName'], '</span></a></li>
 		</ul>';
 	}
 	if (isset($context['TPortal']['userbox']['stats_all'])) {
@@ -642,7 +642,7 @@ function TPortal_catmenu()
 					break;
 				case 'head':
 					echo '
-			<a class="tp_catmenu_header" name="header' . $cn['id'] . '"><b>' . $cn['IDtype'] . '</b></a>';
+			<a class="tp_catmenu_header tp-strong" name="header' . $cn['id'] . '">' . $cn['IDtype'] . '</a>';
 					break;
 				case 'spac':
 					echo '
@@ -743,7 +743,7 @@ function TPortal_recentbox()
 				}
 				echo '
 				<a href="' . $w['href'] . '" title="' . $w['subject'] . '">' . $tpshortsubject . '' . $w['readmore'] . '</a>
-				 ', $txt['by'], ' <b>', $w['poster']['link'],'</b>
+				 ', $txt['by'], ' <span class="tp-strong">', $w['poster']['link'],'</span>
 				 <br><span class="smalltext">[' . $w['time'] . ']</span>
 				</li>';
 				$coun++;
@@ -783,7 +783,7 @@ function TPortal_recentbox()
 				}
 				echo '
 				<span class="tp_avatar"><a href="' . $scripturl . '?action=profile;u=' . $w['poster']['id'] . '">' , empty($avatars[$w['poster']['id']]) ? '<img class="avatar" src="' . $settings['tp_images_url'] . '/TPguest.png" alt="" />' : $avatars[$w['poster']['id']] , '</a></span><a href="' . $w['href'] . '" title="' . $w['subject'] . '">' . $tpshortsubject . '' . $w['readmore'] . '</a>
-				 ', $txt['by'], ' <b>', $w['poster']['link'],'</b>
+				 ', $txt['by'], ' <span class="tp-strong">', $w['poster']['link'],'</span>
 				 <br><span class="smalltext">[' . $w['time'] . ']</span>
 				</li>';
 				$coun++;
@@ -897,10 +897,10 @@ function TPortal_module()
 						<div class="tp_dldetails">
 							<div class="tp_dltitle"><a href="' . $item['href'] . '">' . $item['name'] . '</a></div>
 							<div class="tp_dlinfo">
-								<div>' . $txt['tp-uploadedby'] . ' <b>' . $item['author'] . '</b></div>
+								<div>' . $txt['tp-uploadedby'] . ' <span class="tp-strong">' . $item['author'] . '</span></div>
 								<div>' . $item['date'] . '</div>
-								<div>' . $txt['tp-downloads'] . ': <b>' . $item['downloads'] . '</b></div>
-								<div>' . $txt['tp-itemviews'] . ': <b>' . $item['views'] . '</b></div>
+								<div>' . $txt['tp-downloads'] . ': <span class="tp-strong">' . $item['downloads'] . '</span></div>
+								<div>' . $txt['tp-itemviews'] . ': <span class="tp-strong">' . $item['views'] . '</span></div>
 							</div>
 						</div>
 					</div>';
@@ -918,9 +918,9 @@ function TPortal_module()
 						<div class="tp_dldetails">
 							<div class="tp_dltitle"><a href="' . $item['href'] . '">' . $item['name'] . '</a></div>
 							<div class="tp_dlinfo">
-								<div>' . $txt['tp-downloads'] . ': <b>' . $item['downloads'] . '</b></div>
-								<div>' . $txt['tp-itemviews'] . ': <b>' . $item['views'] . '</b></div>
-								<div>' . $txt['tp-uploadedby'] . ' <b>' . $item['author'] . '</b></div>
+								<div>' . $txt['tp-downloads'] . ': <span class="tp-strong">' . $item['downloads'] . '</span></div>
+								<div>' . $txt['tp-itemviews'] . ': <span class="tp-strong">' . $item['views'] . '</span></div>
+								<div>' . $txt['tp-uploadedby'] . ' <span>' . $item['author'] . '</span></div>
 								<div>' . $item['date'] . '</div>
 							</div>
 						</div>
@@ -939,9 +939,9 @@ function TPortal_module()
 						<div class="tp_dldetails">
 							<div class="tp_dltitle"><a href="' . $item['href'] . '">' . $item['name'] . '</a></div>
 							<div class="tp_dlinfo">
-								<div>' . $txt['tp-itemviews'] . ': <b>' . $item['views'] . '</b></div>
-								<div>' . $txt['tp-downloads'] . ': <b>' . $item['downloads'] . '</b></div>
-								<div>' . $txt['tp-uploadedby'] . ' <b>' . $item['author'] . '</b></div>
+								<div>' . $txt['tp-itemviews'] . ': <span class="tp-strong">' . $item['views'] . '</span></div>
+								<div>' . $txt['tp-downloads'] . ': <span class="tp-strong">' . $item['downloads'] . '</span></div>
+								<div>' . $txt['tp-uploadedby'] . ' <span class="tp-strong">' . $item['author'] . '</span></div>
 								<div>' . $item['date'] . '</div>
 							</div>
 						</div>
@@ -1089,7 +1089,7 @@ function TPortal_categorybox()
 		echo '<div class="middletext" ', (count($context['TPortal']['blockarticle_titles'][$context['TPortal']['blocklisting']]) > $context['TPortal']['blocklisting_height'] && $context['TPortal']['blocklisting_height'] != '0') ? ' style="overflow: auto; width: 100%; height: ' . $context['TPortal']['blocklisting_height'] . 'em;"' : '' ,'>';
 		foreach ($context['TPortal']['blockarticle_titles'][$context['TPortal']['blocklisting']] as $listing) {
 			if ($listing['category'] == $context['TPortal']['blocklisting']) {
-				echo '<b><a href="' . $scripturl . '?page=' . $listing['shortname'] . '">' . $listing['subject_html'] . '</a></b> ' , $context['TPortal']['blocklisting_author'] == '1' ? $txt['by'] . ' ' . $listing['poster'] : '' , '<br>';
+				echo '<span class="tp-strong"><a href="' . $scripturl . '?page=' . $listing['shortname'] . '">' . $listing['subject_html'] . '</a></span> ' , $context['TPortal']['blocklisting_author'] == '1' ? $txt['by'] . ' ' . $listing['poster'] : '' , '<br>';
 			}
 		}
 		echo '</div>';
@@ -1155,7 +1155,7 @@ function TPortal_promotedbox()
 					<div style="font-weight: bold; margin-bottom: 5px;">
 						<a href="', $scripturl, '?topic=', $w['id_topic'], '.0" title="' . $w['subject'] . '">' . $tpshortsubject . '' . $w['readmore'] . '</a>
 					</div>
-					', $txt['tp-fromcategory'] ,' <a href="', $scripturl, '?board=', $w['id_board'], '.0">' . $w['name'] . '</a> ', $txt['by'], ' <b><a href="' . $scripturl . '?action=profile;u=' . $w['id_member'] . '">', htmlspecialchars($w['poster_name']),'</a></b><br>
+					', $txt['tp-fromcategory'] ,' <a href="', $scripturl, '?board=', $w['id_board'], '.0">' . $w['name'] . '</a> ', $txt['by'], ' <span class="tp-strong"><a href="' . $scripturl . '?action=profile;u=' . $w['id_member'] . '">', htmlspecialchars($w['poster_name']),'</a></span><br>
 					 <span class="smalltext">' . timeformat($w['poster_time']) . '</span>
 					</li>';
 					$coun++;
@@ -1189,7 +1189,7 @@ function TPortal_promotedbox()
 					<div style="font-weight: bold; margin-bottom: 5px;">
 						<a href="', $scripturl, '?topic=', $w['id_topic'], '.0" title="' . $w['subject'] . '">' . $tpshortsubject . '' . $w['readmore'] . '</a>
 					</div>
-					', $txt['tp-fromcategory'] ,' <a href="', $scripturl, '?board=', $w['id_board'], '.0">' . $w['name'] . '</a> ', $txt['by'], ' <b><a href="' . $scripturl . '?action=profile;u=' . $w['id_member'] . '">', htmlspecialchars($w['poster_name']),'</a></b><br>
+					', $txt['tp-fromcategory'] ,' <a href="', $scripturl, '?board=', $w['id_board'], '.0">' . $w['name'] . '</a> ', $txt['by'], ' <span class="tp-strong"><a href="' . $scripturl . '?action=profile;u=' . $w['id_member'] . '">', htmlspecialchars($w['poster_name']),'</a></span><br>
 					<span class="smalltext">' . timeformat($w['poster_time']) . '</span>
 					</li>';
 					$coun++;
@@ -1723,8 +1723,8 @@ function article_renders($type = 1, $single = false, $first = false)
 		else {
 			$code = '
 	<div style="padding: 2px 1em;">
-		<div class="align_right">
-			<strong>{article_title}</strong>
+		<div class="tp-strong align_right">
+			{article_title}
 		</div>
 		{article_date}
 		<hr />
@@ -1770,7 +1770,7 @@ function article_renders($type = 1, $single = false, $first = false)
 			$code = '
 	<div class="render9">
 		<div class="windowbg">
-			<strong>{article_title}</strong>
+			<span class="tp-strong">{article_title}</span>
 			{article_date}
 		</div>
 	</div>';
@@ -2261,7 +2261,7 @@ function article_comments($render = true)
 					<span class="tp_comment_author">' . (!empty($comment['avatar']['image']) ? $comment['avatar']['image'] : '') . '</span>';
 				}
 				$data .= '
-					<strong>' . $counter++ . ') ' . $comment['subject'] . '</strong>
+					<span class="tp-strong">' . $counter++ . ') ' . $comment['subject'] . '</span>
 					' . (($comment['is_new'] && $context['user']['is_logged']) ? '<a href="" id="newicon" class="new_posts" >' . $txt['new'] . '</a>' : '') . '';
 				if ($comment['poster_id'] > 0) {
 					$data .= '
@@ -2641,7 +2641,7 @@ function template_tpadm_above()
 					';
 			$tbas = [];
 			foreach ($tab as $tb) {
-				$tbas[] = '<a href="' . $tb['href'] . '">' . ($tb['is_selected'] ? '<b>' . $tb['title'] . '</b>' : $tb['title']) . '</a>';
+				$tbas[] = '<a href="' . $tb['href'] . '">' . ($tb['is_selected'] ? '<span class="tp-strong">' . $tb['title'] . '</span>' : $tb['title']) . '</a>';
 			}
 
 			// if new style...
@@ -2816,13 +2816,24 @@ function template_tp_image_upload_attributes()
 	return 'accept="' . template_tp_image_upload_accept() . '" data-tp-upload-type-error="' . htmlspecialchars($txt['tp-image-upload-type-error'], ENT_QUOTES) . '"';
 }
 
-function TPwysiwyg($textarea, $body, $upload = true, $uploadname = false, $use = 1, $uploadInPlace = false)
+function template_tp_article_icon_upload_attributes()
+{
+	global $context, $scripturl, $txt;
+
+	return template_tp_image_upload_attributes()
+		. ' data-tp-article-icon-url="' . htmlspecialchars($scripturl . '?action=tportal;sa=uploadarticleicon', ENT_QUOTES, 'UTF-8') . '"'
+		. ' data-tp-session-var="' . htmlspecialchars($context['session_var'], ENT_QUOTES, 'UTF-8') . '"'
+		. ' data-tp-session-id="' . htmlspecialchars($context['session_id'], ENT_QUOTES, 'UTF-8') . '"'
+		. ' data-tp-upload-failed="' . htmlspecialchars($txt['tp-article-icon-upload-failed'], ENT_QUOTES, 'UTF-8') . '"';
+}
+
+function TPwysiwyg($textarea, $body, $upload = true, $uploadname = false, $use = 1, $uploadInPlace = false, $fieldName = null)
 {
 	global $boardurl, $settings, $context, $txt, $scripturl;
 
 	echo '
 	<div style="padding-top: 10px;">
-		<textarea style="width: 100%; height: ' . $context['TPortal']['editorheight'] . 'px;" name="' . $textarea . '" id="' . $textarea . '">' . $body . '</textarea>';
+		<textarea style="width: 100%; height: ' . $context['TPortal']['editorheight'] . 'px;" name="' . ($fieldName ?? $textarea) . '" id="' . $textarea . '">' . $body . '</textarea>';
 
 	if ($context['TPortal']['use_dragdrop']) {
 		echo '
@@ -2875,7 +2886,7 @@ function TPwysiwyg($textarea, $body, $upload = true, $uploadname = false, $use =
 	echo '
 		<script type="text/javascript">
 			var textarea = document.getElementById("' . $textarea . '");
-			sceditor.create(textarea, {';
+			', !empty($context['TPortal']['switchable_article_editors']) ? 'window.tpHtmlEditor' : 'sceditor', '.create(textarea, {';
 
 	if ($context['TPortal']['use_dragdrop']) {
 		echo '
