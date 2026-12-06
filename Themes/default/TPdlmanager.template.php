@@ -508,257 +508,7 @@ function template_main()
 	}
 	//Upload page
 	elseif ($context['TPortal']['dlaction'] == 'upload') {
-		$ftpFile = $_GET['ftp'] ?? '';
-		$ftpFile = is_string($ftpFile) ? $ftpFile : '';
-		$ftpValue = htmlspecialchars($ftpFile, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-
-		// check that you can upload
-		if (allowedTo('tp_dlmanager') || allowedTo('tp_dlupload')) {
-			$show = true;
-		}
-		else {
-			fatal_error($txt['tp-adminonly']);
-		}
-
-		echo '
-		<form accept-charset="', $context['character_set'], '" name="tp_dlupload" id="tp_dlupload" action="' . $scripturl . '?action=tportal;sa=download;dl=upload" method="post" enctype="multipart/form-data" onsubmit="submitonce(this);">
-		<div id="tpUpload" class="tborder">
-			<div class="cat_bar"><h3 class="catbg">' . $txt['tp-upload'] . '</h3></div>
-			<div></div>
-			<div class="windowbg noup">';
-
-		if ($context['TPortal']['dl_approve'] == '1' && !allowedTo('tp_dlmanager')) {
-			echo '
-				<div class="noticebox">' . $txt['tp-warnsubmission'] . '</div>';
-		}
-
-		echo '
-					<dl class="tp_title settings">
-						<dt>
-							<label class="tp-strong" for="tp-dluploadtitle">' . $txt['tp-title'] . '</label>
-						</dt>
-						<dd>
-							<input type="text" id="tp-dluploadtitle" name="tp-dluploadtitle" value="' . $ftpValue . '" required autofocus>
-						</dd>
-						<dt>
-							<label class="tp-strong" for="tp-dluploadcat">' . $txt['tp-category'] . '</label>
-						</dt>
-						<dd>
-							<select id="tp-dluploadcat" name="tp-dluploadcat">';
-
-		foreach ($context['TPortal']['uploadcats'] as $ucats) {
-			echo '
-							<option value="' . $ucats['id'] . '">', !empty($ucats['indent']) ? str_repeat('- ', $ucats['indent']) : '' ,' ' . $ucats['name'] . '</option>';
-		}
-		echo '
-							</select><br>
-						</dd>
-					</dl>
-					<hr>
-					<div class="tp-strong">' . $txt['tp-dluploadtext'] . '</div>
-				<div>';
-
-		if ($context['TPortal']['dl_wysiwyg'] == 'html') {
-			TPwysiwyg('tp_dluploadtext', '', true, 'qup_tp_dluploadtext', $context['TPortal']['show_wysiwyg'], true);
-		}
-		elseif ($context['TPortal']['dl_wysiwyg'] == 'bbc') {
-			TP_bbcbox($context['TPortal']['editor_id']);
-		}
-		else {
-			echo '
-					<textarea id="tp_article_body" name="tp_dluploadtext" wrap="auto"></textarea>';
-		}
-
-		echo '
-				</div>
-				<hr>
-				<dl class="settings">';
-		if ((allowedTo('tp_dlmanager') && empty($ftpFile)) || !allowedTo('tp_dlmanager')) {
-			// file upload or external url
-			echo '
-					<dt>
-						<label for="tp-dluploadfile">' . $txt['tp-dluploadfile'] . '</label><br>
-						 (' . $context['TPortal']['download_upload_accept'] . ')
-					</dt>
-					<dd>
-						<input type="file" id="tp-dluploadfile" name="tp-dluploadfile" accept="' . $context['TPortal']['download_upload_accept'] . '" data-tp-upload-type-error="' . htmlspecialchars($txt['tp-secuploadtypenotallowed'], ENT_QUOTES) . '">
-						<div class="smalltext">' . $txt['tp-maxuploadsize'] . ': ' . $context['TPortal']['dl_max_upload_size'] . '' . $txt['tp-kb'] . '</div>
-					</dd>
-					<dt>
-						<label for="tp-dlexternalfile">' . $txt['tp-dlexternalfile'] . '</label>
-					</dt>
-					<dd>
-						<input type="text" id="tp-dlexternalfile" name="tp-dlexternalfile" size="50">
-					</dd>
-					<dt>
-						<label for="tp-dluploadnot">' . $txt['tp-dlnoupload'] . '</label>
-					</dt>
-					<dd>
-						<input type="checkbox" id="tp-dluploadnot" name="tp-dluploadnot" value="ON"><br>
-					</dd>';
-		}
-		elseif (allowedTo('tp_dlmanager') && !empty($ftpFile)) {
-			// link to ftp file
-			echo '
-					<dt>
-						' . $txt['tp-dlmakeitem2'] . '
-					</dt>
-					<dd>
-						<input type="hidden" id="tp-dluploadnot" name="tp-dluploadnot" value="ON"><input type="hidden" name="tp-dlupload_ftpstray" value="' . $ftpValue . '">
-						<input type="text" id="tp-dluploadfile" name="tp-dluploadfile" value="' . $ftpValue . '" readonly>
-					</dd>';
-		}
-		echo '	</dl>';
-
-		echo '	<hr>
-				<dl class="settings">
-					<dt>
-						<label for="tp_dluploadicon">' . $txt['tp-icon'] . '</label>
-					</dt>
-					<dd>
-						<select size="1" name="tp_dluploadicon" id="tp_dluploadicon" onchange="dlcheck(this.value)">';
-		if (!empty($ftpFile)) {
-			echo '
-						<option value="ftp.png" selected>ftp.png</option>';
-		}
-		else {
-			echo '
-						<option value="blank.gif" selected>' . $txt['tp-noneicon'] . '</option>';
-		}
-		// output the icons
-		foreach ($context['TPortal']['dlicons'] as $dlicon => $value) {
-			echo '
-						<option value="' . $value . '">' . $value . '</option>';
-		}
-
-		echo '
-						</select>
-						<img style="margin-left: 2ex;vertical-align:top" name="dlicon" src="' . $settings['tp_images_url'] . '/TPblank.png" alt="TPblank.png" />
-					</dd>
-					<dt>
-						<label for="tp_dluploadpic">' . $txt['tp-dluploadpic'] . '</label>
-					</dt>
-					<dd>
-						<input type="file" id="tp_dluploadpic" name="tp_dluploadpic" ' . template_tp_image_upload_attributes() . ' size="60">
-						<input type="hidden" name="tp-uploadcat" value="' . $context['TPortal']['dlitem'] . '">
-						<input type="hidden" name="tp-uploaduser" value="' . $context['user']['id'] . '">
-					</dd>
-				</dl>';
-		// can you attach it?
-		if (!empty($context['TPortal']['attachitems']) && empty($ftpFile)) {
-			echo '
-				<hr>
-				<dl class="settings">
-					<dt>
-						<label for="tp_dluploadattach">' . $txt['tp-dluploadattach'] . '</label>
-					</dt>
-					<dd>
-						<select size="1" name="tp_dluploadattach" id="tp_dluploadattach">
-						<option value="0" selected>' . $txt['tp-none'] . '</option>';
-			foreach ($context['TPortal']['attachitems'] as $att) {
-				echo '
-						<option value="' . $att['id'] . '">' . $att['name'] . '</option>';
-			}
-			echo '
-						</select>
-					<br>
-					</dd>
-				</dl>';
-		}
-		// make a new topic too?
-		$canCreateTopic = allowedTo('tp_dlcreatetopic') && !empty($context['TPortal']['dl_createtopic']);
-		if ($canCreateTopic) {
-			echo '<hr>';
-			$allowed = explode(',', $context['TPortal']['dl_createtopic_boards']);
-			if (empty($context['TPortal']['dl_createtopic_boards'])) {
-				echo '
-				<dl class="settings">
-					<dt>
-						' . $txt['tp-dlcreatetopic'] . '
-					</dt>
-					<dd>
-						' . $txt['tp-dlmissingboards'] . ' <a href="' . $scripturl . '?action=tportal;sa=download;dl=adminsettings">' . $txt['tp-dlmissingboards2'] . '</a>
-					</dd>
-				</dl>';
-			}
-			else {
-				echo '
-				<dl class="settings">
-					<dt>
-						<label for="create_topic">' . $txt['tp-dlcreatetopic'] . '</label>
-					</dt>
-					<dd>
-						<input type="checkbox" id="create_topic" name="create_topic" aria-controls="create_topic_details" />
-					</dd>
-				</dl>
-				<div id="create_topic_details" data-tp-download-topic-option hidden>
-				<dl class="settings">
-					<dt>
-						<label for="create_topic_board">' . $txt['tp-dlchooseboard'] . '</label>
-					</dt>
-					<dd>
-						<select size="1" name="create_topic_board" id="create_topic_board" style="margin: 3px;">';
-				foreach ($context['TPortal']['boards'] as $brd) {
-					if (in_array($brd['id'], $allowed)) {
-						echo '
-						<option value="' . $brd['id'] . '">', $brd['name'] . '</option>';
-					}
-				}
-				echo '	</select>
-					</dd>
-					<dt>
-						<a href="', $scripturl, '?action=helpadmin;help=tp-dlcreatetopic_announce_desc" onclick="return reqOverlayDiv(this.href);">
-						<span class="tptooltip" title="', $txt['help'], '"></span></a><label for="create_topic_announce">', $txt['tp-dlcreatetopic_announce'], '</label>
-					</dt>
-					<dd>
-						<input type="checkbox" id="create_topic_announce" name="create_topic_announce"', allowedTo('admin_forum') && allowedTo('announce_topic') ? '' : ' disabled', '>
-					</dd>
-				</dl>
-				<div id="create_topic_editor">';
-				if ($context['TPortal']['dl_wysiwyg'] == 'html') {
-					TPwysiwyg('create_topic_body', '', false);
-				}
-				elseif ($context['TPortal']['dl_wysiwyg'] == 'bbc') {
-					echo '
-					<div id="create_topic_smileys"></div>
-					<div id="create_topic_bbc"></div>';
-					template_control_richedit('create_topic_body', 'create_topic_smileys', 'create_topic_bbc');
-				}
-				else {
-					echo '<textarea name="create_topic_body" id="create_topic_body"></textarea>';
-				}
-				echo '
-				</div>
-				</div>';
-
-				if (allowedTo('make_sticky') && !empty($modSettings['enableStickyTopics'])) {
-					echo '
-				<dl class="settings">
-					<dt>
-						<label for="create_topic_sticky">' . $txt['tp-dlcreatetopic_sticky'] . '</label>
-					</dt>
-					<dd>
-						<input type="checkbox" id="create_topic_sticky" name="create_topic_sticky" /><br>
-					</dd>
-				</dl>';
-				}
-			}
-		}
-		echo '
-				<div class="padding-div">
-					<input type="submit" id="tp-uploadsubmit" class="button button_submit" name="tp-uploadsubmit" value="' . $txt['tp-send'] . '">
-				</div>
-			</div>
-		</div>
-		<div style="clear:both;"></div>
-		<input type="hidden" name="', htmlspecialchars($context['session_var'], ENT_QUOTES, 'UTF-8'), '" value="', htmlspecialchars($context['session_id'], ENT_QUOTES, 'UTF-8'), '">
-		</form>
-	<script type="text/javascript">
-		function dlcheck(icon)
-		{
-			document.dlicon.src= "' . $boardurl . '/tp-downloads/icons/" + icon
-		 }
-	</script>';
+		template_tp_download_upload();
 	}
 
 	// show the stats page...
@@ -1175,6 +925,291 @@ function template_main()
 	}
 	echo '
 	</div>';
+}
+
+function template_tp_download_upload()
+{
+	global $context, $settings, $scripturl, $txt, $modSettings, $boardurl;
+
+	$portal = $context['TPortal'];
+	$draft = $portal['dl_upload_draft'] ?? [];
+	$errors = $portal['dl_upload_errors'] ?? [];
+	$escape = static function ($value) {
+		return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+	};
+	$error = static function ($field) use ($errors, $escape) {
+		echo '<div class="tp_upload_error" id="tp-upload-error-', $field, '"', isset($errors[$field]) ? '' : ' hidden',
+			' aria-live="polite">', $escape($errors[$field] ?? ''), '</div>';
+	};
+
+	$ftp = $portal['dl_upload_ftp'];
+	$isFtp = $ftp !== '' && ($draft['tp_dl_source'] ?? 'ftp') === 'ftp';
+	$source = $draft['tp_dl_source'] ?? ($portal['can_upload'] ? 'file' : 'url');
+	$categories = $portal['uploadcats'];
+	$category = (int) ($draft['tp-dluploadcat'] ?? $portal['dlitem']);
+	if (!isset($draft['tp-dluploadcat']) && $category === 0 && count($categories) === 1) {
+		$first = reset($categories);
+		$category = (int) $first['id'];
+	}
+	$needsApproval = $portal['dl_approve'] == '1' && !allowedTo('tp_dlmanager');
+	$extensionList = $portal['download_upload_accept'];
+	$maxBytes = $portal['dl_upload_max_bytes'];
+	$limits = template_tp_download_upload_limits();
+	$icon = $draft['tp_dluploadicon'] ?? ($isFtp ? 'ftp.png' : 'blank.gif');
+	$icons = $portal['dlicons'];
+	if (!in_array($icon, $icons, true) && $icon !== 'ftp.png') {
+		$icon = 'blank.gif';
+	}
+	$iconDirectory = $boardurl . '/tp-downloads/icons/';
+
+	echo '
+	<form accept-charset="', $escape($context['character_set']), '" id="tp_dlupload" name="tp_dlupload"
+		action="', $scripturl, '?action=tportal;sa=download;dl=upload" method="post" enctype="multipart/form-data" onsubmit="submitonce(this);">
+		<div id="tpUpload" class="tborder tp_download_form">
+			<div class="cat_bar"><h3 class="catbg" id="tp-upload-heading">', $txt['tp-upload'], '</h3></div>
+			<section class="windowbg noup" aria-labelledby="tp-upload-heading">';
+	if ($errors) {
+		echo '<div class="errorbox" id="tp-upload-errors" tabindex="-1" role="alert">',
+			$txt['tp-dl-upload-correct-errors'], '</div>';
+	}
+	if (!$categories) {
+		echo '<div class="noticebox">', $txt['tp-dl-upload-no-categories'], '</div>';
+	}
+	if ($needsApproval) {
+		echo '<div class="noticebox">', $txt['tp-dl-upload-approval'], '</div>';
+	}
+
+	echo '
+				<h4>', $txt['tp-dl-upload-details'], '</h4>
+				<dl class="tp_title settings">
+					<dt><label for="tp-dluploadtitle">', $txt['tp-title'], '</label></dt>
+					<dd>
+						<input type="text" id="tp-dluploadtitle" name="tp-dluploadtitle" value="', $escape($draft['tp-dluploadtitle'] ?? ($isFtp ? $ftp : '')), '"
+							required aria-describedby="tp-upload-error-title"', isset($errors['title']) ? ' aria-invalid="true"' : '', '>';
+	$error('title');
+	echo '
+					</dd>
+					<dt><label for="tp-dluploadcat">', $txt['tp-category'], '</label></dt>
+					<dd>
+						<select id="tp-dluploadcat" name="tp-dluploadcat" required aria-describedby="tp-upload-error-category"',
+							isset($errors['category']) ? ' aria-invalid="true"' : '', '>
+							<option value="">', $txt['tp-dl-upload-choose-category'], '</option>';
+	foreach ($categories as $item) {
+		echo '
+							<option value="', (int) $item['id'], '"', (int) $item['id'] === $category ? ' selected' : '', '>',
+				str_repeat('– ', (int) ($item['indent'] ?? 0)), $escape($item['name']), '</option>';
+	}
+	echo '
+						</select>';
+	$error('category');
+	echo '
+					</dd>
+				</dl>';
+
+	if ($isFtp) {
+		echo '
+				<dl class="tp_title settings">
+					<dt>', $txt['tp-dl-upload-ftp-file'], '</dt>
+					<dd class="tp_upload_filename">', $escape($ftp), '
+						<input type="hidden" name="tp_dl_source" value="ftp">
+						<input type="hidden" name="tp-dlupload_ftpstray" value="', $escape($ftp), '">';
+		$error('source');
+		echo '
+					</dd>
+				</dl>';
+	}
+	else {
+		echo '
+				<fieldset class="tp_upload_source">
+					<legend>', $txt['tp-dl-upload-source'], '</legend>
+					<div class="tp_upload_choices">';
+		$choices = ['file' => 'tp-dl-upload-source-file', 'url' => 'tp-dl-upload-source-url', 'empty' => 'tp-dl-upload-source-empty'];
+		foreach ($choices as $value => $label) {
+			if ($value === 'file' && !$portal['can_upload']) {
+				continue;
+			}
+			echo '
+						<label><input type="radio" name="tp_dl_source" value="', $value, '"',
+				$source === $value ? ' checked' : '', ' required> ', $txt[$label], '</label>';
+		}
+		echo '
+					</div>';
+		$error('source');
+		echo '</fieldset>';
+		if ($portal['can_upload']) {
+			echo '
+				<dl class="tp_title settings" data-tp-upload-source="file">
+					<dt><label for="tp-dluploadfile">', $txt['tp-dluploadfile'], '</label></dt>
+					<dd>
+						<input type="file" id="tp-dluploadfile" name="tp-dluploadfile" data-tp-upload-required accept="', $escape($extensionList),
+			'" data-tp-upload-type-error="', $escape($txt['tp-secuploadtypenotallowed']),
+			'" data-tp-upload-max-bytes="', $maxBytes, '" data-tp-upload-size-error="',
+			$escape(sprintf($txt['tp-dl-upload-file-too-large'], $limits['size'])),
+			'" aria-describedby="tp-upload-file-hint tp-upload-error-file"', isset($errors['file']) ? ' aria-invalid="true"' : '', '>
+						<div class="smalltext" id="tp-upload-file-hint">', $escape($limits['hint']), '</div>
+						<div class="smalltext tp_upload_filename" data-tp-upload-filename></div>';
+			$error('file');
+			echo '
+					</dd>
+				</dl>';
+		}
+		elseif (isset($errors['file'])) {
+			$error('file');
+		}
+		echo '
+				<dl class="tp_title settings" data-tp-upload-source="url">
+					<dt><label for="tp-dlexternalfile">', $txt['tp-dlexternalfile'], '</label></dt>
+					<dd>
+						<input type="url" id="tp-dlexternalfile" name="tp-dlexternalfile" inputmode="url" data-tp-upload-required
+							value="', $escape($draft['tp-dlexternalfile'] ?? ''), '" data-tp-upload-url-error="', $escape($txt['tp-dl-upload-invalid-url']),
+			'" aria-describedby="tp-upload-error-url"', isset($errors['url']) ? ' aria-invalid="true"' : '', '>';
+		$error('url');
+		echo '
+					</dd>
+				</dl>';
+	}
+
+	echo '
+				<div class="tp_upload_description">
+					<h4><label for="tp_dluploadtext">', $txt['tp-dluploadtext'], '</label></h4>';
+	$description = $escape($draft['tp_dluploadtext'] ?? '');
+	if ($portal['dl_wysiwyg'] === 'html') {
+		TPwysiwyg('tp_dluploadtext', $description, true, 'qup_tp_dluploadtext', $portal['show_wysiwyg'], true);
+	}
+	elseif ($portal['dl_wysiwyg'] === 'bbc') {
+		TP_bbcbox($portal['editor_id']);
+	}
+	else {
+		echo '<textarea id="tp_dluploadtext" name="tp_dluploadtext" rows="8">', $description, '</textarea>';
+	}
+	echo '
+				</div>
+				<hr>
+				<details class="tp_form_section"', isset($errors['screenshot']) ? ' open' : '', '>
+					<summary>', $txt['tp-dl-upload-appearance'], '</summary>
+					<dl class="tp_title settings">
+						<dt><label for="tp_dluploadicon">', $txt['tp-icon'], '</label></dt>
+						<dd class="tp_upload_icon">
+							<select id="tp_dluploadicon" name="tp_dluploadicon" data-tp-upload-icon>
+								<option value="blank.gif">', $txt['tp-noneicon'], '</option>';
+	if ($isFtp && !in_array('ftp.png', $icons, true)) {
+		$icons[] = 'ftp.png';
+	}
+	foreach ($icons as $item) {
+		if ($item !== 'blank.gif') {
+			echo '<option value="', $escape($item), '"', $item === $icon ? ' selected' : '', '>', $escape($item), '</option>';
+		}
+	}
+	echo '
+							</select>
+							<img src="', $escape($iconDirectory . rawurlencode($icon)), '" alt="" data-tp-upload-icon-base="', $escape($iconDirectory), '">
+						</dd>
+						<dt><label for="tp_dluploadpic">', $txt['tp-dluploadpic'], '</label></dt>
+						<dd>
+							<input type="file" id="tp_dluploadpic" name="tp_dluploadpic" ', template_tp_image_upload_attributes(),
+		' aria-describedby="tp-upload-error-screenshot"', isset($errors['screenshot']) ? ' aria-invalid="true"' : '', '>';
+	$error('screenshot');
+	echo '
+						</dd>
+					</dl>
+				</details>';
+
+	if ($portal['attachitems'] && !$isFtp) {
+		echo '
+				<hr>
+				<details class="tp_form_section"', !empty($draft['tp_dluploadattach']) || isset($errors['attachment']) ? ' open' : '', '>
+					<summary>', $txt['tp-dl-upload-attachment'], '</summary>
+					<dl class="tp_title settings">
+						<dt><label for="tp_dluploadattach">', $txt['tp-dluploadattach'], '</label></dt>
+						<dd>
+							<select id="tp_dluploadattach" name="tp_dluploadattach" aria-describedby="tp-upload-error-attachment"',
+			isset($errors['attachment']) ? ' aria-invalid="true"' : '', '>
+								<option value="0">', $txt['tp-none'], '</option>';
+		foreach ($portal['attachitems'] as $item) {
+			echo '<option value="', (int) $item['id'], '" data-tp-upload-category="', (int) $item['category'], '"',
+				(int) $item['id'] === (int) ($draft['tp_dluploadattach'] ?? 0) ? ' selected' : '', '>', $escape($item['name']), '</option>';
+		}
+		echo '
+							</select>';
+		$error('attachment');
+		echo '
+						</dd>
+					</dl>
+				</details>';
+	}
+	elseif (isset($errors['attachment'])) {
+		$error('attachment');
+	}
+	if ($portal['boards']) {
+		echo '
+				<hr>
+				<details class="tp_form_section"', isset($draft['create_topic']) || isset($errors['topic']) ? ' open' : '', '>
+					<summary>', $txt['tp-dl-upload-topic'], '</summary>
+					<dl class="tp_title settings">
+						<dt><label for="create_topic">', $txt['tp-dlcreatetopic'], '</label></dt>
+						<dd><input type="checkbox" id="create_topic" name="create_topic" aria-controls="create_topic_details"',
+			isset($draft['create_topic']) ? ' checked' : '', '></dd>
+					</dl>
+					<div id="create_topic_details" data-tp-download-topic-option>
+						<dl class="tp_title settings">
+							<dt><label for="create_topic_board">', $txt['tp-dlchooseboard'], '</label></dt>
+							<dd>
+								<select id="create_topic_board" name="create_topic_board" aria-describedby="tp-upload-error-topic"',
+			isset($errors['topic']) ? ' aria-invalid="true"' : '', '>';
+		foreach ($portal['boards'] as $board) {
+			echo '<option value="', (int) $board['id'], '"', (int) $board['id'] === (int) ($draft['create_topic_board'] ?? 0) ? ' selected' : '',
+				'>', $escape($board['name']), '</option>';
+		}
+		echo '</select>';
+		$error('topic');
+		echo '</dd>';
+		if (allowedTo('admin_forum') && allowedTo('announce_topic')) {
+			echo '
+							<dt>
+								<a href="', $scripturl, '?action=helpadmin;help=tp-dlcreatetopic_announce_desc" onclick="return reqOverlayDiv(this.href);"><span class="tptooltip" title="', $txt['help'], '"></span></a><label for="create_topic_announce">', $txt['tp-dlcreatetopic_announce'], '</label>
+							</dt>
+							<dd><input type="checkbox" id="create_topic_announce" name="create_topic_announce"', isset($draft['create_topic_announce']) ? ' checked' : '', '></dd>';
+		}
+		if (allowedTo('make_sticky') && !empty($modSettings['enableStickyTopics'])) {
+			echo '
+							<dt><label for="create_topic_sticky">', $txt['tp-dlcreatetopic_sticky'], '</label></dt>
+							<dd><input type="checkbox" id="create_topic_sticky" name="create_topic_sticky"', isset($draft['create_topic_sticky']) ? ' checked' : '', '></dd>';
+		}
+		echo '
+						</dl>
+						<h4><label for="create_topic_body">', $txt['tp-dl-upload-topic-message'], '</label></h4>';
+		$body = $escape($draft['create_topic_body'] ?? '');
+		if ($portal['dl_wysiwyg'] === 'html') {
+			TPwysiwyg('create_topic_body', $body, false);
+		}
+		elseif ($portal['dl_wysiwyg'] === 'bbc') {
+			echo '<div id="create_topic_smileys"></div><div id="create_topic_bbc"></div>';
+			template_control_richedit('create_topic_body', 'create_topic_smileys', 'create_topic_bbc');
+		}
+		else {
+			echo '<textarea id="create_topic_body" name="create_topic_body" rows="6">', $body, '</textarea>';
+		}
+		echo '
+					</div>
+				</details>';
+	}
+	elseif (isset($errors['topic'])) {
+		$error('topic');
+	}
+	echo '
+				<div class="tp_upload_actions">';
+	if ($needsApproval) {
+		echo '<p class="smalltext" id="tp-upload-approval">', $txt['tp-dl-upload-approval'], '</p>';
+	}
+	echo '
+					<input type="submit" class="button button_submit" id="tp-uploadsubmit" name="tp-uploadsubmit" value="',
+		$escape($txt['tp-dl-upload-submit']), '"', $needsApproval ? ' aria-describedby="tp-upload-approval"' : '',
+		$categories ? '' : ' disabled', '>
+				</div>
+			</section>
+		</div>
+		<input type="hidden" name="', $escape($context['session_var']), '" value="', $escape($context['session_id']), '">
+	</form>';
 }
 
 function template_dlsubmitsuccess()

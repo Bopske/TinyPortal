@@ -2803,6 +2803,23 @@ function template_updatelog()
 	echo '<div class="tborder">' . $context['TPortal']['updatelog'] , '<hr /></div>';
 }
 
+function template_tp_download_upload_limits()
+{
+	global $context, $txt;
+
+	$maxBytes = $context['TPortal']['dl_upload_max_bytes'];
+	$extensions = $context['TPortal']['download_upload_accept'];
+	$size = $maxBytes >= 1024 * 1024
+		? round($maxBytes / (1024 * 1024), 2) . ' ' . $txt['megabyte']
+		: round($maxBytes / 1024, 2) . ' ' . $txt['kilobyte'];
+	$hint = sprintf($txt['tp-dl-upload-max-size'], $size);
+	if ($extensions !== '') {
+		$hint .= ' ' . sprintf($txt['tp-dl-upload-file-types'], implode(', ', explode(',', $extensions)));
+	}
+
+	return ['size' => $size, 'hint' => $hint];
+}
+
 function template_tp_image_upload_accept()
 {
 	$extensions = array_merge(...array_values(\TinyPortal\Upload::IMAGE_EXTENSIONS));

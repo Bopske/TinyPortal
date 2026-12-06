@@ -144,6 +144,9 @@ function TPdlmanager_init()
 		static function ($extension) { return '.' . $extension; },
 		TPdownloadUploadExtensions($context['TPortal']['dl_allowed_types'] ?? '')
 	));
+	$maxBytes = max(1, (int) ($context['TPortal']['dl_max_upload_size'] ?? 0)) * 1024;
+	$phpFileLimit = memoryReturnBytes(ini_get('upload_max_filesize'));
+	$context['TPortal']['dl_upload_max_bytes'] = $phpFileLimit > 0 ? min($maxBytes, $phpFileLimit) : $maxBytes;
 	// get subaction
 	if (isset($context['TPortal']['dlsub'])) {
 		// a switch to make it clear what is "forum" and not
@@ -233,41 +236,53 @@ function TPdownloadUploadExtensions($configuredTypes)
     return array_values(array_intersect($safe, $configured));
 }
 
-function TPsecureDownloadUpload($field, $directory, $maxKb, $configuredTypes, bool $useHashedFilename = false)
+function TPsecureDownloadUpload($field, $directory, $maxKb, $configuredTypes, bool $useHashedFilename = false, ?callable $onError = null)
 {
     global $txt, $context;
+    $fail = static function ($message) use ($onError) {
+        if ($onError !== null) {
+            $onError($message);
+        }
+        else {
+            fatal_error($message, false);
+        }
+        return false;
+    };
     if (!allowedTo('tp_dlupload') && !allowedTo('tp_dlmanager')) {
-        fatal_error($txt['tp-secuploadnotallowed'], false);
+        return $fail($txt['tp-secuploadnotallowed']);
+    }
+    if (in_array($_FILES[$field]['error'] ?? UPLOAD_ERR_NO_FILE, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+        return $fail($txt['tp-secuploadtoolarge']);
     }
     if (empty($context['user']['id']) || !isset($_FILES[$field]) ||
         !is_array($_FILES[$field]) || ($_FILES[$field]['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK ||
         empty($_FILES[$field]['tmp_name']) || !is_uploaded_file($_FILES[$field]['tmp_name'])) {
-        fatal_error($txt['tp-secuploadinvalid'], false);
+        return $fail($txt['tp-secuploadinvalid']);
     }
     $tmp = $_FILES[$field]['tmp_name'];
     $size = filesize($tmp);
     if ($size === false || $size < 1 || $size > max(1, (int) $maxKb) * 1024) {
-        fatal_error($txt['tp-secuploadtoolarge'], false);
+        return $fail($txt['tp-secuploadtoolarge']);
     }
     $original = basename(str_replace('\\', '/', (string) ($_FILES[$field]['name'] ?? '')));
     $ext = strtolower(pathinfo($original, PATHINFO_EXTENSION));
     if (!in_array($ext, TPdownloadUploadExtensions($configuredTypes), true)) {
-        fatal_error($txt['tp-secuploadtypenotallowed'], false);
+        return $fail($txt['tp-secuploadtypenotallowed']);
     }
     if (!is_dir($directory) || !is_writable($directory)) {
-        fatal_error($txt['tp-secuploadnodir'], false);
+        return $fail($txt['tp-secuploadnodir']);
     }
     // Verify images really are images, and reject embedded PHP markers in any file.
     $head = file_get_contents($tmp, false, null, 0, 4096);
     if ($head === false || preg_match('/<\?(?:php|=)|<script\b/i', $head)) {
-        fatal_error($txt['tp-secuploadnotsafe'], false);
+        return $fail($txt['tp-secuploadnotsafe']);
     }
     if (in_array($ext, ['jpg', 'jpeg', 'png', 'gif'], true)) {
         $info = @getimagesize($tmp);
         $types = ['jpg' => IMAGETYPE_JPEG, 'jpeg' => IMAGETYPE_JPEG,
             'png' => IMAGETYPE_PNG, 'gif' => IMAGETYPE_GIF];
         if (!$info || $info[2] !== $types[$ext]) {
-            fatal_error($txt['tp-secuploadinvalidimage'], false);
+            return $fail($txt['tp-secuploadinvalidimage']);
         }
     }
     if (!$useHashedFilename) {
@@ -299,7 +314,7 @@ function TPsecureDownloadUpload($field, $directory, $maxKb, $configuredTypes, bo
         @chmod($destination, 0644);
         return $name;
     }
-    fatal_error($txt['tp-secuploadnotstored'], false);
+    return $fail($txt['tp-secuploadnotstored']);
 }
 
 function TP_createtopic($title, $text, $icon, $board, $sticky = 0, $submitter = false)
@@ -371,9 +386,157 @@ function tp_fetchboards()
 	return $boards;
 }
 
+function TPdlUploadAttachments(array $categories)
+{
+	global $context, $smcFunc;
+
+	$manager = allowedTo('tp_dlmanager');
+	if (!$categories || (!$manager && $context['TPortal']['dl_approve'] == '1')) {
+		return [];
+	}
+
+	$request = $smcFunc['db_query']('', '
+		SELECT id, name, category
+		FROM {db_prefix}tp_dlmanager
+		WHERE type = {string:type} AND subitem = 0 AND category IN ({array_int:categories})'
+		. ($manager ? '' : ' AND author_id = {int:author}') . '
+		ORDER BY name ASC',
+		['type' => 'dlitem', 'categories' => $categories, 'author' => $context['user']['id']]
+	);
+	$items = [];
+	while ($row = $smcFunc['db_fetch_assoc']($request)) {
+		$items[(int) $row['id']] = $row;
+	}
+	$smcFunc['db_free_result']($request);
+	return $items;
+}
+
+function TPdlUploadTopicBoards()
+{
+	global $context, $smcFunc;
+
+	$allowed = array_filter(array_map('intval', explode(',', $context['TPortal']['dl_createtopic_boards'] ?? '')));
+	if (!$allowed || empty($context['TPortal']['dl_createtopic']) || !allowedTo('tp_dlcreatetopic')
+		|| ($context['TPortal']['dl_approve'] == '1' && !allowedTo('tp_dlmanager'))) {
+		return [];
+	}
+
+	$request = $smcFunc['db_query']('', '
+		SELECT b.id_board, b.name
+		FROM {db_prefix}boards AS b
+		WHERE {query_see_board} AND b.id_board IN ({array_int:boards})
+		ORDER BY b.board_order',
+		['boards' => $allowed]
+	);
+	$boards = [];
+	while ($row = $smcFunc['db_fetch_assoc']($request)) {
+		$id = (int) $row['id_board'];
+		if (allowedTo('post_new', $id)) {
+			$boards[$id] = ['id' => $id, 'name' => $row['name']];
+		}
+	}
+	$smcFunc['db_free_result']($request);
+	return $boards;
+}
+
+function TPdlPrepareUpload(array $categories)
+{
+	global $context, $txt;
+
+	$draft = array_filter($_POST, 'is_string');
+	$errors = [];
+	$source = $draft['tp_dl_source'] ?? 'file';
+	if (!isset($draft['tp_dl_source'])) {
+		if (isset($draft['tp-dlupload_ftpstray'])) {
+			$source = 'ftp';
+		}
+		elseif (!empty($draft['tp-dlexternalfile'])) {
+			$source = 'url';
+		}
+		elseif (isset($draft['tp-dluploadnot'])) {
+			$source = 'empty';
+		}
+	}
+
+	if (trim(strip_tags($draft['tp-dluploadtitle'] ?? '')) === '') {
+		$errors['title'] = $txt['tp-dl-upload-title-required'];
+	}
+	$category = (int) ($draft['tp-dluploadcat'] ?? 0);
+	if (!$category || !in_array($category, $categories, true)) {
+		$errors['category'] = $txt['tp-dl-upload-category-required'];
+	}
+	$attachedTo = (int) ($draft['tp_dluploadattach'] ?? 0);
+	if ($attachedTo && ((int) ($context['TPortal']['attachitems'][$attachedTo]['category'] ?? 0) !== $category || $source === 'ftp' || !$category)) {
+		$errors['attachment'] = $txt['tp-dl-upload-invalid-attachment'];
+	}
+	$topicBoard = (int) ($draft['create_topic_board'] ?? 0);
+	if (isset($draft['create_topic']) && !isset($context['TPortal']['boards'][$topicBoard])) {
+		$errors['topic'] = $txt['tp-dl-upload-invalid-board'];
+	}
+
+	$name = '- empty item -';
+	$size = 0;
+	$screenshot = '';
+	switch ($source) {
+		case 'file':
+			if (!$context['TPortal']['can_upload']) {
+				$errors['file'] = $txt['tp-dluploadnotallowed'];
+			}
+			break;
+		case 'url':
+			$name = TPdlHttpUrl(trim($draft['tp-dlexternalfile'] ?? ''));
+			if ($name === null) {
+				$errors['url'] = $txt['tp-dl-upload-invalid-url'];
+			}
+			break;
+		case 'ftp':
+			isAllowedTo('tp_dlmanager');
+			$name = $draft['tp-dlupload_ftpstray'] ?? '';
+			$path = strpbrk($name, '/\\') === false ? TPdlLocalFile($context['TPortal']['download_upload_path'], $name) : null;
+			if ($path === null) {
+				$errors['source'] = $txt['tp-dlfileerror'];
+			}
+			break;
+		case 'empty':
+			break;
+		default:
+			$errors['source'] = $txt['tp-dl-upload-source-required'];
+			$source = 'file';
+	}
+
+	if (!$errors && $source === 'file') {
+		$size = (int) ($_FILES['tp-dluploadfile']['size'] ?? 0);
+		$name = TPsecureDownloadUpload('tp-dluploadfile', $context['TPortal']['download_upload_path'],
+			$context['TPortal']['dl_max_upload_size'], $context['TPortal']['dl_allowed_types'], false,
+			static function ($message) use (&$errors) {
+				$errors['file'] = $message;
+			});
+	}
+
+	if (!$errors && ($_FILES['tp_dluploadpic']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+		$dest = $context['TPortal']['image_upload_path'] . 'dlmanager';
+		$screenshot = TPuploadpicture('tp_dluploadpic', '1800', $dest, true, false, static function ($message) use (&$errors) {
+			$errors['screenshot'] = $message;
+		});
+		if ($screenshot !== false) {
+			tp_createthumb($dest . '/' . $screenshot, $context['TPortal']['dl_screenshotsize'][0], $context['TPortal']['dl_screenshotsize'][1], $dest . '/thumb/' . $screenshot);
+			tp_createthumb($dest . '/' . $screenshot, $context['TPortal']['dl_screenshotsize'][2], $context['TPortal']['dl_screenshotsize'][3], $dest . '/listing/' . $screenshot);
+		}
+		elseif ($source === 'file') {
+			@unlink(rtrim($context['TPortal']['download_upload_path'], '/\\') . DIRECTORY_SEPARATOR . $name);
+		}
+	}
+	elseif (!$errors && isset($draft['tp_dluploadpic_link'])) {
+		$screenshot = TPdlHttpUrl($draft['tp_dluploadpic_link']) ?? '';
+	}
+
+	$draft['tp_dl_source'] = $source;
+	return compact('draft', 'errors', 'name', 'size', 'screenshot');
+}
+
 function TPortalDLManager()
 {
-	global $txt, $scripturl, $boarddir, $boardurl, $context, $settings, $smcFunc, $sourcedir;
+	global $txt, $scripturl, $boarddir, $boardurl, $context, $settings, $smcFunc, $sourcedir, $modSettings;
 
 	// assume its the frontpage initially
 	$context['TPortal']['dlaction'] = 'main';
@@ -420,112 +583,33 @@ function TPortalDLManager()
 		TP_dlftpfiles();
 	}
 
-	// any uploads being sent?
+	TP_dluploadcats();
 	$context['TPortal']['uploads'] = [];
-	if (isset($_FILES['tp-dluploadfile']['tmp_name']) || isset($_POST['tp-dluploadnot']) || isset($_POST['tp-dlexternalfile'])) {
-		checkSession('post');
+	$isUploadPage = strpos($context['TPortal']['dlsub'] ?? '', 'upload') === 0;
+	if ($isUploadPage) {
 		isAllowedTo(['tp_dlmanager', 'tp_dlupload']);
-		// skip the upload checks etc. if just an empty item
-		if (!isset($_POST['tp-dluploadnot']) && empty($_POST['tp-dlexternalfile'])) {
-			// check if uploaded quick-list picture
-			if (isset($_FILES['qup_tp_dluploadtext']) && !empty($_FILES['qup_tp_dluploadtext']['tmp_name'])) {
-				$item_id = isset($_GET['dl']) ? $_GET['dl'] : 'upload';
-				$name = TPuploadpicture('qup_tp_dluploadtext', $context['TPortal']['image_max_size'], $context['TPortal']['image_upload_path'], true, true);
-				tp_createthumb($context['TPortal']['image_upload_path'] . $name, 50, 50, $context['TPortal']['image_upload_path'] . 'thumbs/thumb_' . $name);
-				redirectexit('action=tportal;sa=download;dl=' . $item_id);
-			}
-			// check that nothing happended
-			if (!file_exists($_FILES['tp-dluploadfile']['tmp_name']) || !is_uploaded_file($_FILES['tp-dluploadfile']['tmp_name'])) {
-				fatal_error($txt['tp-dluploadfailure'], false);
-			}
+		$uploadCategories = array_map('intval', array_column($context['TPortal']['uploadcats'], 'id'));
+		$context['TPortal']['attachitems'] = TPdlUploadAttachments($uploadCategories);
+		$context['TPortal']['boards'] = TPdlUploadTopicBoards();
+	}
 
-			// first, can we upload at all?
-			if (!$context['TPortal']['can_upload']) {
-				unlink($_FILES['tp-dluploadfile']['tmp_name']);
-				fatal_error($txt['tp-dluploadnotallowed'], false);
-			}
-		}
-		// a file it is
-		$title = isset($_POST['tp-dluploadtitle']) ? strip_tags($_POST['tp-dluploadtitle']) : $txt['tp-dlupload-no-title'];
-		if ($title == '') {
-			$title = $txt['tp-dlupload-no-title'];
-		}
-		$text = isset($_POST['tp_dluploadtext']) ? $_POST['tp_dluploadtext'] : '';
-		$category = isset($_POST['tp-dluploadcat']) ? (int) $_POST['tp-dluploadcat'] : 0;
-		// a screenshot?
-		if (file_exists($_FILES['tp_dluploadpic']['tmp_name']) || is_uploaded_file($_FILES['tp_dluploadpic']['tmp_name'])) {
-			$shot = true;
+	if ($isUploadPage && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+		checkSession('post');
+		$upload = TPdlPrepareUpload($uploadCategories);
+		if ($upload['errors']) {
+			$context['TPortal']['dl_upload_draft'] = $upload['draft'];
+			$context['TPortal']['dl_upload_errors'] = $upload['errors'];
 		}
 		else {
-			$shot = false;
-		}
-
-		$icon = !empty($_POST['tp_dluploadicon']) ? basename($_POST['tp_dluploadicon']) : '';
-
-		if (!empty($_POST['tp-dlexternalfile'])) {
-			$name = TPdlHttpUrl($_POST['tp-dlexternalfile']);
-			if ($name === null) {
-				fatal_error($txt['tp-dluploadfailure'], false);
-			}
-		}
-		else {
-			$name = '- empty item -';
-		}
-
-		if (isset($_POST['tp-dlupload_ftpstray'])) {
-			isAllowedTo('tp_dlmanager');
-			$ftpFile = $_POST['tp-dlupload_ftpstray'];
-			if (!isset($_POST['tp-dluploadnot']) || !is_string($ftpFile)
-				|| strpbrk($ftpFile, '/\\') !== false
-				|| TPdlLocalFile($context['TPortal']['download_upload_path'], $ftpFile) === null) {
-				fatal_error($txt['tp-dluploadfailure'], false);
-			}
-			$name = $ftpFile;
-		}
-
-		$status = 'normal';
-
-		if (!isset($_POST['tp-dluploadnot']) && empty($_POST['tp-dlexternalfile'])) {
-			// check the size
-			$dlfilesize = filesize($_FILES['tp-dluploadfile']['tmp_name']);
-			if ($dlfilesize > (1024 * $context['TPortal']['dl_max_upload_size'])) {
-				$status = 'maxsize';
-				unlink($_FILES['tp-dluploadfile']['tmp_name']);
-				$error = $txt['tp-dlmaxerror'] . ' ' . ($context['TPortal']['dl_max_upload_size']) . ' Kb<br /><br />' . $txt['tp-dlerrorfile'] . ': ' . ceil($dlfilesize / 1024) . $txt['tp-kb'];
-				fatal_error($error, false);
-			}
-		}
-		elseif (isset($_POST['tp-dluploadnot']) || !empty($_POST['tp-dlexternalfile'])) {
-			$dlfilesize = 0;
-		}
-		else {
-			$dlfilesize = filesize($context['TPortal']['download_upload_path'] . $name);
-		}
-
-		// ok, go ahead
-		if ($status == 'normal') {
-			if (!isset($_POST['tp-dluploadnot']) && empty($_POST['tp-dlexternalfile'])) {
-				$name = TPsecureDownloadUpload('tp-dluploadfile', $context['TPortal']['download_upload_path'], $context['TPortal']['dl_max_upload_size'], $context['TPortal']['dl_allowed_types']);
-				$success = true;
-			}
-
-			if ($shot) {
-				$sfile = 'tp_dluploadpic';
-				$dim = '1800';
-				$dest = $context['TPortal']['image_upload_path'] . 'dlmanager';
-				$sname = TPuploadpicture($sfile, $dim, $dest, true, false);
-				$screenshot = $sname;
-				tp_createthumb($dest . '/' . $sname, $context['TPortal']['dl_screenshotsize'][0], $context['TPortal']['dl_screenshotsize'][1], $dest . '/thumb/' . $sname);
-				tp_createthumb($dest . '/' . $sname, $context['TPortal']['dl_screenshotsize'][2], $context['TPortal']['dl_screenshotsize'][3], $dest . '/listing/' . $sname);
-			}
-			else {
-				if (isset($_POST['tp_dluploadpic_link'])) {
-					$screenshot = TPdlHttpUrl($_POST['tp_dluploadpic_link']) ?? '';
-				}
-				else {
-					$screenshot = '';
-				}
-			}
+			$draft = $upload['draft'];
+			$title = trim(strip_tags($draft['tp-dluploadtitle']));
+			$text = $draft['tp_dluploadtext'] ?? '';
+			$category = (int) $draft['tp-dluploadcat'];
+			$icon = basename($draft['tp_dluploadicon'] ?? '');
+			$name = $upload['name'];
+			$dlfilesize = $upload['size'];
+			$screenshot = $upload['screenshot'];
+			$source = $draft['tp_dl_source'];
 			// insert it into the database
 			$now = time();
 
@@ -555,7 +639,7 @@ function TPortalDLManager()
 				['name' => 'string', 'description' => 'string', 'icon' => 'string', 'category' => 'int', 'type' => 'string', 'downloads' => 'int', 'views' => 'int',
 					'file' => 'string', 'created' => 'int', 'last_access' => 'int', 'filesize' => 'int', 'parent' => 'int', 'access' => 'string', 'link' => 'string',
 					'author_id' => 'int', 'screenshot' => 'string', 'rating' => 'string', 'voters' => 'string', 'subitem' => 'int'],
-				[$title, $text, $icon, $category, 'dlitem', 0, 1, $name, $now, $now, $dlfilesize, 0, '', '', $context['user']['id'], $screenshot, '', '', 0],
+				[$title, $text, $icon, $category, 'dlitem', 0, 1, $name, $now, $now, $dlfilesize, 0, '', '', $context['user']['id'], $screenshot, '', '', (int) ($draft['tp_dluploadattach'] ?? 0)],
 				['id']
 			);
 
@@ -567,20 +651,18 @@ function TPortalDLManager()
 			}
 
 			// should we create a topic?
-			if (isset($_POST['create_topic']) && (allowedTo('admin_forum') || !empty($context['TPortal']['dl_create_topic']))) {
+			if ($category > 0 && !empty($context['TPortal']['boards']) && isset($draft['create_topic'])) {
 				$sticky = false;
 				$announce = false;
 				$icon = 'xx';
 				// sticky and announce?
-				if (isset($_POST['create_topic_sticky'])) {
+				if (isset($draft['create_topic_sticky']) && !empty($modSettings['enableStickyTopics']) && allowedTo('make_sticky')) {
 					$sticky = true;
 				}
-				if (isset($_POST['create_topic_announce']) && allowedTo('admin_forum')) {
+				if (isset($draft['create_topic_announce']) && allowedTo('admin_forum') && allowedTo('announce_topic')) {
 					$announce = true;
 				}
-				if (!empty($_POST['create_topic_board'])) {
-					$brd = $_POST['create_topic_board'];
-				}
+				$brd = (int) $draft['create_topic_board'];
 				$body = is_string($_POST['create_topic_body'] ?? null) ? $_POST['create_topic_body'] : '';
 				// The editor can submit HTML while its legacy mode field still says BBCode.
 				$markup = preg_replace('~\[(code|nobbc|html)(?:=[^\]]*)?\].*?\[/\1\]~is', '', $body);
@@ -617,10 +699,10 @@ function TPortalDLManager()
 				redirectexit('action=tportal;sa=download;sub=dlsubmitsuccess');
 			}
 			else {
-				if (!isset($_POST['tp-dluploadnot'])) {
+				if ($source === 'file' || $source === 'url') {
 					redirectexit('action=tportal;sa=download;dl=item' . $newitem);
 				}
-				elseif (isset($_POST['tp-dlupload_ftpstray'])) {
+				elseif ($source === 'ftp') {
 					redirectexit('action=tportal;sa=download;dl=adminftp;ftpitem=' . $newitem);
 				}
 				else {
@@ -631,7 +713,6 @@ function TPortalDLManager()
 	}
 
 	// ok, on with the show :)
-	TP_dluploadcats();
 	TP_dlgeticons();
 	// showing a category, or even a single item?
 	$context['TPortal']['dlaction'] = '';
@@ -703,89 +784,24 @@ function TPortalDLManager()
 				redirectexit('action=tportal;sa=download;dl');
 			}
 		}
-		elseif (substr($context['TPortal']['dlsub'], 0, 6) == 'upload') {
+		elseif ($isUploadPage) {
 			$context['TPortal']['dlitem'] = substr($context['TPortal']['dlsub'], 6);
 			$context['TPortal']['dlaction'] = 'upload';
+			$draft = $context['TPortal']['dl_upload_draft'] ?? [];
+			$ftp = $draft['tp-dlupload_ftpstray'] ?? $_GET['ftp'] ?? '';
+			$context['TPortal']['dl_upload_ftp'] = allowedTo('tp_dlmanager') && is_string($ftp) ? $ftp : '';
 
-			// check your permission for uploading
-			isAllowedTo('tp_dlupload');
-
-			$showTopicEditor = allowedTo('tp_dlcreatetopic') && !empty($context['TPortal']['dl_createtopic'])
-				&& !empty($context['TPortal']['dl_createtopic_boards']);
-
-			// Add in BBC editor before we call in template so the headers are there
-			if ($context['TPortal']['dl_wysiwyg'] == 'bbc') {
+			if ($context['TPortal']['dl_wysiwyg'] === 'bbc') {
 				$context['TPortal']['editor_id'] = 'tp_dluploadtext';
-				TP_prebbcbox($context['TPortal']['editor_id']);
+				TP_prebbcbox('tp_dluploadtext', htmlspecialchars($draft['tp_dluploadtext'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
 				$context['controls']['richedit']['tp_dluploadtext']['sce_options']['autofocus'] = false;
-				if ($showTopicEditor) {
-					TP_prebbcbox('create_topic_body');
+				if ($context['TPortal']['boards']) {
+					TP_prebbcbox('create_topic_body', htmlspecialchars($draft['create_topic_body'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
 					$context['controls']['richedit']['create_topic_body']['sce_options']['autofocus'] = false;
 				}
 			}
-			elseif ($context['TPortal']['dl_wysiwyg'] == 'html') {
+			elseif ($context['TPortal']['dl_wysiwyg'] === 'html') {
 				TPwysiwyg_setup();
-			}
-			TP_dlgeticons();
-
-			// allow to attach this to another item
-			$context['TPortal']['attachitems'] = [];
-			if (allowedTo('dlmanager')) {
-				// get all items for a list
-				$itemlist = $smcFunc['db_query'](
-					'',
-					'
-					SELECT id, name FROM {db_prefix}tp_dlmanager
-					WHERE type = {string:type} AND subitem = {int:sub} ORDER BY name ASC',
-					['type' => 'dlitem', 'sub' => 0]
-				);
-				if ($smcFunc['db_num_rows']($itemlist) > 0) {
-					while ($ilist = $smcFunc['db_fetch_assoc']($itemlist)) {
-						$context['TPortal']['attachitems'][] = [
-							'id' => $ilist['id'],
-							'name' => $ilist['name'],
-						];
-					}
-					$smcFunc['db_free_result']($itemlist);
-				}
-			}
-			else {
-				// how about attaching to one of your own?
-				// get all items for a list
-				$itemlist = $smcFunc['db_query'](
-					'',
-					'
-					SELECT id,name FROM {db_prefix}tp_dlmanager
-					WHERE category > {int:cat}
-					AND type = {string:type}
-					AND subitem = {int:sub}
-					AND author_id = {int:auth}
-					ORDER BY name ASC',
-					['cat' => 0, 'type' => 'dlitem', 'sub' => 0, 'auth' => $context['user']['id']]
-				);
-				if (isset($itemlist) && $smcFunc['db_num_rows']($itemlist) > 0) {
-					while ($ilist = $smcFunc['db_fetch_assoc']($itemlist)) {
-						$context['TPortal']['attachitems'][] = [
-							'id' => $ilist['id'],
-							'name' => $ilist['name'],
-						];
-					}
-					$smcFunc['db_free_result']($itemlist);
-				}
-			}
-
-			$context['TPortal']['boards'] = [];
-			// fetch all boards
-			$request = $smcFunc['db_query']('', '
-				SELECT b.id_board, b.name, b.board_order FROM {db_prefix}boards as b
-				WHERE {query_see_board}
-				ORDER BY b.board_order ASC');
-			if ($smcFunc['db_num_rows']($request) > 0) {
-				while ($row = $smcFunc['db_fetch_assoc']($request)) {
-					$context['TPortal']['boards'][] = ['id' => $row['id_board'], 'name' => $row['name']];
-				}
-
-				$smcFunc['db_free_result']($request);
 			}
 		}
 
@@ -2339,6 +2355,135 @@ function TPdownloadme()
 	}
 }
 
+function TPdlItemSource($file)
+{
+	if ($file === '' || $file === '- empty item -') {
+		return 'empty';
+	}
+	return TPdlHttpUrl($file) !== null ? 'url' : 'file';
+}
+
+function TPdlPrepareAdminSource($source, array $item, $filename, $url, $uploadError, $directory)
+{
+	if ($source === 'empty') {
+		return ['file' => '- empty item -', 'filesize' => 0];
+	}
+	if ($source === 'url') {
+		$url = is_string($url) ? TPdlHttpUrl(trim($url)) : null;
+		return $url === null ? ['error' => 'tp-dl-upload-invalid-url'] : ['file' => $url, 'filesize' => 0];
+	}
+	if ($source !== 'file') {
+		return ['error' => 'tp-dl-upload-source-required'];
+	}
+	if ($uploadError !== UPLOAD_ERR_NO_FILE) {
+		// TPsecureDownloadUpload validates and stores the replacement in the save handler.
+		return ['file' => null, 'filesize' => 0];
+	}
+
+	if (!is_string($filename) || TPdlItemSource($filename) !== 'file') {
+		return ['error' => 'tp-dl-edit-file-required'];
+	}
+	$path = TPdlLocalFile($directory, $filename);
+	if ($path === null) {
+		if ($filename === $item['file']) {
+			// Keep older entries editable even when their stored file is unavailable.
+			return ['file' => $filename, 'filesize' => (int) $item['filesize']];
+		}
+		return ['error' => 'tp-dlfileerror'];
+	}
+
+	return ['file' => $filename, 'filesize' => (int) filesize($path)];
+}
+
+function TPdlRemoveScreenshotFiles($directory, $filename)
+{
+	global $txt;
+
+	// Only remove files managed by the download screenshot uploader.
+	$extensions = array_merge(...array_values(\TinyPortal\Upload::IMAGE_EXTENSIONS));
+	if ($filename === '' || strpbrk($filename, '/\\:') !== false
+		|| !in_array(strtolower(pathinfo($filename, PATHINFO_EXTENSION)), $extensions, true)) {
+		return;
+	}
+
+	foreach (['', 'thumb/', 'listing/'] as $prefix) {
+		$path = TPdlLocalFile($directory, $prefix . $filename);
+		if ($path !== null && !@unlink($path) && is_file($path)) {
+			log_error(sprintf($txt['tp-dl-screenshot-cleanup-failed'], $prefix . $filename));
+		}
+	}
+}
+
+function TPdlReplaceScreenshot($id)
+{
+	global $context, $smcFunc, $txt;
+
+	$request = $smcFunc['db_query']('', '
+		SELECT screenshot
+		FROM {db_prefix}tp_dlmanager
+		WHERE id = {int:item} AND type = {string:type}
+		LIMIT 1',
+		['item' => $id, 'type' => 'dlitem']
+	);
+	$item = $smcFunc['db_fetch_assoc']($request);
+	$smcFunc['db_free_result']($request);
+	if (!$item) {
+		fatal_error($txt['tp-dl-screenshot-replace-failed'], false);
+	}
+
+	$previous = (string) $item['screenshot'];
+	$directory = $context['TPortal']['image_upload_path'] . 'dlmanager';
+	$size = $context['TPortal']['dl_screenshotsize'];
+	$filename = TPuploadpicture('tp_dluploadpic_edit', '1800', $directory, true, false);
+	tp_createthumb($directory . '/' . $filename, $size[0], $size[1], $directory . '/thumb/' . $filename);
+	tp_createthumb($directory . '/' . $filename, $size[2], $size[3], $directory . '/listing/' . $filename);
+
+	// A concurrent edit can change the stored screenshot while the upload is processed.
+	$result = $smcFunc['db_query']('', '
+		UPDATE {db_prefix}tp_dlmanager
+		SET screenshot = {string:screenshot}
+		WHERE id = {int:item} AND type = {string:type} AND screenshot = {string:previous}',
+		['screenshot' => $filename, 'item' => $id, 'type' => 'dlitem', 'previous' => $previous]
+	);
+	if ($result === false || $smcFunc['db_affected_rows']() !== 1) {
+		TPdlRemoveScreenshotFiles($directory, $filename);
+		fatal_error($txt['tp-dl-screenshot-replace-failed'], false);
+	}
+
+	if ($previous !== $filename) {
+		TPdlCleanupUnreferencedScreenshot($previous);
+	}
+}
+
+function TPdlCleanupUnreferencedScreenshot($filename)
+{
+	global $context, $smcFunc;
+
+	if ($filename === '' || strpbrk($filename, '/\\:') !== false) {
+		return;
+	}
+
+	$references = [$filename];
+	$url = TPdlScreenshotUrl($filename);
+	if ($url !== '') {
+		$references[] = $url;
+	}
+	$request = $smcFunc['db_query']('', '
+		SELECT id
+		FROM {db_prefix}tp_dlmanager
+		WHERE screenshot IN ({array_string:references})
+		LIMIT 1',
+		['references' => $references]
+	);
+	if ($request !== false) {
+		$shared = $smcFunc['db_num_rows']($request) > 0;
+		$smcFunc['db_free_result']($request);
+		if (!$shared) {
+			TPdlRemoveScreenshotFiles($context['TPortal']['image_upload_path'] . 'dlmanager', $filename);
+		}
+	}
+}
+
 // DLmanager admin page
 function TPortalDLAdmin()
 {
@@ -2430,8 +2575,21 @@ function TPortalDLAdmin()
 		$smcFunc['db_free_result']($request);
 	}
 
-	// add in BBC editor before we call in template so the headers are there
-	if ($context['TPortal']['dl_wysiwyg'] == 'bbc') {
+	// Prepare both rich editors on the settings page, as in the article editor.
+	if ($context['TPortal']['dlsub'] === 'adminsettings') {
+		$context['TPortal']['dl_introtext_editor_value'] = htmlspecialchars(
+			(string) $context['TPortal']['dl_introtext'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'
+		);
+		$context['TPortal']['dl_open_sections'] = $_SESSION['tp_dl_open_sections'] ?? [];
+		$context['TPortal']['switchable_article_editors'] = true;
+		$context['TPortal']['editor_id'] = 'tp_dl_introtext';
+		$bbcValue = $context['TPortal']['dl_wysiwyg'] === 'bbc' ? $context['TPortal']['dl_introtext_editor_value'] : '';
+		TP_prebbcbox($context['TPortal']['editor_id'], $bbcValue);
+		$context['controls']['richedit']['tp_dl_introtext']['sce_options']['autofocus'] = false;
+		TPwysiwyg_setup(true);
+		loadJavaScriptFile('tinyportal/TPDownloadSettings.js', ['default_theme' => true, 'defer' => true], 'tp_download_settings');
+	}
+	elseif ($context['TPortal']['dl_wysiwyg'] == 'bbc') {
 		if ($context['TPortal']['dlsub'] == 'adminaddcat') {
 			$context['TPortal']['editor_id'] = 'tp_newdladmintext';
 			TP_prebbcbox($context['TPortal']['editor_id']);
@@ -2599,6 +2757,35 @@ function TPortalDLAdmin()
 
 	// check for access value
 	if (!empty($_POST['dlsend'])) {
+		$sourceChange = null;
+		if (isset($_POST['tp_dl_source'])) {
+			$id = filter_var($_POST['tp_dluploadfile_editID'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+			if ($id === false) {
+				fatal_error($txt['tp-dlfileerror'], false);
+			}
+			$request = $smcFunc['db_query']('', '
+				SELECT file, filesize
+				FROM {db_prefix}tp_dlmanager
+				WHERE id = {int:item} AND type = {string:type}
+				LIMIT 1',
+				['item' => $id, 'type' => 'dlitem']
+			);
+			$item = $smcFunc['db_fetch_assoc']($request);
+			$smcFunc['db_free_result']($request);
+			if (!$item) {
+				fatal_error($txt['tp-dlfileerror'], false);
+			}
+			$sourceChange = TPdlPrepareAdminSource(
+				$_POST['tp_dl_source'], $item, $_POST['dladmin_file' . $id] ?? '',
+				$_POST['tp_dl_edit_url'] ?? '', $_FILES['tp_dluploadfile_edit']['error'] ?? UPLOAD_ERR_NO_FILE,
+				$context['TPortal']['download_upload_path']
+			);
+			if (isset($sourceChange['error'])) {
+				fatal_error($txt[$sourceChange['error']], false);
+			}
+			$sourceChange['id'] = $id;
+		}
+
 		$admgrp = [];
 		$groupset = false;
 		$dlgrp = [];
@@ -2664,38 +2851,13 @@ function TPortalDLAdmin()
 
 		$go = 0;
 
-		// a screenshot from edit item screen?
-		if (!empty($_FILES['tp_dluploadpic_edit']['tmp_name']) && (file_exists($_FILES['tp_dluploadpic_edit']['tmp_name']) || is_uploaded_file($_FILES['tp_dluploadpic_edit']['tmp_name']))) {
-			$shot = true;
-		}
-		else {
-			$shot = false;
-		}
-
-		if ($shot) {
-			$sid = $_POST['tp_dluploadpic_editID'];
-			$sfile = 'tp_dluploadpic_edit';
-			$dim = '1800';
-			$dest = $context['TPortal']['image_upload_path'] . 'dlmanager';
-			$sname = TPuploadpicture($sfile, $dim, $dest, true, false);
-			$screenshot = $sname;
-
-			tp_createthumb($dest . '/' . $sname, $context['TPortal']['dl_screenshotsize'][0], $context['TPortal']['dl_screenshotsize'][1], $dest . '/thumb/' . $sname);
-			tp_createthumb($dest . '/' . $sname, $context['TPortal']['dl_screenshotsize'][2], $context['TPortal']['dl_screenshotsize'][3], $dest . '/listing/' . $sname);
-
-			$smcFunc['db_query'](
-				'',
-				'
-				UPDATE {db_prefix}tp_dlmanager
-				SET screenshot = {string:ss}
-				WHERE id = {int:item}',
-				['ss' => $screenshot, 'item' => $sid]
-			);
-			$uploaded = true;
-		}
-		else {
-			$screenshot = '';
-			$uploaded = false;
+		$uploaded = ($_FILES['tp_dluploadpic_edit']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
+		if ($uploaded) {
+			$id = filter_var($_POST['tp_dluploadpic_editID'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+			if ($id === false) {
+				fatal_error($txt['tp-dl-screenshot-replace-failed'], false);
+			}
+			TPdlReplaceScreenshot($id);
 		}
 
 		if (isset($_POST['tp_dluploadpic_link']) && !$uploaded) {
@@ -2714,15 +2876,23 @@ function TPortalDLAdmin()
 			}
 		}
 
-		// a new file uploaded?
-		if (!empty($_FILES['tp_dluploadfile_edit']['tmp_name']) && is_uploaded_file($_FILES['tp_dluploadfile_edit']['tmp_name'])) {
-			$shot = true;
+		if ($sourceChange !== null) {
+			if ($sourceChange['file'] === null) {
+				$sourceChange['file'] = TPsecureDownloadUpload('tp_dluploadfile_edit', $context['TPortal']['download_upload_path'],
+					$context['TPortal']['dl_max_upload_size'], $context['TPortal']['dl_allowed_types']);
+				$sourceChange['filesize'] = (int) $_FILES['tp_dluploadfile_edit']['size'];
+			}
+			$smcFunc['db_query']('', '
+				UPDATE {db_prefix}tp_dlmanager
+				SET file = {string:file}, filesize = {int:filesize}
+				WHERE id = {int:id} AND type = {string:type}',
+				$sourceChange + ['type' => 'dlitem']
+			);
+			$new_upload = true;
+			$myid = $sourceChange['id'];
+			$go = 2;
 		}
-		else {
-			$shot = false;
-		}
-
-		if ($shot) {
+		elseif (!empty($_FILES['tp_dluploadfile_edit']['tmp_name']) && is_uploaded_file($_FILES['tp_dluploadfile_edit']['tmp_name'])) {
 			$sid = $_POST['tp_dluploadfile_editID'];
 			// check the size
 			$dlfilesize = filesize($_FILES['tp_dluploadfile_edit']['tmp_name']);
@@ -2792,90 +2962,65 @@ function TPortalDLAdmin()
 					);
 				}
 			}
-			elseif (substr($what, 0, 12) == 'tp_dladmintext') {
-				$id = substr($what, 12);
-				if (is_numeric($id)) {
-					// if we came from WYSIWYG then turn it back into BBC regardless.
-					if (!empty($_REQUEST[$what . '_mode']) && isset($_REQUEST[$what])) {
-						require_once $sourcedir . '/Subs-Editor.php';
-						$_REQUEST[$what] = html_to_bbc($_REQUEST[$what]);
-						// we need to unhtml it now as it gets done shortly.
-						$_REQUEST[$what] = un_htmlspecialchars($_REQUEST[$what]);
-						// we need this for everything else.
-						$value = $_POST[$what] = $_REQUEST[$what];
-					}
-					if (isset($_POST['tp_dladmintext' . $id . '_pure']) && isset($_POST['tp_dladmintext' . $id . '_choice'])) {
-						if ($_POST['tp_dladmintext' . $id . '_choice'] == 1) {
-							$value = $_POST['tp_dladmintext' . $id];
-						}
-						else {
-							$value = $_POST['tp_dladmintext' . $id . '_pure'];
-						}
-					}
-					$smcFunc['db_query'](
-						'',
-						'
-						UPDATE {db_prefix}tp_dlmanager
-						SET description = {string:desc}
-						WHERE id = {int:item}',
-						['desc' => $value, 'item' => $id]
-					);
+			elseif (is_string($value) && preg_match('/\Atp_dladmintext([0-9]+)\z/', $what, $descriptionField)) {
+				$id = (int) $descriptionField[1];
+				if (isset($_POST[$what . '_choice'], $_POST[$what . '_pure']) && $_POST[$what . '_choice'] != 1
+					&& is_string($_POST[$what . '_pure'])) {
+					$value = $_POST[$what . '_pure'];
 				}
-			}
-			elseif (substr($what, 0, 14) == 'dladmin_delete') {
-				$id = substr($what, 14);
-				$request = $smcFunc['db_query'](
-					'',
-					'
-						SELECT * FROM {db_prefix}tp_dlmanager
-						WHERE id = {int:item}',
-					['item' => $id]
-				);
-				if ($smcFunc['db_num_rows']($request) > 0) {
-					$row = $smcFunc['db_fetch_assoc']($request);
-					if ($row['type'] == 'dlitem') {
-						$category = $row['category'];
-						if ($category > 0) {
-							$smcFunc['db_query'](
-								'',
-								'
-									UPDATE {db_prefix}tp_dlmanager
-									SET downloads = downloads - 1
-									WHERE id = {int:cat} LIMIT 1',
-								['cat' => $category]
-							);
-						}
-						// delete both screenshot and file
-						$file = TPdlLocalFile($context['TPortal']['download_upload_path'], $row['file']);
-						if ($file !== null) {
-							$succ = unlink($file);
-							if (!$succ) {
-								$err = $txt['tp-dlfilenotdel'] . ' (' . $row['file'] . ')';
-							}
-						}
-						$screenshot = $row['screenshot'];
-						$imageRoot = $context['TPortal']['image_upload_path'];
-						$image = strpos($screenshot, 'tp-images/') === 0
-							? TPdlLocalFile($imageRoot, substr($screenshot, strlen('tp-images/')))
-							: TPdlLocalFile($imageRoot . 'dlmanager', $screenshot);
-						if ($image !== null) {
-							$succ2 = unlink($image);
-							if (!$succ2) {
-								$err .= '<br />' . $txt['tp-dlssnotdel'] . ' (' . $row['screenshot'] . ')';
-							}
-						}
-					}
-					$smcFunc['db_free_result']($request);
+				elseif (!empty($_POST[$what . '_mode'])) {
+					require_once $sourcedir . '/Subs-Editor.php';
+					$value = un_htmlspecialchars(html_to_bbc($value));
 				}
+
 				$smcFunc['db_query'](
 					'',
 					'
-					DELETE FROM {db_prefix}tp_dlmanager
+					UPDATE {db_prefix}tp_dlmanager
+					SET description = {string:desc}
 					WHERE id = {int:item}',
-					['item' => $id]
+					['desc' => $value, 'item' => $id]
 				);
-				if (isset($err)) {
-					fatal_error($err);
+			}
+			elseif (substr($what, 0, 14) == 'dladmin_delete') {
+				$id = substr($what, 14);
+				$request = $smcFunc['db_query']('', '
+					SELECT category, file, screenshot
+					FROM {db_prefix}tp_dlmanager
+					WHERE id = {int:item} AND type = {string:type}',
+					['item' => $id, 'type' => 'dlitem']
+				);
+				$item = $smcFunc['db_fetch_assoc']($request);
+				$smcFunc['db_free_result']($request);
+				if (!$item) {
+					redirectexit('action=tportal;sa=download;dl=admin');
+				}
+
+				// Delete the same record whose files we are about to clean up.
+				$screenshot = (string) $item['screenshot'];
+				$deleted = $smcFunc['db_query']('', '
+					DELETE FROM {db_prefix}tp_dlmanager
+					WHERE id = {int:item} AND type = {string:type} AND screenshot = {string:screenshot}',
+					['item' => $id, 'type' => 'dlitem', 'screenshot' => $screenshot]
+				);
+				if ($deleted === false || $smcFunc['db_affected_rows']() !== 1) {
+					fatal_error($txt['tp-dl-delete-failed'], false);
+				}
+
+				TPdlCleanupUnreferencedScreenshot($screenshot);
+				$category = $item['category'];
+				if ($category > 0) {
+					$smcFunc['db_query']('', '
+						UPDATE {db_prefix}tp_dlmanager
+						SET downloads = downloads - 1
+						WHERE id = {int:cat} LIMIT 1',
+						['cat' => $category]
+					);
+				}
+
+				$file = TPdlLocalFile($context['TPortal']['download_upload_path'], $item['file']);
+				if ($file !== null && !unlink($file)) {
+					fatal_error($txt['tp-dlfilenotdel'] . ' (' . $item['file'] . ')');
 				}
 				redirectexit('action=tportal;sa=download;dl=admincat' . $category);
 			}
@@ -2943,13 +3088,13 @@ function TPortalDLAdmin()
 			}
 			elseif (substr($what, 0, 16) == 'dladmin_category') {
 				$id = substr($what, 16);
-				// update, but not on negative values :)
+				// Keep pending downloads pending when saving their category.
 				if ($value > 0) {
 					$smcFunc['db_query'](
 						'',
 						'
 						UPDATE {db_prefix}tp_dlmanager
-						SET category = {int:cat}
+						SET category = CASE WHEN category < 0 THEN 0 - {int:cat} ELSE {int:cat} END
 						WHERE id = {int:item}',
 						['cat' => $value, 'item' => $id]
 					);
@@ -3083,7 +3228,7 @@ function TPortalDLAdmin()
 				$changeArray['dl_showfeatured'] = $value;
 				$go = 1;
 			}
-			elseif ($what == 'tp_dl_wysiwyg') {
+			elseif ($what == 'tp_dl_wysiwyg' && in_array($value, ['', 'html', 'bbc'], true)) {
 				$changeArray['dl_wysiwyg'] = $value;
 				$go = 1;
 			}
@@ -3107,17 +3252,7 @@ function TPortalDLAdmin()
 				$changeArray['dl_featured'] = $value;
 				$go = 1;
 			}
-			elseif ($what == 'tp_dl_introtext') {
-				if (in_array($context['TPortal']['dl_wysiwyg'], ['bbc', 'html'])) {
-					// if we came from WYSIWYG then turn it back into BBC regardless.
-					if (!empty($_REQUEST['tp_dl_introtext']) && isset($_REQUEST['tp_dl_introtext'])) {
-						require_once $sourcedir . '/Subs-Editor.php';
-						// we need to unhtml it now as it gets done shortly.
-						$_REQUEST['tp_dl_introtext'] = un_htmlspecialchars($_REQUEST['tp_dl_introtext']);
-						// we need this for everything else.
-						$value = $_POST['tp_dl_introtext'] = $_REQUEST['tp_dl_introtext'];
-					}
-				}
+			elseif ($what == 'tp_dl_introtext' && is_string($value)) {
 				$changeArray['dl_introtext'] = trim($value);
 				$go = 1;
 			}
@@ -3163,6 +3298,12 @@ function TPortalDLAdmin()
 		}
 		// guess not, admin screen then
 		if ($go == 1) {
+			if (!empty($_POST['dlsettings']) && isset($_POST['tp_dl_open_sections']) && is_string($_POST['tp_dl_open_sections'])) {
+				$_SESSION['tp_dl_open_sections'] = array_intersect(
+					['appearance', 'viewing', 'publication'],
+					explode(',', $_POST['tp_dl_open_sections'])
+				);
+			}
 			redirectexit('action=tportal;sa=download;dl=adminsettings');
 		}
 		elseif ($go == 2) {
@@ -3723,6 +3864,7 @@ function TPortalDLAdmin()
 				'icon' => TPUtil::downloadIconUrl($row['icon']),
 				'category' => $row['category'],
 				'file' => $row['file'],
+				'source' => TPdlItemSource((string) $row['file']),
 				'views' => $row['views'],
 				'author_id' => $row['author_id'],
 				'description' => $row['description'],

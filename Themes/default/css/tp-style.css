@@ -1373,9 +1373,108 @@ dl.tp_title dd {
 	width: 60%;
 	margin-bottom: 10px;
 }
-#tp-dluploadtitle {
-	width: 92%;
+.tp_dl_intro_editor {
+	border: 0;
+	margin: 0;
+	min-width: 0;
+	padding: 0;
 }
+.tp_dl_intro_editor textarea[name="tp_dl_introtext"] {
+	box-sizing: border-box;
+	width: 100%;
+}
+/* Download upload and edit forms share the standard settings columns. */
+.tp_download_form > .windowbg {
+	padding: 1em;
+}
+.tp_download_form h4 {
+	margin: 0 0 0.6em;
+}
+/* Remove inactive source fields and topic options from the layout. */
+.tp_download_form dl.settings[hidden],
+.tp_download_form [hidden] {
+	display: none;
+}
+.tp_download_form input[type="text"],
+.tp_download_form input[type="url"],
+.tp_download_form input[type="file"],
+.tp_download_form select,
+.tp_download_form textarea {
+	box-sizing: border-box;
+	max-width: 100%;
+}
+#tp-dluploadtitle,
+#tp-dlexternalfile,
+#tp_dl_edit_url,
+#tp-dluploadfile,
+#tp_dluploadfile_edit,
+#edit-up-item #dladmin_file {
+	width: 100%;
+}
+.tp_download_form .tp_upload_source {
+	min-width: 0;
+	margin: 0 0 0.75em;
+	padding: 0.75em;
+}
+.tp_download_form .tp_upload_choices,
+.tp_upload_icon {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5em 1em;
+}
+.tp_download_form .tp_upload_choices label {
+	padding: 0.35em 0;
+}
+.tp_upload_icon select {
+	min-width: 0;
+}
+.tp_upload_icon img {
+	flex: 0 0 auto;
+	margin: 0;
+	max-width: 3em;
+	max-height: 3em;
+}
+/* Fit screenshot previews and separate linked files in the edit form. */
+.tp_download_form .tp_download_screenshot {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+.tp_download_form .tp_download_linked_file + .tp_download_linked_file {
+	margin-top: 0.75em;
+}
+.tp_download_form .tp_upload_description,
+.tp_download_form details.tp_form_section {
+	margin: 0 0 1em;
+}
+.tp_download_form details[open] > summary {
+	margin-bottom: 0.75em;
+}
+/* Keep long filenames and validation messages inside the form. */
+.tp_download_form .tp_upload_filename,
+.tp_download_form .tp_upload_error {
+	overflow-wrap: anywhere;
+}
+.tp_download_form .tp_upload_error:not([hidden]) {
+	margin-top: 0.35em;
+	font-weight: bold;
+}
+.tp_download_form [aria-invalid="true"] {
+	outline: 1px solid currentColor;
+	outline-offset: 1px;
+}
+.tp_download_form .tp_upload_actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 0.5em 1em;
+}
+.tp_download_form .tp_upload_actions p {
+	margin: 0;
+}
+
 .tp_countblock {
 	display: flex;
 	font-size: .8em;
@@ -1670,6 +1769,47 @@ dl.tp_title dd {
 	float: none;
 	width: 100%;
 }
+
+	/* Match SMF's mobile form breakpoint for full-width upload controls. */
+	.tp_download_form input[type="text"],
+	.tp_download_form input[type="url"],
+	.tp_download_form input[type="file"],
+	.tp_download_form select,
+	.tp_upload_icon select,
+	.tp_download_form textarea {
+		width: 100%;
+	}
+	/* Set row spacing after SMF stacks the labels and controls. */
+	.tp_download_form dl.settings > dt,
+	.tp_download_form dl.settings > dd {
+		margin: 0;
+	}
+	.tp_download_form dl.settings > dt {
+		margin-bottom: 0.35em;
+	}
+	.tp_download_form dl.settings > dd + dt {
+		margin-top: 0.4em;
+	}
+	.tp_download_form .tp_upload_choices,
+	.tp_download_form .tp_upload_actions {
+		align-items: stretch;
+		flex-direction: column;
+	}
+	/* Give the choices, section headers, and submit button larger touch targets. */
+	.tp_download_form .tp_upload_choices label,
+	.tp_download_form summary,
+	.tp_download_form .tp_upload_actions .button_submit {
+		box-sizing: border-box;
+		min-height: 44px;
+	}
+	.tp_download_form .tp_upload_choices label {
+		display: flex;
+		align-items: center;
+		gap: 0.5em;
+	}
+	.tp_download_form .tp_upload_actions .button_submit {
+		width: 100%;
+	}
 }
 
 /** screen smaller then 400px **/

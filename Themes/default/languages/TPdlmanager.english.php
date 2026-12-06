@@ -24,6 +24,22 @@ $txt['tp-dlwysiwygdesc'] = 'Changing this setting will change the editor used in
 $txt['tp-dltabs2'] = 'Add category';
 
 //Upload
+$txt['tp-dl-upload-details'] = 'Download details';
+$txt['tp-dl-upload-ftp-file'] = 'Selected FTP file';
+$txt['tp-dl-upload-choose-category'] = 'Choose a category';
+$txt['tp-dl-upload-appearance'] = 'Appearance';
+$txt['tp-dl-upload-attachment'] = 'Attach to a download';
+$txt['tp-dl-upload-topic'] = 'Support topic';
+$txt['tp-dl-upload-topic-message'] = 'Topic message';
+$txt['tp-dl-upload-approval'] = 'Your submission will be reviewed before it is published.';
+$txt['tp-dl-upload-submit'] = 'Submit download';
+$txt['tp-dl-upload-correct-errors'] = 'Review the highlighted fields. If you selected any files, choose them again before submitting.';
+$txt['tp-dl-upload-no-categories'] = 'There are no categories available for your upload.';
+$txt['tp-dl-upload-title-required'] = 'Enter a download title.';
+$txt['tp-dl-upload-category-required'] = 'Choose an available category.';
+$txt['tp-dl-upload-invalid-attachment'] = 'Choose a download in the selected category or leave the attachment empty.';
+$txt['tp-dl-upload-invalid-board'] = 'Choose a forum board where you can post a support topic.';
+$txt['tp-dl-upload-file-too-large'] = 'Choose a file no larger than %s.';
 $txt['tp-dlupload-no-title'] = '-no title-';
 $txt['tp-dltabs3'] = 'Upload';
 $txt['tp-downloadss1'] = 'Files';
@@ -56,6 +72,7 @@ $txt['tp-dluploadattach'] = 'Attach to an existing file?';
 $txt['tp-dlnotapprovedyet'] = 'The file is not approved yet.';
 $txt['tp-confirmdelete'] = 'Are you sure you want to delete?';
 $txt['tp-dlfilenotdel'] = 'Unable to delete the actual file, but the item was deleted.';
+$txt['tp-dl-delete-failed'] = 'The download could not be deleted. Reload the page and try again.';
 
 //Submissions
 $txt['tp-dlsubmissions'] = 'Submissions';
@@ -103,6 +120,8 @@ $txt['tp-mainpage'] = 'Main';
 $txt['tp-dlheader2'] = 'You can create categories here, edit each one with permissions, names and icons and upload files into them. There is also a ftp screen where you can assign pre-uploaded files to a download item or category. Submitted files screen can also be found here, it allows you to either approve or reject (delete) them.';
 $txt['tp-dlheader3'] = 'Manage categories and items in TPdownloads';
 $txt['tp-dlssnotdel'] = 'Unable to delete the actual screenshot, but the item was deleted.';
+$txt['tp-dl-screenshot-replace-failed'] = 'The screenshot could not be replaced. Reload the page and try again.';
+$txt['tp-dl-screenshot-cleanup-failed'] = 'Could not remove the old download screenshot file: %s.';
 $txt['tp-dlnonint'] = 'Sorry, you attempted to specify a non-integer value!';
 $txt['tp-notallowed'] = 'You are not allowed to access this section.';
 
