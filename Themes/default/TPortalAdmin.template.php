@@ -702,11 +702,10 @@ function template_editcategory()
 						<input type="number" id="tp_category_articlecount" name="tp_category_articlecount" value="' , empty($mg['articlecount']) ? $context['TPortal']['frontpage_limit'] : $mg['articlecount']  , '" class="tp_compact_input">
 					</dd>
 					<dt>
-						<label for="tp_category_showchild1">', $txt['tp-showchilds'], '</label>
+						<label for="tp_category_showchild">', $txt['tp-showchilds'], '</label>
 					</dt>
 					<dd>
-						<input type="radio" name="tp_category_showchild" id="tp_category_showchild1" value="1"' , (isset($mg['showchild']) && $mg['showchild'] == 1) ? ' checked="checked"' : '' , '>' , $txt['tp-yes'] , '
-						<input type="radio" name="tp_category_showchild" id="tp_category_showchild0" value="0"' , ((isset($mg['showchild']) && $mg['showchild'] == 0) || !isset($mg['showchild'])) ? ' checked="checked"' : '' , '>' , $txt['tp-no'] , '
+						<input type="checkbox" name="tp_category_showchild" id="tp_category_showchild" value="1"', !empty($mg['showchild']) ? ' checked' : '', '>
 					</dd>
 				</dl>
 				<input type="submit" class="button floatnone" name="' . $txt['tp-send'] . '" value="' . $txt['tp-send'] . '">

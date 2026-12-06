@@ -64,9 +64,9 @@
 	}
 
 	function updateIntro() {
-		const useIntro = form.querySelector('input[name="tp_article_useintro"]:checked');
+		const useIntro = document.getElementById('tp_article_useintro');
 		if (intro && useIntro) {
-			intro.hidden = useIntro.value !== '1';
+			intro.hidden = !useIntro.checked;
 		}
 	}
 

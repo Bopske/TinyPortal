@@ -2056,7 +2056,8 @@ function TPdlstats()
 
 				$context['TPortal']['topcats'][] = [
 					'items' => $items,
-					'link' => '<a href="' . $scripturl . '?action=tportal;sa=download;dl=cat' . $brow['id'] . '">' . $brow['name'] . '</a>',
+					'name' => $brow['name'],
+					'href' => $scripturl . '?action=tportal;sa=download;dl=cat' . $brow['id'],
 				];
 				// add the category as viewable
 				$context['TPortal']['viewcats'][] = $brow['id'];
@@ -2087,7 +2088,8 @@ function TPdlstats()
 					'size' => $row['filesize'],
 					'views' => $row['views'],
 					'downloads' => $row['downloads'],
-					'link' => '<a href="' . $scripturl . '?action=tportal;sa=download;dl=item' . $row['id'] . '">' . $row['name'] . '</a>',
+					'name' => $row['name'],
+					'href' => $scripturl . '?action=tportal;sa=download;dl=item' . $row['id'],
 				];
 			}
 		}
@@ -2791,7 +2793,6 @@ function TPortalDLAdmin()
 		$dlgrp = [];
 		$dlset = false;
 		$visual = [];
-		$visualset = false;
 		$creategrp = [];
 		$dlmanager_grp = [];
 		$dlupload_grp = [];
@@ -2819,7 +2820,6 @@ function TPortalDLAdmin()
 				if ($value != 'not') {
 					$visual[] = $value;
 				}
-				$visualset = true;
 			}
 			elseif (substr($what, 0, 11) == 'tp_dlboards') {
 				$creategrp[] = $value;
@@ -2837,19 +2837,31 @@ function TPortalDLAdmin()
 			);
 		}
 
+		$go = 0;
 		if (!empty($_POST['dlsettings'])) {
 			$changeArray['dl_createtopic_boards'] = implode(',', $creategrp);
+			$changeArray['dl_visual_options'] = implode(',', $visual);
+
+			// Add boolean download settings here, keyed by their stored setting name.
+			// An unchecked field is omitted from POST and saved as 0.
+			$checkboxes = [
+				'dl_usescreenshot' => 'tp_dl_usescreenshot',
+				'dl_createtopic' => 'tp_dl_createtopic',
+				'dl_showfeatured' => 'tp_dl_showfeatured',
+				'dl_showlatest' => 'tp_dl_showrecent',
+				'dl_showstats' => 'tp_dl_showstats',
+				'dl_showcategorytext' => 'tp_dl_showcategorytext',
+				'dl_approve' => 'tp_dl_approveonly',
+			];
+			foreach ($checkboxes as $setting => $field) {
+				$changeArray[$setting] = TPUtil::checkboxChecked($field) ? 1 : 0;
+			}
+			$go = 1;
 		}
 
 		if ($dlset) {
 			$changeArray['dl_approve_groups'] = implode(',', $dlgrp);
 		}
-
-		if ($visualset) {
-			$changeArray['dl_visual_options'] = implode(',', $visual);
-		}
-
-		$go = 0;
 
 		$uploaded = ($_FILES['tp_dluploadpic_edit']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
 		if ($uploaded) {
@@ -3195,14 +3207,6 @@ function TPortalDLAdmin()
 				$changeArray['dl_allowed_types'] = $value;
 				$go = 1;
 			}
-			elseif ($what == 'tp_dl_usescreenshot') {
-				$changeArray['dl_usescreenshot'] = $value;
-				$go = 1;
-			}
-			elseif ($what == 'tp_dl_createtopic') {
-				$changeArray['dl_createtopic'] = $value;
-				$go = 1;
-			}
 			elseif (substr($what, 0, 20) == 'tp_dl_screenshotsize') {
 				// which one
 				$who = substr($what, 20);
@@ -3224,24 +3228,8 @@ function TPortalDLAdmin()
 				$changeArray['dl_screenshotsizes'] = implode(',', $all);
 				$go = 1;
 			}
-			elseif ($what == 'tp_dl_showfeatured') {
-				$changeArray['dl_showfeatured'] = $value;
-				$go = 1;
-			}
 			elseif ($what == 'tp_dl_wysiwyg' && in_array($value, ['', 'html', 'bbc'], true)) {
 				$changeArray['dl_wysiwyg'] = $value;
-				$go = 1;
-			}
-			elseif ($what == 'tp_dl_showrecent') {
-				$changeArray['dl_showlatest'] = $value;
-				$go = 1;
-			}
-			elseif ($what == 'tp_dl_showstats') {
-				$changeArray['dl_showstats'] = $value;
-				$go = 1;
-			}
-			elseif ($what == 'tp_dl_showcategorytext') {
-				$changeArray['dl_showcategorytext'] = $value;
 				$go = 1;
 			}
 			elseif ($what == 'tp_dl_limit_length') {
@@ -3258,10 +3246,6 @@ function TPortalDLAdmin()
 			}
 			elseif ($what == 'tp_dluploadsize') {
 				$changeArray['dl_max_upload_size'] = $value;
-				$go = 1;
-			}
-			elseif ($what == 'tp_dl_approveonly') {
-				$changeArray['dl_approve'] = $value;
 				$go = 1;
 			}
 			elseif ($what == 'tp_dlallowupload') {

@@ -1383,6 +1383,28 @@ dl.tp_title dd {
 	box-sizing: border-box;
 	width: 100%;
 }
+/* Measure the statistics area so the title and bar can stack in narrow layouts. */
+#stats-page {
+	container-type: inline-size;
+}
+.tp_download_ranking_icon {
+	height: 1.25em;
+	width: auto;
+	margin-inline-end: 0.35em;
+	vertical-align: middle;
+}
+/* Stack SMF's statistic columns when a title and bar cannot fit side by side. */
+@container (max-width: 32rem) {
+	.tp_download_ranking dl.stats > dt,
+	.tp_download_ranking dl.stats > dd {
+		float: none;
+		width: auto;
+	}
+	.tp_download_ranking dl.stats > dd {
+		margin-inline-start: 0;
+	}
+}
+
 /* Download upload and edit forms share the standard settings columns. */
 .tp_download_form > .windowbg {
 	padding: 1em;

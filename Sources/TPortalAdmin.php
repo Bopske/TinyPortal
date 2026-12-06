@@ -1642,6 +1642,8 @@ function do_postchecks()
 				$panelFields = $tabs[$panelTab];
 			}
 
+			// Add boolean checkbox settings to the list for the form that renders them.
+			// Omitted fields in that form are saved as 0.
 			switch ($from) {
 				case 'settings':
 					$checkboxes = ['imageproxycheck', 'oldsidebar', 'disable_template_eval', 'fulltextsearch', 'hideadminmenu', 'hideprofileoption', 'use_promote', 'use_groupcolor', 'showstars'];
@@ -1654,7 +1656,11 @@ function do_postchecks()
 					break;
 				case 'panels':
 					if ($panelTab === null || $panelTab === 'general') {
-						$checkboxes = array_diff(panelAdminSettings()['general'], ['padding', 'hidebars_custom']);
+						// Also register new panel settings in panelAdminSettings().
+						$checkboxes = [
+							'useroundframepanels', 'showcollapse', 'hidebars_admin_only', 'hidebars_profile',
+							'hidebars_pm', 'hidebars_memberlist', 'hidebars_search', 'hidebars_calendar',
+						];
 					}
 					break;
 				default:
@@ -1662,15 +1668,11 @@ function do_postchecks()
 			}
 
 			if (!empty($checkboxes)) {
-				foreach ($checkboxes as $v) {
-					if (TPUtil::checkboxChecked('tp_' . $v)) {
-						$updateArray[$v] = 1;
-					}
-					else {
-						$updateArray[$v] = 0;
-					}
-					// remove the variable so we don't process it twice before the old logic is removed
-					unset($_POST['tp_' . $v]);
+				foreach ($checkboxes as $setting) {
+					$field = 'tp_' . $setting;
+					$updateArray[$setting] = TPUtil::checkboxChecked($field) ? 1 : 0;
+					// Skip these fields in the generic POST loop.
+					unset($_POST[$field]);
 				}
 			}
 
@@ -2107,11 +2109,12 @@ function do_postchecks()
 			checkSession('post');
 			isAllowedTo('tp_articles');
 
-			$options = [];
+			// Add boolean options from the category edit form here.
+			$options = ['showchild=' . (TPUtil::checkboxChecked('tp_category_showchild') ? 1 : 0)];
 			$groups = [];
 			$where = $_POST['tpadmin_form_id'];
 			foreach ($_POST as $what => $value) {
-				if (substr($what, 0, 3) == 'tp_') {
+				if (substr($what, 0, 3) == 'tp_' && $what !== 'tp_category_showchild') {
 					$clean = $value;
 					$param = substr($what, 12);
 					if (in_array($param, ['value5', 'value6', 'value8'])) {
@@ -2417,15 +2420,12 @@ function do_postchecks()
 			}
 
 			if (($blockTab === null || $blockTab === 'settings') && allowedTo('tp_settings')) {
-				foreach (['admin_showblocks', 'blocks_edithide', 'uselangoption', 'use_block_scheduling'] as $v) {
-					if (TPUtil::checkboxChecked('tp_' . $v)) {
-						$updateArray[$v] = 1;
-					}
-					else {
-						$updateArray[$v] = 0;
-					}
-					// remove the variable so we don't process it twice before the old logic is removed
-					unset($_POST['tp_' . $v]);
+				// Add boolean fields from the block settings form here.
+				foreach (['admin_showblocks', 'blocks_edithide', 'uselangoption', 'use_block_scheduling'] as $setting) {
+					$field = 'tp_' . $setting;
+					$updateArray[$setting] = TPUtil::checkboxChecked($field) ? 1 : 0;
+					// Skip these fields in the generic POST loop.
+					unset($_POST[$field]);
 				}
 				updateTPSettings($updateArray, !isset($context['TPortal']['use_block_scheduling']));
 			}

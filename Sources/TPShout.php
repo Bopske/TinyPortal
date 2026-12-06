@@ -903,6 +903,25 @@ function TPShoutAdmin()
 		checkSession('post');
 		$go = 0;
 		$changeArray = [];
+		if (($_POST['tpadmin_form'] ?? '') === 'shoutsettings') {
+			// Add boolean fields from the shoutbox settings form here.
+			$checkboxes = [
+				'show_shoutbox_smile' => 'tp_shoutbox_smile',
+				'show_shoutbox_icons' => 'tp_shoutbox_icons',
+				'shout_allow_links' => 'tp_shout_allow_links',
+				'shoutbox_usescroll' => 'tp_shoutbox_usescroll',
+				'shoutbox_use_groupcolor' => 'tp_shoutbox_use_groupcolor',
+				'profile_shouts_hide' => 'tp_show_profile_shouts',
+			];
+			// Group colors are an option here only when the portal setting is off.
+			if (!isset($context['TPortal']['use_groupcolor']) || $context['TPortal']['use_groupcolor'] == 1) {
+				unset($checkboxes['shoutbox_use_groupcolor']);
+			}
+			foreach ($checkboxes as $setting => $field) {
+				$changeArray[$setting] = TPUtil::checkboxChecked($field) ? 1 : 0;
+			}
+		}
+
 		foreach ($_POST as $what => $value) {
 			if (substr($what, 0, 18) == 'tp_shoutbox_remove') {
 				$val = substr($what, 18);
@@ -942,20 +961,8 @@ function TPShoutAdmin()
 			}
 			else {
 				$what = substr($what, 3);
-				if ($what == 'shoutbox_smile') {
-					$changeArray['show_shoutbox_smile'] = $value;
-				}
-
-				if ($what == 'shoutbox_icons') {
-					$changeArray['show_shoutbox_icons'] = $value;
-				}
-
 				if ($what == 'shoutbox_height') {
 					$changeArray['shoutbox_height'] = $value;
-				}
-
-				if ($what == 'shoutbox_usescroll') {
-					$changeArray['shoutbox_usescroll'] = $value;
 				}
 
 				if ($what == 'shoutbox_scrollduration') {
@@ -983,14 +990,6 @@ function TPShoutAdmin()
 					$changeArray['shoutbox_refresh'] = $value;
 				}
 
-				if ($what == 'show_profile_shouts') {
-					$changeArray['profile_shouts_hide'] = $value;
-				}
-
-				if ($what == 'shout_allow_links') {
-					$changeArray['shout_allow_links'] = $value;
-				}
-
 				if ($what == 'shoutbox_layout') {
 					$changeArray['shoutbox_layout'] = $value;
 				}
@@ -1009,10 +1008,6 @@ function TPShoutAdmin()
 
 				if ($what == 'shoutbox_timeformat2') {
 					$changeArray['shoutbox_timeformat2'] = $value;
-				}
-
-				if ($what == 'shoutbox_use_groupcolor') {
-					$changeArray['shoutbox_use_groupcolor'] = $value;
 				}
 
 				if ($what == 'shoutbox_textcolor') {

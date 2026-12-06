@@ -93,7 +93,6 @@ function template_main()
 						<span class="tptooltip" title="', $txt['help'], '"></span></a><label for="tp_dl_approveonly">', $txt['tp-dlmustapprove'], '</label>
 					</dt>
 					<dd>
-						<input type="hidden" name="tp_dl_approveonly" value="0">
 						<input type="checkbox" id="tp_dl_approveonly" name="tp_dl_approveonly" value="1" ', $context['TPortal']['dl_approve'] == '1' ? 'checked' : '' ,'>
 					</dd>
 					<dt>
@@ -132,7 +131,6 @@ function template_main()
 					<dl class="settings">
 						<dt><label for="tp_dl_usescreenshot">' . $txt['tp-dlusescreenshot'] . '</label></dt>
 						<dd>
-							<input type="hidden" name="tp_dl_usescreenshot" value="0">
 							<input type="checkbox" id="tp_dl_usescreenshot" name="tp_dl_usescreenshot" value="1" ', $context['TPortal']['dl_usescreenshot'] == '1' ? 'checked' : '' ,'>
 						</dd>
 						<dt>
@@ -175,7 +173,6 @@ function template_main()
 		}
 		echo '
 					</dl>
-					<input type="hidden" name="tp_dl_visual_options8" value="not">
 				</details>
 			<hr>
 				<details class="tp_form_section" data-tp-dl-section="viewing"', in_array('viewing', $context['TPortal']['dl_open_sections'], true) ? ' open' : '', '>
@@ -183,7 +180,6 @@ function template_main()
 					<dl class="settings">
 						<dt><label for="tp_dl_showfeatured">' . $txt['tp-dlusefeatured'] . '</label></dt>
 						<dd>
-							<input type="hidden" name="tp_dl_showfeatured" value="0">
 							<input type="checkbox" id="tp_dl_showfeatured" name="tp_dl_showfeatured" value="1" ', $context['TPortal']['dl_showfeatured'] == '1' ? 'checked' : '' ,'>
 						</dd>
 						<dt>
@@ -201,17 +197,14 @@ function template_main()
 						</dd>
 						<dt><label for="tp_dl_showrecent">' . $txt['tp-dluselatest'] . '</label></dt>
 						<dd>
-							<input type="hidden" name="tp_dl_showrecent" value="0">
 							<input type="checkbox" id="tp_dl_showrecent" name="tp_dl_showrecent" value="1" ', $context['TPortal']['dl_showlatest'] == '1' ? 'checked' : '' ,'>
 						</dd>
 						<dt><label for="tp_dl_showstats">' . $txt['tp-dlusestats'] . '</label></dt>
 						<dd>
-							<input type="hidden" name="tp_dl_showstats" value="0">
 							<input type="checkbox" id="tp_dl_showstats" name="tp_dl_showstats" value="1" ', $context['TPortal']['dl_showstats'] == '1' ? 'checked' : '' ,'>
 						</dd>
 						<dt><label for="tp_dl_showcategorytext">' . $txt['tp-dlusecategorytext'] . '</label></dt>
 						<dd>
-							<input type="hidden" name="tp_dl_showcategorytext" value="0">
 							<input type="checkbox" id="tp_dl_showcategorytext" name="tp_dl_showcategorytext" value="1" ', $context['TPortal']['dl_showcategorytext'] == '1' ? 'checked' : '' ,'>
 						</dd>
 						<dt>
@@ -231,7 +224,6 @@ function template_main()
 							<span class="tptooltip" title="', $txt['help'], '"></span></a><label for="tp_dl_createtopic">', $txt['tp-dl-allow-topic'], '</label>
 						</dt>
 						<dd>
-							<input type="hidden" name="tp_dl_createtopic" value="0">
 							<input type="checkbox" id="tp_dl_createtopic" name="tp_dl_createtopic" value="1" ', $context['TPortal']['dl_createtopic'] == '1' ? 'checked' : '' ,'>
 						</dd>
 						<dt>

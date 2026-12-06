@@ -511,154 +511,8 @@ function template_main()
 		template_tp_download_upload();
 	}
 
-	// show the stats page...
-	if ($context['TPortal']['dlaction'] == 'stats') {
-		$maxcount = 10;
-		echo '
-		<div id="stats-page" class="tborder"><div></div>
-			<div class="cat_bar">
-				<h3 class="catbg">' . $txt['tp-downloadsection'] . ' - ' . $txt['tp-stats'] . '</h3>
-			</div>
-			<div class="windowbg noup">
-				<div class="title_bar"><h3 class="titlebg">' . $maxcount . ' ' . $txt['tp-dlstatscats'] . '</h3></div>
-				<div style="width:100%;">
-					<div class="float-items" style="width:5%;"><img src="' . $settings['tp_images_url'] . '/TPboard.png" alt="TPboard.png" /></div>
-					<div class="float-items" style="width:91%;">';
-
-		// top categories
-		echo '
-						<div>';
-		$counter = 0;
-		if (isset($context['TPortal']['topcats'][0]['items'])) {
-			$maxval = $context['TPortal']['topcats'][0]['items'];
-		}
-
-		if (isset($context['TPortal']['topcats']) && count($context['TPortal']['topcats']) > 0) {
-			foreach ($context['TPortal']['topcats'] as $cats) {
-				if ($counter < $maxcount) {
-					echo '
-							<div class="float-items" style="width:60%;">' . $cats['link'] . '</div>
-							<div class="float-items" style="width:19%;height:13px;margin-bottom:2px;overflow:hidden;"><img src="' . $settings['tp_images_url'] . '/TPbar.png" height="15" alt="" width="' , $cats['items'] > 0 ? ceil(100 * ($cats['items'] / $maxval)) : '1' , '%" /></div>
-							<div class="float-items" style="width:15%;">' . $cats['items'] . '</div>
-							<p class="clearthefloat"></p>';
-					$counter++;
-				}
-			}
-		}
-		else {
-			echo '
-							<div>&nbsp;</div>';
-		}
-		echo '
-						</div>';
-		echo '
-					</div>
-					<p class="clearthefloat"></p>
-				</div>
-				<div class="title_bar"><h3 class="titlebg">' . $maxcount . ' ' . $txt['tp-dlstatsviews'] . '</h3></div>
-				<div style="width:100%;">
-					<div class="float-items" style="width:5%;"><img src="' . $settings['tp_images_url'] . '/TPinfo.png" alt="" /></div>
-					<div class="float-items" style="width:91%;">';
-
-		// top views
-		echo '
-						<div>';
-		$counter = 0;
-		if (isset($context['TPortal']['topviews'][0]['views'])) {
-			$maxval = $context['TPortal']['topviews'][0]['views'];
-		}
-		if (isset($context['TPortal']['topviews']) && count($context['TPortal']['topviews']) > 0) {
-			foreach ($context['TPortal']['topviews'] as $cats) {
-				if ($counter < $maxcount) {
-					echo '
-							<div class="float-items" style="width:60%;">' . $cats['link'] . '</div>
-							<div class="float-items" style="width:19%;height:13px;margin-bottom:2px;overflow:hidden;"><img src="' . $settings['tp_images_url'] . '/TPbar.png" height="15" alt="" width="' , $cats['views'] > 0 ? ceil(100 * ($cats['views'] / $maxval)) : '1' , '%" /></div>
-							<div class="float-items" style="width:15%;">' . $cats['views'] . '</div>
-							<p class="clearthefloat"></p>';
-					$counter++;
-				}
-			}
-		}
-		else {
-			echo '
-							<div>&nbsp;</div>';
-		}
-		echo '
-						</div>';
-		echo '
-					</div>
-					<p class="clearthefloat"></p>
-				</div>
-				<div class="title_bar"><h3 class="titlebg">' . $maxcount . ' ' . $txt['tp-dlstatsdls'] . '</h3></div>
-				<div style="width:100%;">
-					<div class="float-items" style="width:5%;"><img src="' . $settings['tp_images_url'] . '/TPinfo2.png" alt="" /></div>
-					<div class="float-items" style="width:91%;">';
-
-		// top downloads
-		echo '
-						<div>';
-		$counter = 0;
-		if (isset($context['TPortal']['topitems'][0]['downloads'])) {
-			$maxval = $context['TPortal']['topitems'][0]['downloads'];
-		}
-		if (isset($context['TPortal']['topitems']) && count($context['TPortal']['topitems']) > 0) {
-			foreach ($context['TPortal']['topitems'] as $cats) {
-				if ($counter < $maxcount) {
-					echo '
-							<div class="float-items" style="width:60%;">' . $cats['link'] . '</div>
-							<div class="float-items" style="width:19%;height:13px;margin-bottom:2px;overflow:hidden;"><img src="' . $settings['tp_images_url'] . '/TPbar.png" height="15" alt="" width="' , ($maxval > 0) ? ceil(100 * ($cats['downloads'] / $maxval)) : 0 , '%" /></div>
-							<div class="float-items" style="width:15%;">' . $cats['downloads'] . '</div>
-							<p class="clearthefloat"></p>';
-					$counter++;
-				}
-			}
-		}
-		else {
-			echo '
-							<div>&nbsp;</div>';
-		}
-		echo '
-						</div>';
-		echo '
-					</div>
-					<p class="clearthefloat"></p>
-				</div>
-				<div class="title_bar"><h3 class="titlebg">' . $maxcount . ' ' . $txt['tp-dlstatssize'] . '</h3></div>
-				<div style="width:100%;">
-					<div class="float-items" style="width:5%;"><img src="' . $settings['tp_images_url'] . '/TPinfo3.png" alt="" /></div>
-					<div class="float-items" style="width:91%;">';
-
-		// top filesize
-		echo '
-						<div>';
-		$counter = 0;
-		if (isset($context['TPortal']['topsize'][0]['size'])) {
-			$maxval = $context['TPortal']['topsize'][0]['size'];
-		}
-
-		if (isset($context['TPortal']['topsize']) && count($context['TPortal']['topsize']) > 0) {
-			foreach ($context['TPortal']['topsize'] as $cats) {
-				if ($counter < $maxcount) {
-					echo '
-							<div class="float-items" style="width:60%;">' . $cats['link'] . '</div>
-							<div class="float-items" style="width:19%;height:13px;margin-bottom:2px;overflow:hidden;"><img src="' . $settings['tp_images_url'] . '/TPbar.png" height="15" alt="" width="' . (!$maxval == '0' ? ceil(100 * ($cats['size'] / $maxval)) : '0') . '" /></div>
-							<div class="float-items" style="width:15%;">' . floor($cats['size'] / 1024) . '' . $txt['tp-kb'] . '</div>
-							<p class="clearthefloat"></p>';
-					$counter++;
-				}
-			}
-		}
-		else {
-			echo '
-							<div>&nbsp;</div>';
-		}
-		echo '
-						</div>
-					</div>
-					<p class="clearthefloat"></p>
-				</div>
-			</div>
-		</div>';
+	if ($context['TPortal']['dlaction'] === 'stats') {
+		template_tp_download_stats();
 	}
 
 	//Edit file page
@@ -925,6 +779,85 @@ function template_main()
 	}
 	echo '
 	</div>';
+}
+
+function template_tp_download_stats()
+{
+	global $context, $txt;
+
+	$rankings = [
+		['tp-dlstatsdls', 'topitems', 'downloads', 'TPinfo2.png'],
+		['tp-dlstatsviews', 'topviews', 'views', 'TPinfo.png'],
+		['tp-dlstatscats', 'topcats', 'items', 'TPboard.png'],
+		['tp-dlstatssize', 'topsize', 'size', 'TPinfo3.png'],
+	];
+	echo '
+		<div id="stats-page" class="main_section">
+			<div class="cat_bar"><h3 class="catbg">', $txt['tp-downloadsection'], ' - ', $txt['tp-stats'], '</h3></div>
+			<div class="roundframe">';
+	foreach ($rankings as [$title, $key, $metric, $icon]) {
+		template_tp_download_ranking($title, $context['TPortal'][$key] ?? [], $metric, $icon);
+	}
+	echo '
+			</div>
+		</div>';
+}
+
+function template_tp_download_ranking($title, array $rows, $metric, $icon)
+{
+	global $settings, $txt;
+
+	echo '
+				<section class="half_content tp_download_ranking" aria-labelledby="', $title, '">
+					<div class="title_bar"><h4 class="titlebg" id="', $title, '">
+						<img class="tp_download_ranking_icon" src="', htmlspecialchars($settings['tp_images_url'] . '/' . $icon, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), '" alt="">
+						', $txt[$title], '
+					</h4></div>';
+	if (!$rows) {
+		echo '<p class="padding-div">', $txt['tp-dlstats-empty'], '</p></section>';
+		return;
+	}
+
+	$rows = array_slice($rows, 0, 10);
+	$maximum = max(array_column($rows, $metric));
+	echo '
+					<dl class="stats flow_auto">';
+	foreach ($rows as $row) {
+		$value = (int) $row[$metric];
+		$percent = number_format($maximum > 0 ? 100 * $value / $maximum : 0, 2, '.', '');
+		$displayValue = $metric === 'size' ? template_tp_download_ranking_size($value) : comma_format($value, 0);
+		echo '
+						<dt><a href="', htmlspecialchars($row['href'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), '">',
+			htmlspecialchars($row['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false), '</a></dt>
+						<dd class="statsbar generic_bar righttext">';
+		if ($value > 0) {
+			echo '<div class="bar" style="width: ', $percent, '%;" aria-hidden="true"></div>';
+		}
+		else {
+			echo '<div class="bar empty" aria-hidden="true"></div>';
+		}
+		echo '
+							<span>', $displayValue, '</span>
+						</dd>';
+	}
+	echo '
+					</dl>
+				</section>';
+}
+
+function template_tp_download_ranking_size($bytes)
+{
+	global $txt;
+
+	$units = [$txt['kilobyte'], $txt['megabyte'], $txt['tp-dlstats-gigabytes']];
+	$size = $bytes;
+	foreach ($units as $unit) {
+		$size /= 1024;
+		if ($size < 1024) {
+			return comma_format($size, 2) . ' ' . $unit;
+		}
+	}
+	return comma_format($size, 2) . ' ' . $unit;
 }
 
 function template_tp_download_upload()

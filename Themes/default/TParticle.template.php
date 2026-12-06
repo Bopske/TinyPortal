@@ -146,11 +146,10 @@ function template_submitarticle()
 			<dl class="tp_title settings">
 					<dt>
 						<a href="', $scripturl, '?action=helpadmin;help=tp-useintrodesc" onclick="return reqOverlayDiv(this.href);">
-						<span class="tptooltip" title="', $txt['help'], '"></span></a>', $txt['tp-tparticle-useintro'], '
+						<span class="tptooltip" title="', $txt['help'], '"></span></a><label for="tp_article_useintro">', $txt['tp-tparticle-useintro'], '</label>
 					</dt>
 					<dd>
-							<input type="radio" name="tp_article_useintro" id="tp_article_useintroyes" value="1" ', $mg['useintro'] == '1' ? 'checked' : '' ,'><label for="tp_article_useintroyes"> ' . $txt['tp-yes'] . '</label>
-							<input type="radio" name="tp_article_useintro" id="tp_article_useintrono" value="0" ', !$mg['useintro'] == '1' ? 'checked' : '' ,'><label for="tp_article_useintrono"> ' . $txt['tp-no'] . '</label><br>
+						<input type="checkbox" name="tp_article_useintro" id="tp_article_useintro" value="1"', $mg['useintro'] == '1' ? ' checked' : '', '>
 					</dd>
 				</dl>
 					';

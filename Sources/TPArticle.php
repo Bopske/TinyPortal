@@ -462,7 +462,7 @@ function articleEdit()
 	foreach ($_POST as $what => $value) {
 		if (substr($what, 0, 11) == 'tp_article_') {
 			$setting = substr($what, 11);
-			if ($codeReadOnly && !$canManageArticles && !in_array($setting, ['title', 'subject', 'shortname', 'useintro'], true)) {
+			if ($codeReadOnly && !$canManageArticles && !in_array($setting, ['title', 'subject', 'shortname'], true)) {
 				continue;
 			}
 			if (substr($setting, 0, 8) == 'options_') {
@@ -598,7 +598,6 @@ function articleEdit()
 							$article_data[$setting] = $value;
 						}
 						break;
-					case 'useintro':
 					case 'subject':
 					case 'frame':
 					case 'parse':
@@ -609,6 +608,17 @@ function articleEdit()
 						break;
 				}
 			}
+		}
+	}
+	// Save boolean content fields only when the article content form is available.
+	if ($articleType !== 'import' && isset($_POST['tp_article_type'])) {
+		$article_data['useintro'] = TPUtil::checkboxChecked('tp_article_useintro') ? 1 : 0;
+	}
+
+	if ($where === 0 && $canManageArticles) {
+		// Add boolean fields from the new article form here.
+		foreach (['frontpage', 'sticky', 'locked'] as $setting) {
+			$article_data[$setting] = TPUtil::checkboxChecked('tp_article_' . $setting) ? 1 : 0;
 		}
 	}
 	if ($where === 0 && !isset($article_data['author_id'])) {
