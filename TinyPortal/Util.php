@@ -1,7 +1,7 @@
 <?php
 /**
  * @package TinyPortal
- * @version 3.0.5
+ * @version 3.1.0
  * @author tinoest - https://www.tinyportal.net
  * @founder Bloc
  * @license MPL 2.0
@@ -54,7 +54,60 @@ class Util
 		throw new \InvalidArgumentException('tp-publication-invalid');
 	}
 
-	public static function parsePublicationPeriod(array $input, array $fields, array $stored, ?int $unsetValue = null): array
+	private static function parseLocalPublicationDate($value, ?int $stored, \DateTimeZone $timezone, $occurrence): ?int
+	{
+		if ($value === '') {
+			return null;
+		}
+
+		$format = self::PUBLICATION_DATE_FORMAT;
+		$local = is_string($value) && preg_match('/\A(?!0000)[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}\z/', $value)
+			? \DateTimeImmutable::createFromFormat('!' . $format, $value, new \DateTimeZone('UTC'))
+			: false;
+		if ($local === false || $local->format($format) !== $value) {
+			throw new \InvalidArgumentException('tp-publication-invalid');
+		}
+
+		// Treat the local fields as UTC temporarily to find all matching offsets.
+		$wallTime = $local->getTimestamp();
+		$transitions = $timezone->getTransitions($wallTime - 172800, $wallTime + 172800);
+		$offsets = $transitions === false ? [$timezone->getOffset($local)] : array_unique(array_column($transitions, 'offset'));
+		$matches = [];
+		foreach ($offsets as $offset) {
+			$candidate = $wallTime - $offset;
+			if ((new \DateTimeImmutable('@' . $candidate))->setTimezone($timezone)->format($format) === $value) {
+				$matches[] = $candidate;
+			}
+		}
+		if ($matches === []) {
+			throw new \InvalidArgumentException('tp-publication-time-gap');
+		}
+
+		sort($matches, SORT_NUMERIC);
+		$storedOffset = null;
+		if ($stored !== null) {
+			$storedDate = (new \DateTimeImmutable('@' . $stored))->setTimezone($timezone);
+			if ($storedDate->format($format) === $value) {
+				$storedOffset = $storedDate->getOffset();
+			}
+		}
+		if (count($matches) === 1 || $occurrence === 'first') {
+			$timestamp = $matches[0];
+		}
+		elseif ($occurrence === 'last') {
+			$timestamp = end($matches);
+		}
+		elseif ($storedOffset !== null) {
+			return $stored;
+		}
+		else {
+			throw new \InvalidArgumentException('tp-publication-time-overlap');
+		}
+
+		return $storedOffset === $wallTime - $timestamp ? $stored : $timestamp;
+	}
+
+	public static function parsePublicationPeriod(array $input, array $fields, array $stored, ?int $unsetValue = null, ?\DateTimeZone $timezone = null): array
 	{
 		$period = [];
 		foreach ($fields as $setting => $field) {
@@ -63,9 +116,12 @@ class Util
 				$timestamp = null;
 			}
 
-			$period[$setting] = array_key_exists($field, $input)
-				? self::parsePublicationDate($input[$field], $timestamp)
-				: $timestamp;
+			$period[$setting] = $timestamp;
+			if (array_key_exists($field, $input)) {
+				$period[$setting] = $timezone === null
+					? self::parsePublicationDate($input[$field], $timestamp)
+					: self::parseLocalPublicationDate($input[$field], $timestamp, $timezone, $input[$field . '_occurrence'] ?? '');
+			}
 		}
 
 		if (isset($period['pub_start'], $period['pub_end']) && $period['pub_start'] >= $period['pub_end']) {

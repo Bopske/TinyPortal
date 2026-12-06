@@ -39,6 +39,7 @@ function template_submitarticle()
 	$articleSubaction = $context['TPortal']['subaction'] ?? '';
 	$useEditSections = $articleSubaction === 'editarticle' || strpos($articleSubaction, 'addarticle_') === 0;
 
+	$openSections = $context['TPortal']['article_open_sections'] ?? [];
 	$action = 'tportal;sa=savearticle';
 	if (allowedTo('admin_forum') || allowedTo('tp_articles')) {
 		$action = 'tpadmin';
@@ -64,6 +65,9 @@ function template_submitarticle()
 	if (allowedTo('admin_forum') || allowedTo('tp_articles')) {
 		echo '<input type="hidden" name="article" value="' . $mg['id'] . '">';
 		echo '<input type="hidden" name="tpadmin_form" value="editarticle">';
+		if ($useEditSections) {
+			echo '<input type="hidden" name="tp_article_open_sections" value="">';
+		}
 	}
 
 	echo'
@@ -164,7 +168,7 @@ function template_submitarticle()
 		echo '<hr>';
 		if ($useEditSections) {
 			echo '
-				<details class="tp_article_section">
+				<details class="tp_article_section" data-tp-article-section="management"', in_array('management', $openSections, true) ? ' open' : '', '>
 					<summary>', $txt['tp-article-management'], '</summary>';
 		}
 
@@ -273,7 +277,7 @@ function template_submitarticle()
 			if ($useEditSections) {
 				echo '
 				<hr>
-				<details class="tp_article_section">
+				<details class="tp_article_section" data-tp-article-section="publication"', in_array('publication', $openSections, true) ? ' open' : '', '>
 					<summary>', $txt['tp-publication-mode'], '</summary>';
 			}
 			template_tp_publication_schedule(
@@ -291,7 +295,7 @@ function template_submitarticle()
 		if ($useEditSections) {
 			echo '
 				<hr>
-				<details class="tp_article_section">
+				<details class="tp_article_section" data-tp-article-section="appearance"', in_array('appearance', $openSections, true) ? ' open' : '', '>
 					<summary>', $txt['tp-block-section-appearance'], '</summary>';
 		}
 		echo '
@@ -347,7 +351,7 @@ function template_submitarticle()
 		echo '<hr>';
 		if ($useEditSections) {
 			echo '
-				<details class="tp_article_section">
+				<details class="tp_article_section" data-tp-article-section="viewing"', in_array('viewing', $openSections, true) ? ' open' : '', '>
 					<summary>', $txt['tp-articleoptions'], '</summary>';
 		}
 		else {

@@ -691,6 +691,13 @@ function articleEdit()
 	}
 
 	if (array_key_exists('tpadmin_form', $_POST)) {
+		$openSections = $_POST['tp_article_open_sections'] ?? null;
+		if ($where > 0 && is_string($openSections)) {
+			$_SESSION['tp_article_open_sections'][(int) $where] = array_intersect(
+				['management', 'publication', 'appearance', 'viewing'],
+				explode(',', $openSections)
+			);
+		}
 		return $_POST['tpadmin_form'] . ';article=' . $where;
 	}
 	else {

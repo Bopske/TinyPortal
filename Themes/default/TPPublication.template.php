@@ -20,6 +20,9 @@ function template_tp_publication_schedule(array $stored, string $prefix, bool $a
 	global $txt, $modSettings, $user_info;
 
 	$publicationFormat = \TinyPortal\Util::PUBLICATION_DATE_FORMAT;
+	$userTimezone = \TinyPortal\Publication::userTimezone();
+	$userTimezoneName = htmlspecialchars($userTimezone->getName(), ENT_QUOTES, 'UTF-8');
+	$forumTimezoneName = htmlspecialchars(\TinyPortal\Publication::forumTimezone()->getName(), ENT_QUOTES, 'UTF-8');
 	$publicationMode = $allowYearly && (!empty($stored['pub_yearly_start']) || !empty($stored['pub_yearly_end']))
 		? 'yearly'
 		: (!empty($stored['pub_start']) || !empty($stored['pub_end']) ? 'once' : 'always');
@@ -41,7 +44,10 @@ function template_tp_publication_schedule(array $stored, string $prefix, bool $a
 	$yearlyBounds = [];
 	$savedBounds = [];
 	foreach (['start', 'end'] as $bound) {
-		$onceBounds[$bound] = !empty($stored['pub_' . $bound]) ? date($publicationFormat, $stored['pub_' . $bound]) : '';
+		$onceDate = empty($stored['pub_' . $bound])
+			? null
+			: (new \DateTimeImmutable('@' . $stored['pub_' . $bound]))->setTimezone($userTimezone);
+		$onceBounds[$bound] = $onceDate === null ? '' : $onceDate->format($publicationFormat);
 		$yearlyBounds[$bound] = [];
 		$value = $stored['pub_yearly_' . $bound] ?? '';
 		if (is_string($value)) {
@@ -51,7 +57,7 @@ function template_tp_publication_schedule(array $stored, string $prefix, bool $a
 		if ($publicationMode === 'once') {
 			$savedBounds[$bound] = $onceBounds[$bound] === ''
 				? $txt['tp-publication-no-limit']
-				: str_replace('T', ' ', $onceBounds[$bound]);
+				: $onceDate->format('Y-m-d H:i T (P)');
 		}
 		elseif ($publicationMode === 'yearly') {
 			$savedBounds[$bound] = $txt['tp-publication-invalid-value'];
@@ -84,23 +90,35 @@ function template_tp_publication_schedule(array $stored, string $prefix, bool $a
 	echo '
 					</dd>
 					</dl>
-					<dl class="tp_title settings" data-tp-publication="once">
-					<dt><label for="', $prefix, 'pub_start">', $txt['tp-publication-start'], '</label></dt>
-					<dd>
-						<input type="datetime-local" id="', $prefix, 'pub_start" name="', $prefix, 'pub_start" value="', $onceBounds['start'], '">
-					</dd>
-					<dt><label for="', $prefix, 'pub_end">', $txt['tp-publication-end'], '</label></dt>
-					<dd>
-						<input type="datetime-local" id="', $prefix, 'pub_end" name="', $prefix, 'pub_end" value="', $onceBounds['end'], '">
-						<div class="smalltext">', $txt['tp-publication-help'], '</div>
-					</dd>
-					</dl>';
+					<div data-tp-publication="once">
+						<input type="hidden" name="', $prefix, 'pub_timezone" value="', $userTimezoneName, '">
+						<p class="smalltext">', sprintf($txt['tp-publication-timezone'], $userTimezoneName), '</p>
+						<dl class="tp_title settings">';
+	foreach ($onceBounds as $bound => $value) {
+		$field = $prefix . 'pub_' . $bound;
+		echo '
+							<dt><label for="', $field, '">', $txt['tp-publication-' . $bound], '</label></dt>
+							<dd>
+								<input type="datetime-local" id="', $field, '" name="', $field, '" value="', $value, '">
+								<select name="', $field, '_occurrence" aria-label="', htmlspecialchars(sprintf($txt['tp-publication-occurrence-label'], $txt['tp-publication-' . $bound]), ENT_QUOTES, 'UTF-8'), '">
+									<option value="">', $txt['tp-publication-occurrence-default'], '</option>
+									<option value="first">', $txt['tp-publication-occurrence-first'], '</option>
+									<option value="last">', $txt['tp-publication-occurrence-last'], '</option>
+								</select>
+							</dd>';
+	}
+	echo '
+						</dl>
+						<p class="smalltext">', $txt['tp-publication-help'], '</p>
+					</div>';
 	if (!$allowYearly) {
 		echo '<p class="smalltext">', $txt['tp-article-yearly-upgrade'], '</p></div>';
 		return;
 	}
 	echo '
-					<dl class="tp_title settings" data-tp-publication="yearly">';
+					<div data-tp-publication="yearly">
+						<p class="smalltext">', sprintf($txt['tp-publication-timezone'], $forumTimezoneName), '</p>
+						<dl class="tp_title settings">';
 	foreach (['start', 'end'] as $bound) {
 		$field = $prefix . 'pub_yearly_' . $bound;
 		$parts = $yearlyBounds[$bound];
@@ -131,5 +149,6 @@ function template_tp_publication_schedule(array $stored, string $prefix, bool $a
 	}
 	echo '
 					</dl>
+					</div>
 				</div>';
 }

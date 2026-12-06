@@ -493,6 +493,9 @@ function editBlock($block_id = 0)
 		$acc2 = explode(',', $row['display']);
 		$set = json_decode($row['settings'], true) ?? [];
 		$context['TPortal']['blockedit'] = $row + $set;
+		$blockId = (int) $row['id'];
+		$context['TPortal']['block_open_sections'] = $_SESSION['tp_block_open_sections'][$blockId] ?? [];
+		unset($_SESSION['tp_block_open_sections'][$blockId]);
 		$context['TPortal']['block_edit_panels'] = $tpBlock->getBlockBar();
 		$context['TPortal']['blockedit']['display2'] = $context['TPortal']['blockedit']['display'];
 		$context['TPortal']['blockedit']['body'] = $row['body'];

@@ -81,10 +81,18 @@ class Publication
 			throw new \InvalidArgumentException('tp-publication-invalid');
 		}
 
+		$timezone = null;
+		if (array_key_exists($prefix . 'pub_timezone', $input)) {
+			$timezone = self::userTimezone();
+			if ($input[$prefix . 'pub_timezone'] !== $timezone->getName()) {
+				throw new \InvalidArgumentException('tp-publication-timezone-changed');
+			}
+		}
+
 		return $annual + Util::parsePublicationPeriod($input, [
 			'pub_start' => $prefix . 'pub_start',
 			'pub_end' => $prefix . 'pub_end',
-		], $stored, 0);
+		], $stored, 0, $timezone);
 	}
 
 	private static function annualPublicationDate($value): ?string
@@ -98,18 +106,27 @@ class Publication
 		return null;
 	}
 
-	public static function annualClock(int $now): string
+	public static function userTimezone(): \DateTimeZone
+	{
+		$identifier = function_exists('getUserTimezone') ? getUserTimezone() : null;
+		$timezone = is_string($identifier) && $identifier !== '' ? @timezone_open($identifier) : false;
+
+		return $timezone ?: self::forumTimezone();
+	}
+
+	public static function forumTimezone(): \DateTimeZone
 	{
 		global $modSettings;
 
-		try {
-			$timezone = new \DateTimeZone($modSettings['default_timezone'] ?? date_default_timezone_get());
-		}
-		catch (\Exception $e) {
-			$timezone = new \DateTimeZone(date_default_timezone_get());
-		}
+		$identifier = $modSettings['default_timezone'] ?? '';
+		$timezone = is_string($identifier) && $identifier !== '' ? @timezone_open($identifier) : false;
 
-		return (new \DateTimeImmutable('@' . $now))->setTimezone($timezone)->format('m-d H:i');
+		return $timezone ?: new \DateTimeZone(date_default_timezone_get());
+	}
+
+	public static function annualClock(int $now): string
+	{
+		return (new \DateTimeImmutable('@' . $now))->setTimezone(self::forumTimezone())->format('m-d H:i');
 	}
 
 	public static function annualDateKey(?string $date): int

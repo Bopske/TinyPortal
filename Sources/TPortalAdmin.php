@@ -1089,6 +1089,9 @@ function do_articles()
 			}
 			$context['TPortal']['editarticle']['articletype'] = $storedType;
 			$context['TPortal']['editing_article'] = true;
+			$articleId = (int) $context['TPortal']['editarticle']['id'];
+			$context['TPortal']['article_open_sections'] = $_SESSION['tp_article_open_sections'][$articleId] ?? [];
+			unset($_SESSION['tp_article_open_sections'][$articleId]);
 			if (!in_array($storedType, ['bbc', 'php'], true)) {
 				$context['TPortal']['editarticle']['body'] = $smcFunc['htmlspecialchars']($context['TPortal']['editarticle']['body'], ENT_QUOTES);
 			}
@@ -2937,6 +2940,14 @@ function do_postchecks()
 			}
 
 			updateTPSettings($updateArray);
+
+			$openSections = $_POST['tp_block_open_sections'] ?? null;
+			if (is_string($openSections)) {
+				$_SESSION['tp_block_open_sections'][$where] = array_intersect(
+					['languages', 'visibility', 'publication', 'appearance', 'placement'],
+					explode(',', $openSections)
+				);
+			}
 
 			redirectexit('action=tpadmin&amp;sa=editblock&amp;id=' . $where . ';' . $context['session_var'] . '=' . $context['session_id']);
 		}

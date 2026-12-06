@@ -267,6 +267,7 @@ function template_editblock()
 	global $context, $settings, $txt, $scripturl, $boardurl, $modSettings;
 
 	$block = $context['TPortal']['blockedit'];
+	$openSections = $context['TPortal']['block_open_sections'] ?? [];
 	$codeReadOnly = !empty($context['TPortal']['block_code_read_only']);
 	$newtitle = htmlspecialchars($block['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
 	echo '
@@ -274,6 +275,7 @@ function template_editblock()
 	<form accept-charset="', $context['character_set'], '" name="tpadmin_news" enctype="multipart/form-data" action="' . $scripturl . '?action=tpadmin" method="post" onsubmit="submitonce(this);">
 		<input type="hidden" name="sc" value="', $context['session_id'], '" />
 		<input type="hidden" name="tpadmin_form" value="blockedit">
+		<input type="hidden" name="tp_block_open_sections" value="">
 		<input type="hidden" name="tpadmin_form_id" value="' . $context['TPortal']['blockedit']['id'] . '">
 		<div class="cat_bar"><h3 class="catbg">' . $txt['tp-editblock'] . '</h3></div>
 		<div id="editblock">
@@ -825,7 +827,7 @@ echo '
 				<hr>';
 	if (!empty($context['TPortal']['block_title_languages'])) {
 		echo '
-				<details class="tp_form_section">
+				<details class="tp_form_section" data-tp-block-section="languages"', in_array('languages', $openSections, true) ? ' open' : '', '>
 					<summary>', $txt['tp-langhelp'], '</summary>
 					<dl class="tp_title settings">';
 		foreach ($context['TPortal']['block_title_languages'] as $languageId => $languageName) {
@@ -842,7 +844,7 @@ echo '
 				<hr>';
 	}
 	echo '
-				<details class="tp_form_section">
+				<details class="tp_form_section" data-tp-block-section="visibility"', in_array('visibility', $openSections, true) ? ' open' : '', '>
 					<summary>', $txt['tp-block-section-visibility'], '</summary>
 				<dl class="tp_title settings">
 					<dt>
@@ -894,7 +896,7 @@ echo '
 	if (!empty($context['TPortal']['use_block_scheduling'])) {
 		echo '
 				<hr>
-				<details class="tp_form_section">
+				<details class="tp_form_section" data-tp-block-section="publication"', in_array('publication', $openSections, true) ? ' open' : '', '>
 					<summary>', $txt['tp-publication-mode'], '</summary>';
 		template_tp_publication_schedule($block, 'tp_block_');
 		echo '
@@ -902,7 +904,7 @@ echo '
 	}
 	echo '
 				<hr>
-				<details class="tp_form_section">
+				<details class="tp_form_section" data-tp-block-section="appearance"', in_array('appearance', $openSections, true) ? ' open' : '', '>
 					<summary>', $txt['tp-block-section-appearance'], '</summary>
 				<dl class="tp_title settings">
 					<dt><label for="tp-showwidth">' . $txt['tp-showwidth'] . '</label></dt>
@@ -968,7 +970,7 @@ echo '
 	echo '
 				</div>
 				<hr>
-				<details class="tp_form_section">
+				<details class="tp_form_section" data-tp-block-section="placement"', in_array('placement', $openSections, true) ? ' open' : '', '>
 					<summary>', $txt['tp-block-section-placement'], '</summary>
 					<dl class="tp_title settings">
 						<dt><label for="tp_block_panel">', $txt['tp-panel'], '</label></dt>
@@ -1110,4 +1112,9 @@ echo '
 		</div>
 	</form>
 	</div>';
+
+	$editorScript = '/scripts/tinyportal/TPBlockEditor.js';
+	$editorScriptPath = $settings['default_theme_dir'] . $editorScript;
+	$editorScriptVersion = is_file($editorScriptPath) ? (hash_file('sha256', $editorScriptPath) ?: TPVERSION) : TPVERSION;
+	echo '<script defer src="', $settings['default_theme_url'], $editorScript, '?v=', $editorScriptVersion, '"></script>';
 }

@@ -88,6 +88,15 @@
 		}
 	});
 
+	const openSections = form.elements.tp_article_open_sections;
+	if (openSections) {
+		form.addEventListener('submit', () => {
+			openSections.value = Array.from(form.querySelectorAll('[data-tp-article-section][open]'), (section) => (
+				section.dataset.tpArticleSection
+			)).join(',');
+		});
+	}
+
 	updateArticleType();
 	updateIntro();
 })();
