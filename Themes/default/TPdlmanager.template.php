@@ -1197,14 +1197,16 @@ function template_tp_download_upload()
 		$error('topic');
 	}
 	echo '
-				<div class="tp_upload_actions">';
+				<div class="padding-div">';
 	if ($needsApproval) {
 		echo '<p class="smalltext" id="tp-upload-approval">', $txt['tp-dl-upload-approval'], '</p>';
 	}
 	echo '
-					<input type="submit" class="button button_submit" id="tp-uploadsubmit" name="tp-uploadsubmit" value="',
+					<div class="righttext">
+						<input type="submit" class="button button_submit" id="tp-uploadsubmit" name="tp-uploadsubmit" value="',
 		$escape($txt['tp-dl-upload-submit']), '"', $needsApproval ? ' aria-describedby="tp-upload-approval"' : '',
 		$categories ? '' : ' disabled', '>
+					</div>
 				</div>
 			</section>
 		</div>

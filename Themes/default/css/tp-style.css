@@ -1464,16 +1464,6 @@ dl.tp_title dd {
 	outline: 1px solid currentColor;
 	outline-offset: 1px;
 }
-.tp_download_form .tp_upload_actions {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: flex-end;
-	align-items: center;
-	gap: 0.5em 1em;
-}
-.tp_download_form .tp_upload_actions p {
-	margin: 0;
-}
 
 .tp_countblock {
 	display: flex;
@@ -1790,15 +1780,13 @@ dl.tp_title dd {
 	.tp_download_form dl.settings > dd + dt {
 		margin-top: 0.4em;
 	}
-	.tp_download_form .tp_upload_choices,
-	.tp_download_form .tp_upload_actions {
+	.tp_download_form .tp_upload_choices {
 		align-items: stretch;
 		flex-direction: column;
 	}
-	/* Give the choices, section headers, and submit button larger touch targets. */
+	/* Give the choices and section headers larger touch targets. */
 	.tp_download_form .tp_upload_choices label,
-	.tp_download_form summary,
-	.tp_download_form .tp_upload_actions .button_submit {
+	.tp_download_form summary {
 		box-sizing: border-box;
 		min-height: 44px;
 	}
@@ -1806,9 +1794,6 @@ dl.tp_title dd {
 		display: flex;
 		align-items: center;
 		gap: 0.5em;
-	}
-	.tp_download_form .tp_upload_actions .button_submit {
-		width: 100%;
 	}
 }
 

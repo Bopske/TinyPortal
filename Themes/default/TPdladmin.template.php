@@ -1149,7 +1149,7 @@ function template_tp_download_admin_item(array $item)
 					</div>
 				</dd>
 			</dl>
-			<div class="tp_upload_actions">
+			<div class="padding-div">
 				<input type="submit" class="button button_submit" name="dlsend" value="', $escape($txt['tp-send']), '">
 			</div>
 		</section>
