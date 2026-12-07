@@ -61,6 +61,7 @@ class Integrate
 			'buffer' => '$boarddir/TinyPortal/Integrate.php|TinyPortal\Integrate::hookBuffer',
 			'credits' => '$boarddir/TinyPortal/Integrate.php|TinyPortal\Integrate::hookCredits',
 			'menu_buttons' => '$boarddir/TinyPortal/Integrate.php|TinyPortal\Integrate::hookMenuButtons',
+			'current_action' => '$boarddir/TinyPortal/Integrate.php|TinyPortal\Integrate::hookCurrentAction',
 			'display_buttons' => '$boarddir/TinyPortal/Integrate.php|TinyPortal\Integrate::hookDisplayButton',
 			'actions' => '$boarddir/TinyPortal/Integrate.php|TinyPortal\Integrate::hookActions',
 			'whos_online' => '$boarddir/TinyPortal/Integrate.php|TinyPortal\Integrate::hookWhosOnline',
@@ -447,7 +448,7 @@ class Integrate
 					array_slice($buttons, 0, array_search('calendar', array_keys($buttons), true) + 1),
 					[
 						'tpadmin' => [
-							'icon' => 'tinyportal/menu_tp.png',
+							'icon' => '../../../tp-images/menuicons/menu_tp.png',
 							'title' => $txt['tp-tphelp'],
 							'href' => $scripturl . '?action=tpadmin',
 							'show' => TPcheckAdminAreas(),
@@ -462,7 +463,7 @@ class Integrate
 					array_slice($buttons, 0, array_search('calendar', array_keys($buttons), true) + 1),
 					[
 						'tpadmin' => [
-							'icon' => 'tinyportal/menu_tp.png',
+							'icon' => '../../../tp-images/menuicons/menu_tp.png',
 							'title' => $txt['tp-tphelp'],
 							'href' => '#',
 							'show' => TPcheckAdminAreas(),
@@ -478,7 +479,7 @@ class Integrate
 				array_slice($buttons, 0, array_search('calendar', array_keys($buttons), true) + 1),
 				[
 					'tpadmin' => [
-						'icon' => 'tinyportal/menu_tp.png',
+						'icon' => '../../../tp-images/menuicons/menu_tp.png',
 						'title' => $txt['tp-tphelp'],
 						'href' => $scripturl . '?action=tpadmin',
 						'show' => TPcheckAdminAreas(),
@@ -510,11 +511,13 @@ class Integrate
 			while ($row = $dB->db_fetch_assoc($request)) {
 				// Add the admin button
 				$i++;
+				$filename = Util::menuIconFilename($row['menuicon']);
+				$icon = $filename === '' ? '0' : '../../../tp-images/menuicons/' . $filename;
 				$buttons = array_merge(
 					array_slice($buttons, 0, array_search($row['position'], array_keys($buttons), true) + 1),
 					[
 						'tpbutton' . $i => [
-							'icon' => $row['menuicon'],
+							'icon' => $icon,
 							'title' => $row['name'],
 							'target' => (($row['newlink'] == 1) ? ' target="_blank"' : ''),
 							'href' => substr($row['href'], 4),
@@ -527,6 +530,130 @@ class Integrate
 			$dB->db_free_result($request);
 		}
 	}
+
+	public static function hookCurrentAction(&$current_action)
+	{
+		global $context, $scripturl;
+
+		if (!isset($context['TPortal'], $context['menu_buttons']) || isset($context['uninstalling'])) {
+			return;
+		}
+
+		$portal = $context['TPortal'];
+		$route = self::portalMenuRoute($_GET);
+		$targets = [];
+		if ($route === 'page' && !empty($portal['article']['id'])) {
+			$targets = [(string) $portal['article']['id'], (string) ($portal['article']['shortname'] ?? '')];
+		}
+		elseif ($route === 'cat' && !empty($portal['category']['id'])) {
+			$targets = [(string) $portal['category']['id'], (string) ($portal['category']['value8'] ?? '')];
+		}
+		elseif ($route === 'dl' && isset($portal['dlsub'])) {
+			$targets = [(string) $portal['dlsub']];
+		}
+
+		$scriptPath = parse_url($scripturl, PHP_URL_PATH) ?? '';
+		$localUrls = ['', $scripturl, $scriptPath, basename($scriptPath)];
+		if ($route !== 'dl' && ($portal['front_placement'] ?? '') === 'standalone' && !empty($portal['front_placement_url'])) {
+			$localUrls[] = explode('?', $portal['front_placement_url'], 2)[0];
+		}
+
+		$request = explode('?', $_SERVER['REQUEST_URI'] ?? '', 2);
+		$requestPath = $request[0];
+		$requestParams = self::menuQueryParams($request[1] ?? '');
+		preg_match('~^https?://[^/]+~i', $scripturl, $origin);
+		$portalMatch = null;
+
+		// Read SMF's final menu so this also works when the menu came from cache.
+		foreach ($context['menu_buttons'] as $key => $button) {
+			if (!preg_match('/^tpbutton[0-9]+$/D', $key) || empty($button['href'])) {
+				continue;
+			}
+
+			$url = html_entity_decode($button['href'], ENT_QUOTES, 'UTF-8');
+			$destination = explode('#', $url, 2)[0];
+			if ($destination === '') {
+				continue;
+			}
+
+			$parts = explode('?', $destination, 2);
+			$params = self::menuQueryParams($parts[1] ?? '');
+			if ($requestPath !== '' && $params === $requestParams && self::menuLinkPath($parts[0], $requestPath, $origin[0] ?? '') === $requestPath) {
+				$current_action = $key;
+				return;
+			}
+
+			if ($portalMatch === null && $targets && in_array($parts[0], $localUrls, true) && self::portalMenuRoute($params) === $route) {
+				$target = $route === 'dl' && $params['dl'] === '' ? '0' : $params[$route];
+				if (in_array($target, $targets, true)) {
+					$portalMatch = $key;
+				}
+			}
+		}
+
+		if ($portalMatch !== null) {
+			$current_action = $portalMatch;
+			return;
+		}
+
+		$action = $_GET['action'] ?? '';
+		$isPortalAction = in_array($action, ['tportal', 'tpadmin', 'tpshout'], true);
+		$isPortalPage = $route === 'page' || $route === 'cat';
+		if (isset($context['menu_buttons']['tpadmin']) && empty($portal['is_frontpage']) && ($isPortalAction || $isPortalPage)) {
+			$current_action = 'tpadmin';
+		}
+	}
+
+	private static function menuQueryParams($query)
+	{
+		parse_str(str_replace(';', '&', $query), $params);
+		ksort($params);
+
+		return $params;
+	}
+
+	private static function menuLinkPath($link, $requestPath, $origin)
+	{
+		if ($link === '') {
+			return $requestPath;
+		}
+
+		if ($origin !== '' && strncasecmp($link, $origin . '/', strlen($origin) + 1) === 0) {
+			return substr($link, strlen($origin));
+		}
+
+		if (strpos($link, '//') === 0 || preg_match('~^[a-z][a-z0-9+.-]*:~i', $link)) {
+			return null;
+		}
+
+		if ($link[0] === '/') {
+			return $link;
+		}
+
+		return substr($requestPath, 0, strrpos($requestPath, '/') + 1) . $link;
+	}
+
+
+	private static function portalMenuRoute(array $params)
+	{
+		$action = $params['action'] ?? '';
+		if (($action === 'tportal' && ($params['sa'] ?? '') === 'download') || $action === 'tpmod') {
+			return is_string($params['dl'] ?? null) && preg_match('/^(?:cat[0-9]+|item[0-9]+|0)?$/D', $params['dl']) ? 'dl' : null;
+		}
+
+		if ($action !== '' || isset($params['board']) || isset($params['topic'])) {
+			return null;
+		}
+
+		foreach (['page', 'cat'] as $route) {
+			if (isset($params[$route])) {
+				return is_string($params[$route]) && $params[$route] !== '' ? $route : null;
+			}
+		}
+
+		return null;
+	}
+
 
 	public static function hookProfileArea(&$profile_areas)
 	{
