@@ -298,12 +298,6 @@ function TPortalAdmin()
 				'url' => $scripturl . '?action=tpadmin;sa=menubox',
 				'active' => $tpsub == 'menubox',
 			],
-			'addmenu' => [
-				'lang' => true,
-				'text' => 'tp-addmenu',
-				'url' => $scripturl . '?action=tpadmin;sa=addmenu;fullmenu',
-				'active' => $tpsub == 'addmenu' && !isset($_GET['overview']),
-			],
 		];
 	}
 
@@ -369,6 +363,10 @@ function do_menus()
 	global $txt, $context, $scripturl, $smcFunc, $settings, $boarddir;
 	TPadd_linktree($scripturl . '?action=tpadmin;sa=menubox', $txt['tp-menumanager']);
 
+	if ($context['TPortal']['subaction'] === 'addmenu' && isset($_GET['fullmenu'])) {
+		redirectexit('action=tpadmin;sa=menubox');
+	}
+
 	$mid = isset($_GET['mid']) && is_numeric($_GET['mid']) ? $_GET['mid'] : 0;
 	// first check any link stuff
 	if (isset($_GET['linkon'])) {
@@ -418,7 +416,8 @@ function do_menus()
 			);
 		}
 
-		redirectexit('action=tpadmin;sa=menubox;mid=' . $mid);
+		$returnToOverview = isset($_GET['fullmenu']) || !isset($_GET['mid']);
+		redirectexit('action=tpadmin;sa=menubox' . ($returnToOverview ? '' : ';mid=' . $mid));
 	}
 
 	$context['TPortal']['menubox'] = [];
@@ -560,10 +559,7 @@ function do_menus()
 		TPadd_linktree($scripturl . '?action=tpadmin;sa=menubox;mid=' . $context['TPortal']['editmenuitem']['menuID'], $context['TPortal']['menus'][$context['TPortal']['editmenuitem']['menuID']]['name']);
 		TPadd_linktree($scripturl . '?action=tpadmin;linkedit=' . $_GET['linkedit'], $context['TPortal']['editmenuitem']['name']);
 	}
-	if (isset($_GET['fullmenu'])) {
-		TPadd_linktree($scripturl . '?action=tpadmin;sa=addmenu', $txt['tp-addmenu']);
-	}
-	if (($context['TPortal']['subaction'] === 'addmenu' && !isset($_GET['fullmenu'])) || !empty($context['TPortal']['editmenuitem'])) {
+	if ($context['TPortal']['subaction'] === 'addmenu' || !empty($context['TPortal']['editmenuitem'])) {
 		$context['TPortal']['menu_downloads'] = ['dlitem' => [], 'dlcat' => []];
 		$request = $smcFunc['db_query'](
 			'',
@@ -2199,8 +2195,8 @@ function do_postchecks()
 			checkSession('post');
 			isAllowedTo('tp_blocks');
 
-			if (!empty($_POST['tp_menu_title'])) {
-				$mtitle = strip_tags($_POST['tp_menu_title']);
+			$mtitle = is_string($_POST['tp_menu_title'] ?? null) ? trim(strip_tags($_POST['tp_menu_title'])) : '';
+			if ($mtitle !== '') {
 				$smcFunc['db_insert'](
 					'INSERT',
 					'{db_prefix}tp_variables',
@@ -2208,8 +2204,8 @@ function do_postchecks()
 					[$mtitle, 'menus'],
 					['id']
 				);
-				redirectexit('action=tpadmin;sa=menubox');
 			}
+			redirectexit('action=tpadmin;sa=menubox');
 		}
 		// Adding or editing a menu item.
 		elseif ($from === 'menuaddsingle' || $from === 'singlemenuedit') {

@@ -2688,6 +2688,10 @@ function template_menubox()
 	// Menu Manager Page: single menus
 	else {
 		echo '
+	<form id="tp-add-menu" accept-charset="', $context['character_set'], '" action="', $scripturl, '?action=tpadmin" method="post" hidden>
+		<input type="hidden" name="sc" value="', $context['session_id'], '">
+		<input type="hidden" name="tpadmin_form" value="menuadd">
+	</form>
 	<form accept-charset="', $context['character_set'], '" name="tpadmin_news" action="' . $scripturl . '?action=tpadmin" method="post">
 		<input type="hidden" name="sc" value="', $context['session_id'], '" />
 		<input type="hidden" name="tpadmin_form" value="menus">
@@ -2738,6 +2742,16 @@ function template_menubox()
 			}
 		}
 		echo '
+					<tr class="windowbg">
+						<td class="menu">
+							<div style="width:65%;" class="menu-name float-items">
+								<input type="text" name="tp_menu_title" form="tp-add-menu" size="40" placeholder="', $txt['tp-new-menu'], '" aria-label="', $txt['tp-new-menu'], '" required>
+							</div>
+							<div style="width:30%;" class="menu-actions float-items tpcenter">
+								<button type="submit" form="tp-add-menu" class="button floatnone">', $txt['tp-addmenu'], '</button>
+							</div>
+						</td>
+					</tr>
 				</tbody>
 				</table>';
 	}
@@ -2749,33 +2763,11 @@ function template_menubox()
 	</form>';
 }
 
-// Add Menu / Add Menu item Page
 function template_addmenu()
 {
-	global $context, $txt, $scripturl;
-
-	if (!isset($_GET['fullmenu'])) {
-		template_menucore();
-		return;
-	}
-
-	echo '
-	<div class="cat_bar"><h3 class="catbg">', $txt['tp-new-menu'], '</h3></div>
-	<form accept-charset="', $context['character_set'], '" action="', $scripturl, '?action=tpadmin" method="post">
-		<input type="hidden" name="sc" value="', $context['session_id'], '">
-		<input type="hidden" name="tpadmin_form" value="menuadd">
-		<div class="windowbg noup">
-		<dl class="tp_title settings">
-			<dt><label for="tp_menu_title">', $txt['tp-title'], '</label></dt>
-			<dd><input type="text" name="tp_menu_title" id="tp_menu_title" size="40" required></dd>
-		</dl>
-			<div class="padding-div clear righttext">
-				<a class="button floatnone" href="', $scripturl, '?action=tpadmin;sa=menubox">', $txt['tp-menu-cancel'], '</a>
-				<button type="submit" class="button floatnone">', $txt['tp-new-menu'], '</button>
-			</div>
-		</div>
-	</form>';
+	template_menucore();
 }
+
 
 function template_linkmanager()
 {
