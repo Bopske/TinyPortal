@@ -846,7 +846,7 @@ function TPwysiwyg_setup($isolateEditor = false)
 
 function TP_getallmenus()
 {
-	global $smcFunc;
+	global $smcFunc, $txt;
 
 	$request = $smcFunc['db_query'](
 		'',
@@ -861,7 +861,7 @@ function TP_getallmenus()
 	$menus = [];
 	$menus[0] = [
 		'id' => 0,
-		'name' => 'Internal',
+		'name' => $txt['tp-internalmenu'],
 	];
 
 	if ($smcFunc['db_num_rows']($request) > 0) {

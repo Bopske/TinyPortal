@@ -341,7 +341,7 @@ $txt['tp-paneldesc1'] = 'Decide how your panels should display its blocks, how w
 $txt['tp-blocksdesc1'] = 'Decide which panel you want specfic blocks to to show up in, toggle them on or off, or quick edit your blocks from here.';
 $txt['tp-adminonly'] = 'You have no access. Only admins can view this section.';
 $txt['tp-blockfailure'] = 'Block does not exist';
-$txt['tp-helpmenuitems'] = 'Here you can create and change the menu items for the menu. The menu item types available are: Category, Article, Link, Header, Spacer or Menu button (only in the <i>Internal</i> menu)<br>';
+$txt['tp-helpmenuitems'] = 'Add or edit items in this menu. Destinations include URLs, articles, article categories, downloads, and download categories. Items in the <strong>SMF Menu</strong> appear as buttons in the forum navigation. Menus displayed in TinyPortal blocks can also contain headings and spacers.';
 
 // Blocks admin
 $txt['tp-blocks'] = 'Blocks';
@@ -580,6 +580,27 @@ $txt['tp-unreadreplies'] = 'Unread replies';
 
 // Menu manager
 $txt['tp-addmenuitem'] = 'Add menu item';
+$txt['tp-new-menu'] = 'New menu';
+$txt['tp-new-menu-item'] = 'New menu item';
+$txt['tp-menu-cancel'] = 'Cancel';
+$txt['tp-menu-add-to'] = 'Add to';
+$txt['tp-menu-destination'] = 'Destination';
+$txt['tp-menu-url'] = 'URL';
+$txt['tp-menu-article-category'] = 'Article category';
+$txt['tp-menu-select-article'] = 'Select an article';
+$txt['tp-menu-select-category'] = 'Select a category';
+$txt['tp-menu-download'] = 'Download';
+$txt['tp-menu-download-category'] = 'Download category';
+$txt['tp-menu-download-select'] = 'Select a download';
+$txt['tp-menu-download-category-select'] = 'Select a download category';
+$txt['tp-menu-label'] = 'Menu text';
+$txt['tp-menu-place-after'] = 'Place after';
+$txt['tp-menu-indent'] = 'Indentation';
+$txt['tp-menu-no-indent'] = 'No indentation';
+$txt['tp-menu-indent-level'] = 'Level %d';
+$txt['tp-menu-optional-settings'] = 'Optional settings';
+$txt['tp-menu-new-tab'] = 'Open in a new tab';
+$txt['tp-menu-invalid-destination'] = 'Select a destination or enter a valid web address for the menu item.';
 $txt['tp-item'] = 'Item';
 $txt['tp-menu-icon'] = 'Menu icon';
 $txt['tp-windowopen'] = 'Open in';
@@ -592,15 +613,14 @@ $txt['tp-windowmenu'] = 'New window';
 $txt['tp-nowindowmenu'] = 'Same window';
 $txt['tp-suremenu'] = 'Are you sure you want to delete this item?';
 $txt['tp-nomenuitem'] = 'There are no items in this menu.';
-$txt['tp-helpmenus'] = 'The built in menu manager allows you to create multiple menu\'s. These menu\'s are typically displayed in a block. You get all the features of blocks to display these menu\'s in different places along with choosing who gets to see the blocks based on permissions. Here you can edit the \'internal\' menu of create and manage new menu\'s';
-$txt['tp-internalmenu'] = 'Internal';
+$txt['tp-helpmenus'] = 'Edit the <strong>SMF Menu</strong> to add buttons to the forum navigation. Create other menus to display in TinyPortal blocks. Use the block settings to choose where those menus appear and which membergroups can see them.';
 $txt['tp-editmenu'] = 'Edit menu item';
 $txt['tp-menu-after'] = 'Add button in menu after';
 $txt['tp-showmenusvar1'] = 'Type of menu';
 $txt['tp-showmenusvar2'] = 'Menu type variable';
 $txt['tp-showmenus'] = 'Use menu';
 $txt['tp-showmenustyle'] = 'Menu style';
-$txt['tp-menu-icon2'] = 'Standard icon value for new buttons is \'tinyportal/menu_tpmenu.png\'. The path for menu icons is relative to folder Themes/default/images. You can place your own icons in that folder using ftp and assign them here. Please note that folder Themes/default/images/tinyportal is REMOVED when uninstalling TinyPortal, so any file manually placed there will be lost upon uninstall!';
+$txt['tp-menu-icon2'] = 'Choose an image for this button in the <strong>SMF Menu</strong>. The preview updates as soon as you select an image.<br><br>To add your own icon to the list, place the image file in <code>tp-images/menuicons</code> and reopen the form. Choose <em>None</em> to display the button without an image.';
 
 // Shoutbox settings
 $txt['tp_shout'] = 'Shoutbox';

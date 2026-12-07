@@ -950,6 +950,10 @@ if ($db_type == 'mysql') {
 	articleUpdates();
 }
 
+renameInternalMenu();
+migrateMenuIcons();
+updateMenuIconNames();
+
 $render .= '</ul>
 		<hr><p>TinyPortal\'s table structure is now installed/updated. </p>
 		<b class="tp-strong">Thank you for trying out TinyPortal!</b>';
@@ -1395,6 +1399,131 @@ function updateDownloadIcons()
 			: 'Corrected ' . $updated . ' download icon URLs.<br>';
 	}
 }
+
+function renameInternalMenu()
+{
+	global $smcFunc, $render;
+
+	$request = $smcFunc['db_query'](
+		'',
+		'
+		SELECT id, value1 FROM {db_prefix}tp_variables
+		WHERE type = {string:type} AND value1 = {string:old_name}',
+		['type' => 'menus', 'old_name' => 'Internal']
+	);
+
+	$updated = 0;
+	while ($row = $smcFunc['db_fetch_assoc']($request)) {
+		if ($row['value1'] !== 'Internal') {
+			continue;
+		}
+
+		$updated += countInstallerChanges(
+			'
+			UPDATE {db_prefix}tp_variables
+			SET value1 = {string:new_name}
+			WHERE id = {int:id} AND type = {string:type} AND value1 = {string:old_name}',
+			['new_name' => 'SMF Menu', 'id' => $row['id'], 'type' => 'menus', 'old_name' => 'Internal']
+		);
+	}
+
+	$smcFunc['db_free_result']($request);
+	if ($updated > 0) {
+		$render .= '<li>Renamed the Internal menu to SMF Menu.</li>';
+	}
+}
+
+
+function migrateMenuIcons()
+{
+	global $boarddir, $render;
+
+	$source = $boarddir . '/Themes/default/images/tinyportal';
+	$destination = $boarddir . '/tp-images/menuicons';
+	if (!is_dir($source)) {
+		return;
+	}
+
+	$files = @scandir($source, SCANDIR_SORT_NONE);
+	if ($files === false) {
+		clearstatcache(true, $source);
+		if (is_dir($source)) {
+			$render .= '<li>Could not read the old menu icon directory.</li>';
+		}
+		return;
+	}
+
+	$moved = 0;
+	foreach ($files as $filename) {
+		if (!preg_match('~^menu_[^"<>?#%\x00-\x1f]+\.(?:png|gif|jpe?g|webp|svg|ico|avif|bmp)$~iD', $filename)) {
+			continue;
+		}
+
+		$oldFile = $source . '/' . $filename;
+		if (is_link($oldFile) || !is_file($oldFile)) {
+			continue;
+		}
+
+		if (!is_dir($destination) && !@mkdir($destination, 0755, true) && !is_dir($destination)) {
+			$render .= '<li>Could not create tp-images/menuicons. The remaining menu icons are still in the old directory.</li>';
+			break;
+		}
+
+		if (!@rename($oldFile, $destination . '/' . $filename)) {
+			$render .= '<li>Could not move the menu icon ' . htmlspecialchars($filename, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '.</li>';
+			continue;
+		}
+
+		$moved++;
+	}
+
+	if ($moved > 0) {
+		$render .= '<li>Moved ' . $moved . ' menu icon(s) to tp-images/menuicons.</li>';
+	}
+}
+
+function updateMenuIconNames()
+{
+	global $smcFunc, $render;
+
+	$request = $smcFunc['db_query'](
+		'',
+		'
+		SELECT id, value8 FROM {db_prefix}tp_variables
+		WHERE type = {string:type} AND value8 <> {string:empty}',
+		['type' => 'menubox', 'empty' => '']
+	);
+
+	$updated = 0;
+	while ($row = $smcFunc['db_fetch_assoc']($request)) {
+		$path = str_replace('\\', '/', trim($row['value8']));
+		if (preg_match('~^(?:https?:)?//~i', $path)) {
+			$path = rawurldecode(parse_url($path, PHP_URL_PATH) ?? '');
+		}
+
+		$filename = basename($path);
+		if (!preg_match('~^[^"<>?#%\x00-\x1f]+\.(?:png|gif|jpe?g|webp|svg|ico|avif|bmp)$~iD', $filename)) {
+			$filename = '';
+		}
+
+		if ($filename === $row['value8']) {
+			continue;
+		}
+
+		$updated += countInstallerChanges(
+			'
+			UPDATE {db_prefix}tp_variables SET value8 = {string:filename}
+			WHERE id = {int:id} AND type = {string:type} AND value8 = {string:original}',
+			['filename' => $filename, 'id' => $row['id'], 'type' => 'menubox', 'original' => $row['value8']]
+		);
+	}
+
+	$smcFunc['db_free_result']($request);
+	if ($updated > 0) {
+		$render .= '<li>Updated the stored menu icon filename for ' . $updated . ' menu item(s).</li>';
+	}
+}
+
 
 function updateShoutbox()
 {

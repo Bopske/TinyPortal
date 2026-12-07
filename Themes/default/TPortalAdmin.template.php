@@ -2516,7 +2516,9 @@ function template_menubox()
 		<div class="cat_bar"><h3 class="catbg">' . $txt['tp-menumanager'] . ' - ' . $context['TPortal']['menus'][$mid]['name'] . '</h3></div>
 		<p class="information">' , $txt['tp-helpmenuitems'] , '</p>
 		<div id="menu-manager">
-			<span class="tp-strong" style="float: right;"><a href="' . $scripturl . '?action=tpadmin;sa=addmenu;mid=' , (isset($_GET['mid']) && is_numeric($_GET['mid'])) ? $_GET['mid'] : 0 , '">[' . $txt['tp-addmenuitem'] . ']</a></span>
+			<div class="buttonlist righttext">
+				<a class="button floatnone" href="', $scripturl, '?action=tpadmin;sa=addmenu;mid=', $mid, '">', $txt['tp-addmenuitem'], '</a>
+			</div>
 			<table class="table_grid tp_admin">
 				<thead>
 					<tr class="title_bar">
@@ -2630,7 +2632,7 @@ function template_menubox()
 				if ($lbox['type'] == 'menu') {
 					echo '
 									<div class="show-on-responsive">' . $txt['tp-menu-icon'] . '</div>
-									<span title="' . $lbox['menuicon'] . '"><img title="" src="' . $settings['default_images_url'] . '/' . $lbox['menuicon'] . '" alt="' . $lbox['menuicon'] . '" /></span>';
+									', empty($lbox['menuicon_url']) ? $txt['tp-none'] : '<img src="' . htmlspecialchars($lbox['menuicon_url'], ENT_QUOTES) . '" alt="' . htmlspecialchars($lbox['menuicon'], ENT_QUOTES) . '">';
 				}
 				echo '
 								</div>';
@@ -2750,317 +2752,180 @@ function template_menubox()
 // Add Menu / Add Menu item Page
 function template_addmenu()
 {
-	global $context, $settings, $options, $txt, $scripturl, $modSettings, $boarddir, $boardurl, $language;
+	global $context, $txt, $scripturl;
 
-	// Add a Menu item Page
 	if (!isset($_GET['fullmenu'])) {
-		// Just default this for now...
-		$context['TPortal']['editmenuitem']['sub'] = 0;
-		$context['TPortal']['editmenuitem']['newlink'] = '0';
-		$context['TPortal']['editmenuitem']['type'] = 'cats';
-		$context['TPortal']['editmenuitem']['position'] = 'home';
-		$context['TPortal']['editmenuitem']['menuicon'] = 'tinyportal/menu_tpmenu.png';
-
-		echo '
-	<form accept-charset="', $context['character_set'], '" name="tpadminmenu" action="' . $scripturl . '?action=tpadmin" method="post">
-		<input type="hidden" name="sc" value="', $context['session_id'], '" />
-		<input type="hidden" name="tpadmin_form" value="menuaddsingle">
-		<div class="cat_bar"><h3 class="catbg">' . $txt['tp-addmenu'] . '</h3></div>
-		<input type="hidden" name="newmenu" value="1">
-		<input type="hidden" name="tp_menu_menuid" value="' , (isset($_GET['mid']) && is_numeric($_GET['mid'])) ? $_GET['mid'] : 0 , '">';
-
 		template_menucore();
+		return;
 	}
 
-	// Add Menu Page
-	else {
-		// get the menu ID
-		if (isset($_GET['mid']) && is_numeric($_GET['mid'])) {
-			$mid = $_GET['mid'];
-		}
-		else {
-			$mid = 0;
-		}
-
-		echo '
-	<form accept-charset="', $context['character_set'], '" name="tpadmin_news" action="' . $scripturl . '?action=tpadmin" method="post">
-		<input type="hidden" name="sc" value="', $context['session_id'], '" />
+	echo '
+	<div class="cat_bar"><h3 class="catbg">', $txt['tp-new-menu'], '</h3></div>
+	<form accept-charset="', $context['character_set'], '" action="', $scripturl, '?action=tpadmin" method="post">
+		<input type="hidden" name="sc" value="', $context['session_id'], '">
 		<input type="hidden" name="tpadmin_form" value="menuadd">
-		<div class="cat_bar"><h3 class="catbg">' . $txt['tp-addmenu'] . '</h3></div>
-		<div id="add-menu">
-			<div class="windowbg noup">
-				<dl class="tp_title settings">
-					<dt>
-						<label class="tp-strong" for="tp_menu_title">' . $txt['tp-title'] . '</label>
-					</dt>
-					<dd>
-						<input type="text" id="tp_menu_title" name="tp_menu_title" value="" size="40" required>
-					</dd>
-				</dl>
-				<input type="submit" class="button" name="' . $txt['tp-send'] . '" value="' . $txt['tp-send'] . '">
+		<div class="windowbg noup">
+		<dl class="tp_title settings">
+			<dt><label for="tp_menu_title">', $txt['tp-title'], '</label></dt>
+			<dd><input type="text" name="tp_menu_title" id="tp_menu_title" size="40" required></dd>
+		</dl>
+			<div class="padding-div clear righttext">
+				<a class="button floatnone" href="', $scripturl, '?action=tpadmin;sa=menubox">', $txt['tp-menu-cancel'], '</a>
+				<button type="submit" class="button floatnone">', $txt['tp-new-menu'], '</button>
 			</div>
 		</div>
 	</form>';
-	}
 }
 
-// Edit menu item Page
 function template_linkmanager()
 {
-	global $context, $settings, $options, $txt, $scripturl, $modSettings, $boarddir, $boardurl, $language;
+	global $context;
 
-	echo '
-	<form accept-charset="', $context['character_set'], '" name="tpadminmenu" action="' . $scripturl . '?action=tpadmin" method="post">
-		<input type="hidden" name="sc" value="', $context['session_id'], '" />
-		<input type="hidden" name="tpadmin_form" value="singlemenuedit">
-		<input type="hidden" name="tpadmin_form_id" value="' . $context['TPortal']['editmenuitem']['id'] . '">
-		<div class="cat_bar"><h3 class="catbg">' . $txt['tp-menumanager'] . '</h3></div>
-		<p class="information">' , $txt['tp-helpmenuitems'] , '</p>
-		<div class="cat_bar"><h3 class="catbg">' . $txt['tp-editmenu'] . '</h3></div>';
-
-	template_menucore();
+	if (!empty($context['TPortal']['editmenuitem'])) {
+		template_menucore($context['TPortal']['editmenuitem']);
+	}
 }
 
-function template_menucore()
+function template_menucore(array $item = [])
 {
-	global $context, $settings, $options, $txt, $scripturl, $modSettings, $boarddir, $boardurl, $language, $forum_version;
+	global $context, $txt, $scripturl;
 
-	echo'
-		<div id="new-item" class="edit-menu-item">
+	$editing = isset($item['id']);
+	$mid = (int) ($item['menuID'] ?? $_GET['mid'] ?? 0);
+	$menus = $context['TPortal']['menus'];
+	$mid = isset($menus[$mid]) ? $mid : 0;
+	$mainMenu = $mid === 0;
+	$type = $item['type'] ?? 'link';
+	$destination = (string) ($item['IDtype'] ?? '');
+	$position = !empty($item['position']) ? $item['position'] : 'home';
+	$indent = (int) ($item['sub'] ?? 0);
+	$icons = $context['TPortal']['menu_icons'];
+	$selectedIcon = (string) ($item['menuicon'] ?? (isset($icons['menu_tpmenu.png']) ? 'menu_tpmenu.png' : ''));
+	$iconPreview = $icons[$selectedIcon] ?? '';
+	$escape = static function ($value) {
+		return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+	};
+
+	$destinations = [
+		'arti' => ['tp-article', 'tp_menu_article', 'tp-menu-select-article', $context['TPortal']['edit_articles'], 'subject_html'],
+		'cats' => ['tp-menu-article-category', 'tp_menu_category', 'tp-menu-select-category', $context['TPortal']['editcats'], 'name'],
+		'dlitem' => ['tp-menu-download', 'tp_menu_dlitem', 'tp-menu-download-select', $context['TPortal']['menu_downloads']['dlitem'], 'name'],
+		'dlcat' => ['tp-menu-download-category', 'tp_menu_dlcat', 'tp-menu-download-category-select', $context['TPortal']['menu_downloads']['dlcat'], 'name'],
+	];
+
+	echo '
+	<div class="cat_bar"><h3 class="catbg">', $txt[$editing ? 'tp-editmenu' : 'tp-new-menu-item'], '</h3></div>
+	<form id="tp-menu-item" accept-charset="', $context['character_set'], '" action="', $scripturl, '?action=tpadmin" method="post">
+		<input type="hidden" name="sc" value="', $context['session_id'], '">
+		<input type="hidden" name="tpadmin_form" value="', $editing ? 'singlemenuedit' : 'menuaddsingle', '">';
+	if ($editing) {
+		echo '
+		<input type="hidden" name="tpadmin_form_id" value="', (int) $item['id'], '">';
+	}
+
+	echo '
 		<div class="windowbg noup">
+		<dl class="tp_title settings">
+			<dt><label for="tp_menu_menuid">', $txt['tp-menu-add-to'], '</label></dt>
+			<dd><select name="tp_menu_menuid" id="tp_menu_menuid">';
+	foreach ($menus as $id => $menu) {
+		echo '
+				<option value="', (int) $id, '"', (int) $id === $mid ? ' selected' : '', '>', $escape($menu['name']), '</option>';
+	}
+
+	echo '
+			</select></dd>
+			<dt><label for="tp_menu_type">', $txt['tp-menu-destination'], '</label></dt>
+			<dd><select name="tp_menu_type" id="tp_menu_type">
+				<option value="link"', $type === 'link' ? ' selected' : '', '>', $txt['tp-menu-url'], '</option>';
+	foreach ($destinations as $key => [$label, $field, $placeholder, $rows]) {
+		echo '
+				<option value="', $key, '"', $type === $key ? ' selected' : (empty($rows) ? ' disabled' : ''), '>', $txt[$label], '</option>';
+	}
+
+	echo '
+				<option value="head" data-menu-block', $mainMenu ? ' hidden disabled' : '', $type === 'head' ? ' selected' : '', '>', $txt['tp-header'], '</option>
+				<option value="spac" data-menu-block', $mainMenu ? ' hidden disabled' : '', $type === 'spac' ? ' selected' : '', '>', $txt['tp-spacer'], '</option>
+			</select></dd>
+			<dt data-menu-destination="link"', $type === 'link' ? '' : ' hidden', '><label for="tp_menu_link">', $txt['tp-menu-url'], '</label></dt>
+			<dd data-menu-destination="link"', $type === 'link' ? '' : ' hidden', '><input type="text" name="tp_menu_link" id="tp_menu_link" size="40" value="', $type === 'link' ? $escape($destination) : '', '"', $type === 'link' ? ' required' : ' disabled', '></dd>';
+
+	foreach ($destinations as $key => [$label, $field, $placeholder, $rows, $nameKey]) {
+		$selected = $type === $key;
+		$found = false;
+		echo '
+			<dt data-menu-destination="', $key, '"', $selected ? '' : ' hidden', '><label for="', $field, '">', $txt[$label], '</label></dt>
+			<dd data-menu-destination="', $key, '"', $selected ? '' : ' hidden', '><select name="', $field, '" id="', $field, '"', $selected ? ' required' : ' disabled', '>
+				<option value="">', $txt[$placeholder], '</option>';
+		foreach ($rows as $row) {
+			$matches = $selected && (string) $row['id'] === $destination;
+			$found = $found || $matches;
+			echo '
+				<option value="', (int) $row['id'], '"', $matches ? ' selected' : '', '>', $escape($row[$nameKey]), '</option>';
+		}
+		if ($selected && !$found && (int) $destination > 0) {
+			echo '
+				<option value="', (int) $destination, '" selected>#', (int) $destination, '</option>';
+		}
+		echo '
+			</select></dd>';
+	}
+
+	echo '
+			<dt><label for="tp_menu_name">', $txt['tp-menu-label'], '</label></dt>
+			<dd><input type="text" name="tp_menu_name" id="tp_menu_name" size="40" value="', $escape($item['name'] ?? ''), '"', $type === 'spac' ? '' : ' required', '></dd>
+			<dt data-menu-scope="main"', $mainMenu ? '' : ' hidden', '><label for="tp_menu_position">', $txt['tp-menu-place-after'], '</label></dt>
+			<dd data-menu-scope="main"', $mainMenu ? '' : ' hidden', '><select name="tp_menu_position" id="tp_menu_position"', $mainMenu ? '' : ' disabled', '>';
+	foreach ($context['menu_buttons'] as $key => $button) {
+		echo '
+				<option value="', $escape($key), '"', $key === $position ? ' selected' : '', '>', $button['title'], '</option>';
+	}
+
+	echo '
+			</select></dd>
+			<dt data-menu-scope="block"', $mainMenu ? ' hidden' : '', '><label for="tp_menu_sub">', $txt['tp-menu-indent'], '</label></dt>
+			<dd data-menu-scope="block"', $mainMenu ? ' hidden' : '', '><select name="tp_menu_sub" id="tp_menu_sub"', $mainMenu ? ' disabled' : '', '>
+				<option value="0">', $txt['tp-menu-no-indent'], '</option>';
+	for ($level = 1; $level <= 3; $level++) {
+		echo '
+				<option value="', $level, '"', $level === $indent ? ' selected' : '', '>', sprintf($txt['tp-menu-indent-level'], $level), '</option>';
+	}
+
+	echo '
+			</select></dd>
+		</dl>
+		<details id="tp-menu-options"', in_array($type, ['head', 'spac'], true) ? ' hidden' : '', '>
+			<summary>', $txt['tp-menu-optional-settings'], '</summary>
 			<dl class="tp_title settings">
-				<dt>
-					<label for="tp_menu_name">' . $txt['tp-title'] . '</label>
+				<dt data-menu-scope="main"', $mainMenu ? '' : ' hidden', '>
+					<a href="', $scripturl, '?action=helpadmin;help=tp-menu-icon2" onclick="return reqOverlayDiv(this.href);" aria-label="', $escape($txt['help'] . ' - ' . $txt['tp-menu-icon']), '">
+						<span class="tptooltip" title="', $escape($txt['help']), '"></span>
+					</a><label for="tp_menu_icon">', $txt['tp-menu-icon'], '</label>
 				</dt>
-				<dd>
-					<input type="text" id="tp_menu_name" name="tp_menu_name" value="', isset($context['TPortal']['editmenuitem']['name']) ? $context['TPortal']['editmenuitem']['name'] : ''  ,'" required size="50" style="max-width:97%;">
-				</dd>
-				<dt>
-					<label for="tp_menu_type">' . $txt['tp-type'] . '</label>
-				</dt>
-				<dd>
-					<select size="1" name="tp_menu_type" id="tp_menu_type">';
-	// check for menu button in createmenuitem
-	if (isset($_GET['mid'])) {
-		if ($_GET['mid'] == 0) {
-			echo '
-							<option value="menu" ', $context['TPortal']['editmenuitem']['type'] == 'menu' ? 'selected' : '', '>' . $txt['tp-menu'] . '</option>';
-		}
-	}
-	// check for menu button in editmenuitem
-	elseif ($context['TPortal']['editmenuitem']['menuID'] == 0) {
+				<dd data-menu-scope="main"', $mainMenu ? '' : ' hidden', '>
+					<select name="tp_menu_icon" id="tp_menu_icon"', $mainMenu ? '' : ' disabled', '>
+						<option value="">', $txt['tp-none'], '</option>';
+	foreach ($icons as $icon => $preview) {
 		echo '
-						<option value="menu" ', $context['TPortal']['editmenuitem']['type'] == 'menu' ? 'selected' : '', '>' . $txt['tp-menu'] . '</option>';
+						<option value="', $escape($icon), '" data-preview="', $escape($preview), '"', $icon === $selectedIcon ? ' selected' : '', '>', $escape($icon), '</option>';
 	}
+	if ($selectedIcon !== '' && $selectedIcon !== '0' && !isset($icons[$selectedIcon])) {
+		echo '
+						<option value="', $escape($selectedIcon), '" selected>', $escape($selectedIcon), '</option>';
+	}
+
 	echo '
-						<option value="cats" ', $context['TPortal']['editmenuitem']['type'] == 'cats' ? 'selected' : '', '>' . $txt['tp-category'] . '</option>
-						<option value="arti" ', $context['TPortal']['editmenuitem']['type'] == 'arti' ? 'selected' : '', '>' . $txt['tp-article'] . '</option>
-						<option value="link" ', $context['TPortal']['editmenuitem']['type'] == 'link' ? 'selected' : '', '>' . $txt['tp-link'] . '</option>
-						<option value="head" ', $context['TPortal']['editmenuitem']['type'] == 'head' ? 'selected' : '', '>' . $txt['tp-header'] . '</option>
-						<option value="spac" ', $context['TPortal']['editmenuitem']['type'] == 'spac' ? 'selected' : '', '>' . $txt['tp-spacer'] . '</option>
 					</select>
+					<img id="tp-menu-icon-preview" alt="" width="24" height="24"', $iconPreview !== '' ? ' src="' . $escape($iconPreview) . '"' : ' hidden', '>
 				</dd>
+				<dt><label for="tp_menu_newlink">', $txt['tp-menu-new-tab'], '</label></dt>
+				<dd><input type="checkbox" name="tp_menu_newlink" id="tp_menu_newlink" value="1"', !empty($item['newlink']) ? ' checked' : '', '></dd>
 			</dl>
-			<hr>
-			<dl class="tp_title settings">
-				<dt>
-					<label for="tp_menu_category">' . $txt['tp-item'] . '</label>
-				</dt>
-				<dd>';
-	// (category)
-	echo '
-					<select size="1" id="tp_menu_category" name="tp_menu_category" ' , $context['TPortal']['editmenuitem']['type'] != 'cats' ? '' : '' ,'>';
-
-	if (count($context['TPortal']['editcats']) > 0) {
-		foreach ($context['TPortal']['editcats'] as $bmg) {
-			echo '
-						<option value="',  $bmg['id']  ,'"' , $context['TPortal']['editmenuitem']['type'] == 'cats' && isset($context['TPortal']['editmenuitem']['IDtype']) && $context['TPortal']['editmenuitem']['IDtype'] == $bmg['id'] ? ' selected' : ''  ,' > ' . html_entity_decode($bmg['name']) . '</option>';
-		}
-	}
-	else {
-		echo '
- 						<option value=""></option>';
-	}
-
-	//  (article)
-	echo '
-					</select>
-					<select size="1" id="tp_menu_article" name="tp_menu_article" >';
-
-	if (count($context['TPortal']['edit_articles']) > 0) {
-		foreach ($context['TPortal']['edit_articles'] as $bmg) {
-			echo '
-						<option value="', $bmg['id']  ,'"' , $context['TPortal']['editmenuitem']['type'] == 'arti' && $context['TPortal']['editmenuitem']['IDtype'] == $bmg['id'] ? ' selected' : ''  ,'> ' . $bmg['subject_html'] . '</option>';
-		}
-	}
-	else {
-		echo '
-						<option value=""></option>';
-	}
-
-	echo '
-					</select>
-                    <input type="text" id="tp_menu_link" name="tp_menu_link" size="40" value="' , (in_array($context['TPortal']['editmenuitem']['type'], ['link', 'menu'])) ? $context['TPortal']['editmenuitem']['IDtype'] : ''  ,'" ' , !in_array($context['TPortal']['editmenuitem']['type'], ['link', 'menu']) ? ' ' : '' ,'>
-				</dd>
-				<dt>
-					<label for="tp_menu_sub">' . $txt['tp-sub_item'] . '</label>
-				</dt>
-				<dd>
-					<select size="1" name="tp_menu_sub" id="tp_menu_sub">
-						<option value="0" ', $context['TPortal']['editmenuitem']['sub'] == '0' ? 'selected' : '', '>0</option>
-						<option value="1" ', $context['TPortal']['editmenuitem']['sub'] == '1' ? 'selected' : '', '>1</option>
-						<option value="2" ', $context['TPortal']['editmenuitem']['sub'] == '2' ? 'selected' : '', '>2</option>
-						<option value="3" ', $context['TPortal']['editmenuitem']['sub'] == '3' ? 'selected' : '', '>3</option>
-					</select>
-				</dd>
-				<dt>
-					<label for="tp_menu_position">' . $txt['tp-menu-after'] . '</label>
-				</dt>
-				<dd>
-					<select size="1" name="tp_menu_position" id="tp_menu_position">';
-	foreach ($context['menu_buttons'] as $k => $v) {
-		echo '
-						<option value="', $k ,'" ', $context['TPortal']['editmenuitem']['position'] == $k ? 'selected' : '', '>', $v['title'], '</option>';
-	}
-	echo '
-					</select>
-				</dd>
-				<dt>
-					<a href="', $scripturl, '?action=helpadmin;help=tp-menu-icon2" onclick="return reqOverlayDiv(this.href);">
-					<span id="tp_menu_iconhlp" class="tptooltip" title="', $txt['help'], '"></span></a><label for="tp_menu_icon">' . $txt['tp-menu-icon'] . '</label>
-				</dt>
-				<dd>
-					<input type="text" id="tp_menu_icon" name="tp_menu_icon" value="', isset($context['TPortal']['editmenuitem']['menuicon']) ? $context['TPortal']['editmenuitem']['menuicon'] : ''  ,'" size="40" placeholder="' . $txt['tp-none'] . '">
-				</dd>
-				<dt>
-					<label for="tp_menu_newlink">' . $txt['tp-windowopen'] . '</label>
-				</dt>
-				<dd>
-					<select size="1" name="tp_menu_newlink" id="tp_menu_newlink">
-						<option value="0" ', $context['TPortal']['editmenuitem']['newlink'] == '0' ? 'selected' : '', '>' . $txt['tp-nowindowmenu'] . '</option>
-						<option value="1" ', $context['TPortal']['editmenuitem']['newlink'] == '1' ? 'selected' : '', '>' . $txt['tp-windowmenu'] . '</option>
-					</select>
-				</dd>
-			</dl>
-			<div>
-				</div>
-				<input type="submit" class="button" name="' . $txt['tp-send'] . '" value="' . $txt['tp-send'] . '">
+		</details>
+			<div class="padding-div clear righttext">
+				<a class="button floatnone" href="', $scripturl, '?action=tpadmin;sa=menubox;mid=', $mid, '">', $txt['tp-menu-cancel'], '</a>
+				<button type="submit" class="button floatnone">', $txt[$editing ? 'save' : 'tp-addmenuitem'], '</button>
 			</div>
 		</div>
 	</form>';
-
-	$context['insert_after_template'] =
-		'<script>
-            $(\'#tp_menu_type\').on(\'change\',function(){
-                switch($(this).val()){
-                    case "link":
-                        $("#tp_menu_link").show()
-                        $("#tp_menu_newlink").show()
-                        $("#tp_menu_category").hide()
-                        $("#tp_menu_article").hide()
-                        $("#tp_menu_sub").show()
-                        $("#tp_menu_position").hide()
-						$("#tp_menu_icon").hide()
-						$("#tp_menu_iconhlp").hide()
-                        $(\'label[for="tp_menu_position"]\').hide();
-						$(\'label[for="tp_menu_icon"]\').hide();
-                        $(\'label[for="tp_menu_sub"]\').show();
-                        $(\'label[for="tp_menu_newlink"]\').show();
-                        $(\'label[for="tp_item"]\').show();
-                        break;
-                    case "menu":
-                        $("#tp_menu_link").show()
-                        $("#tp_menu_newlink").show()
-                        $("#tp_menu_category").hide()
-                        $("#tp_menu_article").hide()
-                        $("#tp_menu_sub").hide()
-                        $("#tp_menu_position").show()
-						$("#tp_menu_icon").show()
-						$("#tp_menu_iconhlp").show()
-						$(\'label[for="tp_menu_icon"]\').show();
-                        $(\'label[for="tp_menu_position"]\').show();
-                        $(\'label[for="tp_menu_sub"]\').hide();
-                        $(\'label[for="tp_menu_newlink"]\').show();
-                        $(\'label[for="tp_item"]\').show();
-                        break;
-                    case "spac":
-                        $("#tp_menu_link").hide()
-                        $("#tp_menu_category").hide()
-                        $("#tp_menu_article").hide()
-                        $("#tp_menu_newlink").hide()
-                        $("#tp_menu_sub").show()
-                        $("#tp_menu_position").hide()
-						$("#tp_menu_icon").hide()
-						$("#tp_menu_iconhlp").hide()
-						$(\'label[for="tp_menu_icon"]\').hide();
-                        $(\'label[for="tp_menu_position"]\').hide();
-                        $(\'label[for="tp_menu_sub"]\').show();
-                        $(\'label[for="tp_menu_newlink"]\').hide();
-                        $(\'label[for="tp_item"]\').hide();
-                        break;
-                    case "head":
-                        $("#tp_menu_link").hide()
-                        $("#tp_menu_category").hide()
-                        $("#tp_menu_article").hide()
-                        $("#tp_menu_newlink").hide()
-                        $("#tp_menu_sub").show()
-                        $("#tp_menu_position").hide()
-						$("#tp_menu_icon").hide()
-						$("#tp_menu_iconhlp").hide()
-						$(\'label[for="tp_menu_icon"]\').hide();
-                        $(\'label[for="tp_menu_position"]\').hide();
-                        $(\'label[for="tp_menu_sub"]\').show();
-                        $(\'label[for="tp_menu_newlink"]\').hide();
-                        $(\'label[for="tp_item"]\').hide();
-                        break;
-                    case "cats":
-                        $("#tp_menu_link").hide()
-                        $("#tp_menu_category").show()
-                        $("#tp_menu_article").hide()
-                        $("#tp_menu_newlink").show()
-                        $("#tp_menu_sub").show()
-                        $("#tp_menu_position").hide()
-						$("#tp_menu_icon").hide()
-						$("#tp_menu_iconhlp").hide()
-                        $(\'label[for="tp_menu_icon"]\').hide();
-						$(\'label[for="tp_menu_position"]\').hide();
-                        $(\'label[for="tp_menu_sub"]\').show();
-                        $(\'label[for="tp_menu_newlink"]\').show();
-                        $(\'label[for="tp_item"]\').show();
-                        break;
-                    case "arti":
-                        $("#tp_menu_link").hide()
-                        $("#tp_menu_category").hide()
-                        $("#tp_menu_article").show()
-                        $("#tp_menu_newlink").show()
-                        $("#tp_menu_sub").show()
-                        $("#tp_menu_position").hide()
-						$("#tp_menu_icon").hide()
-						$("#tp_menu_iconhlp").hide()
-                        $(\'label[for="tp_menu_icon"]\').hide();
-                        $(\'label[for="tp_menu_position"]\').hide();
-                        $(\'label[for="tp_menu_sub"]\').show();
-                        $(\'label[for="tp_menu_newlink"]\').show();
-                        $(\'label[for="tp_item"]\').show();
-                        break;
-                    default:
-                        $("#tp_menu_link").hide()
-                        $("#tp_menu_newlink").hide()
-                        $("#tp_menu_category").show()
-                        $("#tp_menu_article").show()
-                        $("#tp_menu_sub").show()
-                        $("#tp_menu_position").hide()
-						$("#tp_menu_icon").hide()
-						$("#tp_menu_iconhlp").hide()
-                        $(\'label[for="tp_menu_icon"]\').hide();
-                        $(\'label[for="tp_menu_position"]\').hide();
-                        $(\'label[for="tp_menu_sub"]\').show();
-                        $(\'label[for="tp_menu_newlink"]\').hide();
-                        $(\'label[for="tp_item"]\').show();
-                }
-            });
-        $(function () {
-            $("#tp_menu_type").change();
-        });
-        </script>';
 }

@@ -1105,19 +1105,19 @@ input,select {
 }
 /* Main icons for SMF 2.1 */
 .main_icons.menu_tp::before {
-	background: url(../images/tinyportal/menu_tp.png) no-repeat;
+	background: url(../../../tp-images/menuicons/menu_tp.png) no-repeat;
 }
 .main_icons.menu_tparticle::before {
-	background: url(../images/tinyportal/menu_tparticle.png) no-repeat;
+	background: url(../../../tp-images/menuicons/menu_tparticle.png) no-repeat;
 }
 .main_icons.menu_tpdownload::before {
-	background: url(../images/tinyportal/menu_tpdownload.png) no-repeat;
+	background: url(../../../tp-images/menuicons/menu_tpdownload.png) no-repeat;
 }
 .main_icons.menu_tpshout::before {
-	background: url(../images/tinyportal/menu_tpshout.png) no-repeat;
+	background: url(../../../tp-images/menuicons/menu_tpshout.png) no-repeat;
 }
 .main_icons.menu_tpforum::before {
-	background: url(../images/tinyportal/menu_tpforum.png) no-repeat;
+	background: url(../../../tp-images/menuicons/menu_tpforum.png) no-repeat;
 }
 /* Font awesome icons for FA themes*/
 .fa-forum:before {

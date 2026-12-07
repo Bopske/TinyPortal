@@ -625,7 +625,7 @@ function editBlock($block_id = 0)
 		$context['TPortal']['menus'] = [];
 		$context['TPortal']['menus'][0] = [
 			'id' => 0,
-			'name' => 'Internal',
+			'name' => $txt['tp-internalmenu'],
 		];
 		if ($smcFunc['db_num_rows']($request) > 0) {
 			while ($row = $smcFunc['db_fetch_assoc']($request)) {

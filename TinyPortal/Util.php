@@ -131,6 +131,26 @@ class Util
 		return $period;
 	}
 
+	public static function menuIconFilename($icon)
+	{
+		$path = is_string($icon) ? str_replace('\\', '/', trim($icon)) : '';
+		if (preg_match('~^(?:https?:)?//~i', $path)) {
+			$path = rawurldecode(parse_url($path, PHP_URL_PATH) ?? '');
+		}
+
+		$filename = basename($path);
+		return preg_match('~^[^"<>?#%\x00-\x1f]+\.(?:png|gif|jpe?g|webp|svg|ico|avif|bmp)$~iD', $filename) ? $filename : '';
+	}
+
+	public static function menuIconUrl($icon)
+	{
+		global $boardurl;
+
+		$filename = self::menuIconFilename($icon);
+		return $filename === '' ? '' : rtrim($boardurl, '/') . '/tp-images/menuicons/' . rawurlencode($filename);
+	}
+
+
 	public static function downloadIconUrl($path)
 	{
 		global $boardurl;

@@ -244,6 +244,7 @@ $txt['tp-adminheader1'] = 'Settings & frontpage';
 $txt['tp_menuarticles'] = 'Articles & categories';
 $txt['tp-adminpanels'] = 'Panels & blocks';
 $txt['tp-menumanager'] = 'Menu manager';
+$txt['tp-internalmenu'] = 'SMF Menu';
 $txt['custom_modules'] = 'TP modules';
 
 // Various
