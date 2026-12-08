@@ -1984,3 +1984,346 @@ dl.tp_title dd {
 .tp_cursor_pointer {
 	cursor: pointer;
 }
+
+:is(#smf-menu-manager, #menu-manager) .tp-menu-grid > :is(.pos, .adm-pos, .name, .adm-name) {
+	text-align: left;
+}
+
+#smf-menu-manager .tp-menu-details.box {
+	width: 78%;
+}
+
+:is(#smf-menu-manager, #menu-manager) .size-on-responsive {
+	overflow-wrap: anywhere;
+}
+
+@media (min-width: 900px) {
+	:is(#smf-menu-manager, #menu-manager) .tp-menu-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 22fr) minmax(0, 78fr);
+	}
+
+	:is(#smf-menu-manager, #menu-manager) .tp-menu-details {
+		display: grid !important;
+		grid-template-columns: minmax(0, 29fr) minmax(0, 18fr) minmax(0, 11fr) minmax(0, 16fr) minmax(0, 11fr) minmax(7rem, 15fr);
+	}
+
+	#menu-manager .tp-menu-grid {
+		grid-template-columns: minmax(5em, 7fr) minmax(0, 15fr) minmax(0, 78fr);
+	}
+
+	#menu-manager .tp-menu-details {
+		grid-template-columns: minmax(0, 13fr) minmax(0, 26fr) minmax(6.5rem, 13fr) minmax(0, 15fr) minmax(0, 15fr) minmax(7rem, 12fr);
+	}
+
+	#menu-manager .tp-menu-details > .title-admin-area {
+		display: block;
+	}
+
+	:is(#smf-menu-manager, #menu-manager) .tp-menu-details.box,
+	:is(#smf-menu-manager, #menu-manager) .tp-menu-grid > .float-items,
+	:is(#smf-menu-manager, #menu-manager) .tp-menu-details > .float-items {
+		min-width: 0;
+		width: auto !important;
+		overflow-wrap: anywhere;
+	}
+
+	:is(#smf-menu-manager, #menu-manager) .tp-menu-grid > .float-items {
+		padding: 2px 6px !important;
+	}
+
+	:is(#smf-menu-manager, #menu-manager) .tp-menu-grid > .float-items,
+	:is(#smf-menu-manager, #menu-manager) .tp-menu-details > .float-items {
+		text-align: start !important;
+	}
+
+	:is(#smf-menu-manager, #menu-manager) .tp-menu-details > .tpcenter {
+		text-align: center !important;
+	}
+
+}
+
+#single-menus table.table_grid td {
+	padding: 0.5rem;
+}
+
+#single-menus table.table_grid .menu-overview-actions {
+	padding-inline: 1rem;
+}
+
+#single-menus .menu-overview-actions {
+	text-align: center;
+	white-space: nowrap;
+	width: 1%;
+}
+
+:root {
+	--tp-icon-button-min-width: 2.125rem;
+	--tp-icon-button-height: 2rem;
+	--tp-icon-button-gap: 0.125rem;
+}
+
+.tp-admin-icon-button {
+	min-width: var(--tp-icon-button-min-width);
+	text-align: center;
+}
+
+.tp-icon-buttons {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--tp-icon-button-gap);
+}
+
+.tp-icon-buttons > .button,
+.tp_admin_content .tp-icon-buttons > .button {
+	flex: 0 0 auto;
+	margin: 0;
+}
+
+.tp-admin-icon-button:has(> img) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	height: var(--tp-icon-button-height);
+	min-height: var(--tp-icon-button-height);
+	padding-block: 0;
+	vertical-align: middle;
+}
+
+.tp-admin-icon-button > img {
+	width: 1rem;
+	height: 1rem;
+	object-fit: contain;
+}
+
+#single-menus input[type="text"] {
+	box-sizing: border-box;
+	width: min(100%, 28rem);
+}
+
+#single-menus .menu-overview-add {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	align-items: center;
+	padding-top: 0.5rem;
+}
+
+#single-menus .menu-overview-add input {
+	flex: 0 1 28rem;
+	min-width: 0;
+}
+
+.tp-article-category-list .tp_flexrow {
+	box-sizing: border-box;
+	padding-inline-end: 1rem;
+}
+
+.tp-article-category-list :is(.tp_catactions, .tp_artactions) {
+	text-align: right;
+}
+
+.tp-article-category-list thead :is(.tp_catactions, .tp_artactions) {
+	text-align: center;
+}
+
+#edit-category .tp_catactions {
+	width: calc(5 * var(--tp-icon-button-min-width) + 4 * var(--tp-icon-button-gap));
+}
+
+#edit-articles .tp_artactions {
+	width: 5rem;
+}
+
+.tp-list-article-count {
+	flex: 0 0 8rem;
+	text-align: left;
+}
+
+.tp-list-actions {
+	justify-content: flex-end;
+}
+
+#edit-articles .tp_articleopts .tp-icon-buttons,
+#uncategorized .tp_articleopts .tp-icon-buttons,
+#submissions .tp_articleopts .tp-icon-buttons {
+	max-width: 100%;
+	flex-wrap: wrap;
+}
+
+#edit-articles .tp_artdel,
+#uncategorized .tp_artdel,
+#submissions .tp_artdel {
+	width: 2.5rem;
+}
+
+#edit-articles .tp_articleopts,
+#uncategorized .tp_articleopts,
+#submissions .tp_articleopts {
+	width: 16.5rem;
+}
+
+@media (max-width: 640px) {
+	.tp-article-category-list thead :is(.tp-list-article-count, .tp_catactions, .tp_artactions) {
+		display: none;
+	}
+
+	.tp-article-category-list tbody .tp_flexrow {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.tp-article-category-list tbody .tp-list-article-count {
+		text-align: right;
+	}
+
+	.tp-article-category-list .tp_flexrow > .tp-list-actions {
+		grid-column: 1 / -1;
+		width: auto;
+	}
+
+	.tp-article-category-list .tp_flexrow > .tp-list-actions > .button {
+		flex: 1 1 0;
+	}
+
+	.tp-article-category-list .tp_catname {
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+}
+
+@media (max-width: 899px) {
+	#menu-manager .tp-menu-layout-item .tp-menu-link-field {
+		display: none;
+	}
+}
+
+@media (min-width: 900px) {
+	:is(#tpadmin, #smf-menu-manager, #menu-manager) .table_grid:not(.tp-block-list) .tp-table-outer-cell {
+		padding-inline: 8px;
+	}
+
+	#tpadmin :is(.tp-article-list, .tp-download-category-list, .tp-download-submission-list) :is(.tp_admfirst, .tp_admlast, .box) {
+		display: contents !important;
+	}
+
+	#tpadmin .table_grid .tp-table-cell {
+		box-sizing: border-box;
+		min-width: 0;
+		width: auto !important;
+		padding-inline: 6px;
+		overflow-wrap: anywhere;
+		text-align: left !important;
+	}
+
+	#tpadmin .table_grid .tp-table-cell.tpcenter {
+		text-align: center !important;
+	}
+
+	#tpadmin :is(.tp-article-list, .tp-download-category-list, .tp-download-submission-list) :is(.show-on-responsive, .clearthefloat),
+	:is(#smf-menu-manager, #menu-manager) .tp-menu-details > .clearthefloat,
+	:is(#smf-menu-manager, #menu-manager) .show-on-responsive {
+		display: none;
+	}
+
+	#tpadmin :is(.tp-article-list, .tp-download-category-list, .tp-download-submission-list) .size-on-responsive,
+	:is(#smf-menu-manager, #menu-manager) .size-on-responsive {
+		float: none;
+	}
+
+	#tpadmin .tp-article-list .tp_admflexbox {
+		display: grid;
+		grid-template-columns: 5rem minmax(0, 3fr) minmax(0, 1.6fr) minmax(0, 1.35fr) min(40%, calc(7 * var(--tp-icon-button-min-width) + 6 * var(--tp-icon-button-gap))) minmax(0, 0.9fr) 2.5rem;
+		align-items: center;
+	}
+
+	#tpadmin .tp-article-list .tp_articleopts {
+		padding-inline: 0;
+	}
+}
+
+@media (min-width: 901px) {
+	#all-the-blocks .tp-block-list .tp-table-outer-cell {
+		padding-inline: 8px;
+	}
+
+	#all-the-blocks .tp-block-list .tp-block-value {
+		text-align: left;
+	}
+
+	#all-the-blocks .tp-block-list .adm-name input {
+		max-width: 100%;
+		text-align: inherit;
+	}
+}
+
+@media (max-width: 900px) {
+	#tpadmin .tp-download-category-list thead .tp_admflexbox {
+		display: flex;
+		column-gap: 0.5em;
+	}
+
+	#tpadmin .tp-download-category-list thead :is(.tp_pos, .tp_name) {
+		white-space: nowrap;
+	}
+
+	#tpadmin .tp-download-category-list thead .tp_pos {
+		min-width: max-content;
+	}
+}
+
+@media (min-width: 900px) {
+	#tpadmin .tp-download-category-list {
+		display: grid;
+		grid-template-columns: max-content minmax(min-content, 1fr) repeat(4, max-content);
+	}
+
+	#tpadmin .tp-download-category-list :is(thead, tbody, th, td, .tp_admflexbox) {
+		display: contents;
+	}
+
+	#tpadmin .tp-download-category-list tr {
+		display: grid;
+		grid-column: 1 / -1;
+		grid-template-columns: subgrid;
+		align-items: center;
+	}
+
+	#tpadmin .tp-download-category-list .tp-download-category-empty {
+		grid-column: 1 / -1;
+	}
+
+	#tpadmin .tp-download-category-list thead :is(.tp_pos, .tp_name, .tp_articleopts80) {
+		display: block;
+		white-space: nowrap;
+	}
+
+	#tpadmin .tp-download-category-list :is(.tp_pos, .tp_name, .tp_articleopts80) {
+		padding-block: 4px;
+	}
+
+}
+
+#tpadmin .tp-download-submission-list .size-on-responsive {
+	overflow-wrap: anywhere;
+}
+
+@media (min-width: 900px) {
+	#tpadmin .tp-download-submission-list .tp_admflexbox {
+		display: grid;
+		grid-template-columns: 3.75rem minmax(0, 3fr) minmax(0, 1.65fr) minmax(0, 2.5fr) minmax(0, 1fr);
+		align-items: center;
+	}
+
+	#tpadmin .tp-download-submission-list .tp_dlicon {
+		margin-inline: 0;
+		white-space: nowrap;
+	}
+
+	#tpadmin .tp-download-submission-list .tp_dlicon img {
+		float: none;
+		max-width: 100%;
+	}
+
+}

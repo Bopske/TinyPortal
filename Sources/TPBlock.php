@@ -427,16 +427,15 @@ function adminBlocks()
 			var img = document.getElementsByTagName("img");
 			for(var i = 0; i < img.length; i++)
 			{
-				if (img[i].className == "toggleButton")
-					img[i].onclick = toggleBlock;
+				if (img[i].classList.contains("toggleButton")) {
+					var control = img[i].parentNode.tagName === "BUTTON" ? img[i].parentNode : img[i];
+					control.onclick = toggleBlock.bind(img[i]);
+				}
 			}
 		}
-		function toggleBlock(e)
+		function toggleBlock()
 		{
-			var e = e ? e : window.event;
-			var target = e.target ? e.target : e.srcElement;
-			while(target.className != "toggleButton")
-				  target = target.parentNode;
+			var target = this;
 			var id = target.id.replace("blockonbutton", "");
 			var Ajax = getXMLHttpRequest();
 			Ajax.open("POST", "?action=tpadmin;blockon=" + id + ";' . $context['session_var'] . '=' . $context['session_id'] . '");

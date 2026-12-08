@@ -3639,7 +3639,7 @@ function TPortalDLAdmin()
 		$request = $smcFunc['db_query'](
 			'',
 			'
-			SELECT dl.id, dl.name, dl.file, dl.created, dl.filesize, dl.author_id as author_id, m.real_name as real_name
+			SELECT dl.id, dl.name, dl.icon, dl.file, dl.created, dl.filesize, dl.author_id as author_id, m.real_name as real_name
 			FROM {db_prefix}tp_dlmanager AS dl
 			LEFT JOIN {db_prefix}members AS m
 				ON dl.author_id = m.id_member
@@ -3653,6 +3653,7 @@ function TPortalDLAdmin()
 				$context['TPortal']['dl_admitems'][] = [
 					'id' => $row['id'],
 					'name' => $row['name'],
+					'icon' => TPUtil::downloadIconUrl($row['icon']),
 					'file' => $row['file'],
 					'filesize' => floor($row['filesize'] / 1024),
 					'href' => $scripturl . '?action=tportal;sa=download;dl=adminitem' . $row['id'],

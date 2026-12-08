@@ -525,6 +525,16 @@ function do_menus()
 		}
 	}
 
+	if ($context['TPortal']['subaction'] === 'menubox' && isset($_GET['mid']) && $mid == 0) {
+		$context['TPortal']['smf_menu_buttons'] = array_filter(
+			$context['TPortal']['menubox'][0] ?? [],
+			static function ($item) {
+				return $item['type'] === 'menu';
+			}
+		);
+	}
+
+
 	get_articles();
 	// collect categories
 	$request = $smcFunc['db_query'](
@@ -1356,30 +1366,26 @@ function do_articles()
 
 		function startToggle()
 		{
-			var img = document.getElementsByTagName("img");
+			var handlers = {
+				toggleFront: toggleFront,
+				toggleSticky: toggleSticky,
+				toggleLock: toggleLock,
+				toggleActive: toggleActive,
+				toggleFeatured: toggleFeatured
+			};
 
-			for(var i = 0; i < img.length; i++)
-			{
-				if (img[i].classList.contains("toggleFront"))
-					img[i].onclick = toggleFront;
-				else if (img[i].classList.contains("toggleSticky"))
-					img[i].onclick = toggleSticky;
-				else if (img[i].classList.contains("toggleLock"))
-					img[i].onclick = toggleLock;
-				else if (img[i].classList.contains("toggleActive"))
-					img[i].onclick = toggleActive;
-				else if (img[i].classList.contains("toggleFeatured"))
-					img[i].onclick = toggleFeatured;
-			}
+			Object.keys(handlers).forEach(function (name) {
+				document.querySelectorAll("img." + name).forEach(function (image) {
+					var control = image.parentNode.tagName === "BUTTON" ? image.parentNode : image;
+					control.onclick = handlers[name].bind(image);
+				});
+			});
 		}
 
-		function toggleActive(e)
-		{
-			var e = e ? e : window.event;
-			var target = e.target ? e.target : e.srcElement;
 
-			while(!target.classList.contains("toggleActive"))
-				  target = target.parentNode;
+		function toggleActive()
+		{
+			var target = this;
 
 			var id = target.id.replace("artActive", "");
 			var Ajax = getXMLHttpRequest();
@@ -1401,13 +1407,9 @@ function do_articles()
 			var params = "?action=tpadmin;arton=" + id + ";' . $context['session_var'] . '=' . $context['session_id'] . '";
 			Ajax.send(params);
 		}
-		function toggleFront(e)
+		function toggleFront()
 		{
-			var e = e ? e : window.event;
-			var target = e.target ? e.target : e.srcElement;
-
-			while(!target.classList.contains("toggleFront"))
-				  target = target.parentNode;
+			var target = this;
 
 			var id = target.id.replace("artFront", "");
 			var Ajax = getXMLHttpRequest();
@@ -1429,13 +1431,9 @@ function do_articles()
 			var params = "?action=tpadmin;artfront=" + id + ";' . $context['session_var'] . '=' . $context['session_id'] . '";
 			Ajax.send(params);
 		}
-		function toggleSticky(e)
+		function toggleSticky()
 		{
-			var e = e ? e : window.event;
-			var target = e.target ? e.target : e.srcElement;
-
-			while(!target.classList.contains("toggleSticky"))
-				  target = target.parentNode;
+			var target = this;
 
 			var id = target.id.replace("artSticky", "");
 			var Ajax = getXMLHttpRequest();
@@ -1457,13 +1455,9 @@ function do_articles()
 			var params = "?action=tpadmin;artsticky=" + id + ";' . $context['session_var'] . '=' . $context['session_id'] . '";
 			Ajax.send(params);
 		}
-		function toggleLock(e)
+		function toggleLock()
 		{
-			var e = e ? e : window.event;
-			var target = e.target ? e.target : e.srcElement;
-
-			while(!target.classList.contains("toggleLock"))
-				  target = target.parentNode;
+			var target = this;
 
 			var id = target.id.replace("artLock", "");
 			var Ajax = getXMLHttpRequest();
@@ -1485,10 +1479,9 @@ function do_articles()
 			var params = "?action=tpadmin;artlock=" + id + ";' . $context['session_var'] . '=' . $context['session_id'] . '";
 			Ajax.send(params);
 		}
-		function toggleFeatured(e)
+		function toggleFeatured()
 		{
-			var e = e ? e : window.event;
-			var target = e.target ? e.target : e.srcElement;
+			var target = this;
 
 			var aP=document.getElementsByTagName(\'img\');
 			for(var i=0; i<aP.length; i++)
@@ -1499,9 +1492,6 @@ function do_articles()
 				}
 			}
 
-
-			while(!target.classList.contains("toggleFeatured"))
-				  target = target.parentNode;
 
 			var id = target.id.replace("artFeatured", "");
 			var Ajax = getXMLHttpRequest();
