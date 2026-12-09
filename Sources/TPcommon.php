@@ -91,7 +91,7 @@ function tp_createthumb($picture, $width, $height, $thumb)
 	return $thumb;
 }
 
-function TPuploadpicture($widthhat, $maxsize = '1800', $destdir = 'tp-images', bool $useHashedFilename = true, bool $useUserPrefix = true, ?callable $onError = null)
+function TPuploadpicture($widthhat, $maxsize = '1800', $destdir = 'tp-images', bool $useHashedFilename = true, bool $useUserPrefix = true, ?callable $onError = null, int $pngSize = 0)
 {
 	global $context, $boarddir, $txt;
 	$fail = static function ($message) use ($onError) {
@@ -151,7 +151,8 @@ function TPuploadpicture($widthhat, $maxsize = '1800', $destdir = 'tp-images', b
 		$_FILES[$widthhat]['tmp_name'],
 		$directory,
 		$user_prefix,
-		$useHashedFilename ? null : ($_FILES[$widthhat]['name'] ?? '')
+		$useHashedFilename ? null : ($_FILES[$widthhat]['name'] ?? ''),
+		$pngSize
 	);
 
 	if ($name === false) {

@@ -330,7 +330,7 @@ function do_subaction($tpsub)
 		isAllowedTo('tp_articles');
 		do_articles();
 	}
-	elseif (in_array($tpsub, ['articles', 'strays', 'categories', 'addcategory', 'submission', 'artsettings', 'articons', 'clist']) && allowedTo(['tp_articles', 'tp_editownarticle'])) {
+	elseif (in_array($tpsub, ['articles', 'strays', 'categories', 'addcategory', 'submission', 'artsettings', 'clist']) && allowedTo(['tp_articles', 'tp_editownarticle'])) {
 		do_articles();
 	}
 	elseif (in_array($tpsub, ['blocks', 'panels']) && (allowedTo('tp_blocks'))) {
@@ -1680,9 +1680,6 @@ function do_articles()
 	if ($context['TPortal']['subaction'] == 'artsettings') {
 		TPadd_linktree($scripturl . '?action=tpadmin;sa=artsettings', $txt['tp-artsettings']);
 	}
-	elseif ($context['TPortal']['subaction'] == 'articons') {
-		TPadd_linktree($scripturl . '?action=tpadmin;sa=articons', $txt['tp-adminicons']);
-	}
 }
 
 function do_admin($tpsub = 'overview')
@@ -2346,20 +2343,6 @@ function do_postchecks()
 						'artid' => $ccats,
 					]
 				);
-			}
-			return $from;
-		}
-		// from articons...
-		elseif ($from == 'articons') {
-			checkSession('post');
-			isAllowedTo('tp_articles');
-
-			if (isset($_POST['tp_article_delete_icon'])) {
-				TPArticle::removeIllustration($_POST['tp_article_delete_icon']);
-			}
-			elseif (isset($_FILES['tp_article_newillustration']['error']) && $_FILES['tp_article_newillustration']['error'] !== UPLOAD_ERR_NO_FILE) {
-				require_once SOURCEDIR . '/TPArticle.php';
-				tp_upload_article_illustration('tp_article_newillustration');
 			}
 			return $from;
 		}

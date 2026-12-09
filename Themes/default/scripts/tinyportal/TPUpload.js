@@ -81,17 +81,6 @@ async function tpUploadArticleIcon(input, file) {
             select.dispatchEvent(new Event('change', {bubbles: true}));
             form.querySelector('#tp-illu').src = url;
             form.querySelector('.tp_article_icon img').src = url;
-        } else {
-            const list = document.getElementById('tp_article_icon_list');
-            const template = document.getElementById('tp_article_icon_template');
-            const card = template.content.cloneNode(true);
-            const image = card.querySelector('img');
-            image.src = url;
-            image.alt = filename;
-            image.title = filename;
-            card.querySelector('[name="tp_article_delete_icon"]').value = filename;
-            card.querySelector('[data-tp-icon-filename]').textContent = filename;
-            list.prepend(card);
         }
     } catch {
         alert(input.dataset.tpUploadFailed);

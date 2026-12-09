@@ -413,7 +413,7 @@ function template_main()
 			echo '
 			<div class="windowbg">
 				<div class="tp_flexrow">
-					<div class="tp_dlicon">
+					<div class="tp_dlicon tp-download-item-icon">
 						' , ($dlitem['icon'] != '' && strpos($dlitem['icon'], 'blank.gif') == false) ? '<img src="' . $dlitem['icon'] . '" alt="' . $dlitem['name'] . '"  />' : '<img class="dl_icon" src="' . $settings['tp_images_url'] . '/TPnodl.png" alt="' . $dlitem['name'] . '"  />' , '
 					</div>
 					<div class="tp_dldetails">

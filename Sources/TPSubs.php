@@ -1747,12 +1747,6 @@ function TPadminIndex($tpsub = '', $module_admin = false)
 				'href' => $scripturl . '?action=tpadmin;sa=artsettings',
 				'is_selected' => $tpsub == 'artsettings',
 			],
-			'icons' => [
-				'title' => $txt['tp-adminicons'],
-				'description' => $txt['tp-articledesc5'],
-				'href' => $scripturl . '?action=tpadmin;sa=articons',
-				'is_selected' => $tpsub == 'articons',
-			],
 		];
 	}
 

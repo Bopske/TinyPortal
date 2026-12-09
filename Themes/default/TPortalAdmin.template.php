@@ -119,7 +119,8 @@ function template_overview()
 		foreach ($context['admin_tabs'] as $ad => $tab) {
 			$tabs = [];
 			foreach ($tab as $t => $tb) {
-				echo '<div class="tp-strong"><a href="' . $tb['href'] . '"><img style="margin-bottom: 8px;" src="' . $settings['tp_images_url'] . '/TPov_' . strtolower($t) . '.png" alt="TPov_' . strtolower($t) . '" /><br>' . $tb['title'] . '</a></div>';
+				$icon = $tb['overview_icon'] ?? 'TPov_' . strtolower($t) . '.png';
+				echo '<div class="tp-strong"><a href="' . $tb['href'] . '"><img style="margin-bottom: 8px;" src="' . $settings['tp_images_url'] . '/' . rawurlencode($icon) . '" alt="" /><br>' . $tb['title'] . '</a></div>';
 			}
 		}
 	}
@@ -1573,66 +1574,6 @@ function template_artsettings()
 }
 
 // Article icons Page
-function template_articons()
-{
-	global $context, $settings, $options, $txt, $scripturl, $modSettings, $boarddir, $boardurl, $language;
-
-	tp_collectArticleIcons();
-
-	echo '
-	<form accept-charset="', $context['character_set'], '" name="tpadmin_news" enctype="multipart/form-data" action="' . $scripturl . '?action=tpadmin" method="post">
-		<input type="hidden" name="sc" value="', $context['session_id'], '" />
-		<input type="hidden" name="tpadmin_form" value="articons">
-		<div class="cat_bar"><h3 class="catbg">' . $txt['tp-adminicons'] . '</h3></div>
-		<p class="information">' , sprintf($txt['tp-adminiconsinfo'], $context['TPortal']['icon_max_size'], $context['TPortal']['icon_width']) , '</p>
-		<div class="cat_bar"><h3 class="catbg">' . $txt['tp-adminicons7'] . '</h3></div>
-		<div id="article-icons">
-			<div class="windowbg noup">
-				<dl class="tp_title settings">
-					<dt>
-						', $txt['tp-adminicons6'], '<br>
-						<span class="smalltext">', $txt['tp-maxsize'] ,' ', $context['TPortal']['icon_max_size'] ,' ' . $txt['tp-kb'] . '</span>
-					</dt>
-					<dd>
-						<input type="file" name="tp_article_newillustration" ', template_tp_article_icon_upload_attributes(), ' />
-					</dd>
-				</dl>
-				<input type="submit" class="button" value="', $txt['tp-upload'], '"><br>
-				<div id="tp_article_icon_list" class="tp_imagewrapper">';
-
-	foreach ($context['TPortal']['articons']['illustrations'] as $icon) {
-		template_tp_article_icon_card($icon['file'], $icon['background']);
-	}
-
-	echo '
-				</div>
-				<template id="tp_article_icon_template">';
-	template_tp_article_icon_card('', '');
-	echo '
-				</template>
-				<p class="clearthefloat"></p>
-			</div>
-		</div>
-	</form>';
-}
-
-function template_tp_article_icon_card($filename, $url)
-{
-	global $txt;
-
-	$filename = htmlspecialchars($filename, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-	echo '
-				<div>
-					<div class="tp_icontile">
-						<img', $url === '' ? '' : ' src="' . htmlspecialchars($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '"', ' alt="', $filename, '" title="', $filename, '">
-					</div>
-					<div class="tpcenter">
-						<div data-tp-icon-filename>', $filename, '</div>
-						<button type="submit" class="button floatnone" name="tp_article_delete_icon" value="', $filename, '" data-confirm="', htmlspecialchars($txt['tp-article-icon-delete-confirm'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), '" onclick="return confirm(this.dataset.confirm);" formnovalidate>', $txt['tp-remove'], '</button>
-					</div>
-				</div>';
-}
-
 // Panel Settings Page
 function template_panels()
 {
