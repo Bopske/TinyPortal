@@ -131,6 +131,29 @@ class Util
 		return $period;
 	}
 
+	public static function orderMenuChildren(array $items)
+	{
+		ksort($items, SORT_NUMERIC);
+		$last = 0;
+		foreach ($items as $item) {
+			$last = max($last, min(2147483647, (int) $item['subtype']));
+		}
+
+		foreach ($items as &$item) {
+			$position = min(2147483647, (int) $item['subtype']);
+			if ($position <= 0) {
+				$position = $last = $last < 2147483647 ? $last + 1 : $last;
+			}
+			$item['submenu_pos'] = $position;
+		}
+		unset($item);
+
+		uasort($items, static function ($a, $b) {
+			return ($a['submenu_pos'] <=> $b['submenu_pos']) ?: ((int) $a['id'] <=> (int) $b['id']);
+		});
+		return $items;
+	}
+
 	public static function menuIconFilename($icon)
 	{
 		$path = is_string($icon) ? str_replace('\\', '/', trim($icon)) : '';

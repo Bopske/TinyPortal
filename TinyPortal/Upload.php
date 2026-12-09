@@ -222,15 +222,16 @@ class Upload
 	 *
 	 * Only JPEG, PNG and GIF are accepted. The filename uses the trusted
 	 * prefix and either random bytes or a sanitized original name.
-	 * The extension is always derived from the decoded image type.
+	 * The extension reflects the re-encoded image type.
 	 *
 	 * @param string $source Temporary uploaded file.
 	 * @param string $directory Destination directory.
 	 * @param string $prefix Trusted application-generated prefix.
 	 * @param string|null $originalFilename Original filename, or null to use random bytes.
+	 * @param int $pngSize If positive, fit the image into a transparent square PNG of this size.
 	 * @return string|false Generated filename, or false on failure.
 	 */
-	public function upload_image_file(string $source, string $directory, string $prefix = '', $originalFilename = null)
+	public function upload_image_file(string $source, string $directory, string $prefix = '', $originalFilename = null, int $pngSize = 0)
 	{
 		if (!is_file($source)) {
 			$this->set_error(100);
@@ -270,7 +271,8 @@ class Upload
 		$height = (int) $image_info[1];
 
 		// Bound image dimensions to limit excessive memory consumption.
-		if ($width < 1 || $height < 1 || $width > 10000 || $height > 10000 || ($width * $height) > 40000000) {
+		$maxPixels = $pngSize > 0 ? 4000000 : 40000000;
+		if ($width < 1 || $height < 1 || $width > 10000 || $height > 10000 || ($width * $height) > $maxPixels) {
 			$this->set_error(104);
 			return false;
 		}
@@ -293,6 +295,27 @@ class Upload
 		if ($image === false) {
 			$this->set_error(104);
 			return false;
+		}
+
+		if ($pngSize > 0) {
+			$canvas = imagecreatetruecolor($pngSize, $pngSize);
+			$scale = min($pngSize / $width, $pngSize / $height);
+			$scaledWidth = max(1, (int) round($width * $scale));
+			$scaledHeight = max(1, (int) round($height * $scale));
+			if ($canvas === false) {
+				$this->set_error(105);
+				return false;
+			}
+			imagealphablending($canvas, false);
+			imagesavealpha($canvas, true);
+			imagefill($canvas, 0, 0, imagecolorallocatealpha($canvas, 0, 0, 0, 127));
+			if (!imagecopyresampled($canvas, $image, intdiv($pngSize - $scaledWidth, 2), intdiv($pngSize - $scaledHeight, 2), 0, 0, $scaledWidth, $scaledHeight, $width, $height)) {
+				$this->set_error(105);
+				return false;
+			}
+			$image = $canvas;
+			$image_info[2] = IMAGETYPE_PNG;
+			unset($canvas);
 		}
 
 		// Prefix is supplied by TPuploadpicture from the authenticated
@@ -362,7 +385,7 @@ class Upload
 
 			case IMAGETYPE_PNG:
 				imagesavealpha($image, true);
-				$success = @imagepng($image, $destination, 6);
+				$success = @imagepng($image, $destination, $pngSize > 0 ? 9 : 6);
 				break;
 
 			case IMAGETYPE_GIF:

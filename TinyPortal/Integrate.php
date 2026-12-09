@@ -495,39 +495,95 @@ class Integrate
 		$request = $dB->db_query(
 			'',
 			'
-            SELECT value1 AS name , value2 AS newlink , value3 AS href , value7 AS position , value8 AS menuicon
+            SELECT id, subtype, value1 AS name, value2 AS newlink, value3 AS href, value5 AS off, value7 AS position, value8 AS menuicon
             FROM {db_prefix}tp_variables
             WHERE type = {string:type}
             AND value3 LIKE {string:mainmenu}
-            AND value5 = 0',
+            AND subtype2 = 0
+            AND (value5 = 0 OR value7 LIKE {string:child})',
 			[
 				'type' => 'menubox',
-				'mainmenu' => 'menu%'
+				'mainmenu' => 'menu%',
+				'child' => 'child:%',
 			]
 		);
 
-		if ($dB->db_num_rows($request) > 0) {
-			$i = 0;
-			while ($row = $dB->db_fetch_assoc($request)) {
-				// Add the admin button
-				$i++;
-				$filename = Util::menuIconFilename($row['menuicon']);
-				$icon = $filename === '' ? '0' : '../../../tp-images/menuicons/' . $filename;
-				$buttons = array_merge(
-					array_slice($buttons, 0, array_search($row['position'], array_keys($buttons), true) + 1),
-					[
-						'tpbutton' . $i => [
-							'icon' => $icon,
-							'title' => $row['name'],
-							'target' => (($row['newlink'] == 1) ? ' target="_blank"' : ''),
-							'href' => substr($row['href'], 4),
-							'show' => true,
-						],
-					],
-					$buttons
-				);
+		$children = [];
+		$parentKeys = [];
+		$i = 0;
+		while ($row = $dB->db_fetch_assoc($request)) {
+			$href = substr($row['href'], 4);
+			$row['href'] = strpos($href, '?') === 0 ? $scripturl . $href : $href;
+			if (strpos($row['position'], 'child:') === 0) {
+				$children[substr($row['position'], 6)][$row['id']] = $row;
+				continue;
 			}
-			$dB->db_free_result($request);
+
+			$key = 'tpbutton' . ++$i;
+			$parentKeys['item:' . $row['id']] = $key;
+			$filename = Util::menuIconFilename($row['menuicon']);
+			$buttons = array_merge(
+				array_slice($buttons, 0, array_search($row['position'], array_keys($buttons), true) + 1),
+				[
+					$key => [
+						'tp_menu_item_id' => (int) $row['id'],
+						'icon' => $filename === '' ? '0' : '../../../tp-images/menuicons/' . $filename,
+						'title' => $row['name'],
+						'target' => $row['newlink'] == 1 ? ' target="_blank"' : '',
+						'href' => $row['href'],
+						'show' => self::canSeeMenuDestination($row['href']),
+					],
+				],
+				$buttons
+			);
+		}
+		$dB->db_free_result($request);
+
+		foreach ($children as $parent => $siblings) {
+			$key = $parentKeys[$parent] ?? $parent;
+			if (empty($buttons[$key]['show'])) {
+				continue;
+			}
+
+			foreach (Util::orderMenuChildren($siblings) as $row) {
+				if ((int) $row['off'] !== 0 || !self::canSeeMenuDestination($row['href'])) {
+					continue;
+				}
+				$child = [
+					'title' => $row['name'],
+					'href' => $row['href'],
+					'show' => true,
+				];
+				if ($row['newlink'] == 1) {
+					$child['target'] = '_blank';
+				}
+				$buttons[$key]['sub_buttons']['tpchild' . $row['id']] = $child;
+			}
+		}
+	}
+
+	public static function canSeeMenuDestination($url)
+	{
+		global $context, $scripturl;
+
+		$route = strpos($url, $scripturl . '?') === 0 ? substr($url, strlen($scripturl)) : $url;
+		switch ($route) {
+			case '?action=tportal;sa=download;dl=0':
+			case '?action=tportal;sa=download;dl=stats':
+			case '?action=tportal;sa=download;dl=search':
+				return !empty($context['TPortal']['show_download']);
+			case '?action=tportal;sa=download;dl=upload':
+				return !empty($context['TPortal']['show_download']) && allowedTo(['tp_dlmanager', 'tp_dlupload']);
+			case '?action=tportal;sa=myarticles':
+				return empty($context['user']['is_guest']);
+			case '?action=tpshout;shout=show20':
+				return allowedTo('tp_can_shout');
+			case '?action=tportal;sa=addarticle_html':
+				return allowedTo('tp_submithtml');
+			case '?action=tportal;sa=addarticle_bbc':
+				return allowedTo('tp_submitbbc');
+			default:
+				return true;
 		}
 	}
 
@@ -565,12 +621,19 @@ class Integrate
 		$portalMatch = null;
 
 		// Read SMF's final menu so this also works when the menu came from cache.
+		$menuLinks = [];
 		foreach ($context['menu_buttons'] as $key => $button) {
-			if (!preg_match('/^tpbutton[0-9]+$/D', $key) || empty($button['href'])) {
-				continue;
+			if (preg_match('/^tpbutton[0-9]+$/D', $key) && !empty($button['href'])) {
+				$menuLinks[] = [$key, $button['href']];
 			}
-
-			$url = html_entity_decode($button['href'], ENT_QUOTES, 'UTF-8');
+			foreach ($button['sub_buttons'] ?? [] as $childKey => $child) {
+				if (preg_match('/^tpchild[0-9]+$/D', $childKey) && !empty($child['href'])) {
+					$menuLinks[] = [$key, $child['href']];
+				}
+			}
+		}
+		foreach ($menuLinks as [$key, $href]) {
+			$url = html_entity_decode($href, ENT_QUOTES, 'UTF-8');
 			$destination = explode('#', $url, 2)[0];
 			if ($destination === '') {
 				continue;

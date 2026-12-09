@@ -1327,6 +1327,10 @@ h4.h4dl {
 	text-align: right;
 	padding: 1%;
 }
+.tp_dltablelist .windowbg.tp_dlsortlinks,
+.windowbg.tp-download-list-tabs {
+	padding: 0.4em 0.85rem;
+}
 .tp_dltablelist, .tpbottom {
 	margin-bottom: .5em;
 }
@@ -1521,6 +1525,33 @@ dl.tp_title dd {
 .tp_countnr {
 	font-size: 14px;
 	font-weight: bold;
+}
+.tp-download-compact-list > .windowbg:not(.tp_dlsortlinks) {
+	padding: 0.4rem 0.85rem;
+}
+.tp-download-compact-list .tp_dlthumb {
+	width: 38px;
+	min-width: 38px;
+	height: 38px;
+}
+.tp-download-compact-list .tp_dlthumb img {
+	max-width: 100%;
+	max-height: 100%;
+}
+.tp-download-compact-list .tp_dldetails {
+	margin-block: 0;
+}
+.tp-download-compact-list :is(.tp_countblock_a, .tp_countblock_b, .tp_countblock_c) {
+	padding: 0.15rem 0.5rem;
+	line-height: 1.35;
+}
+.tp-download-compact-list :is(.tp_countblock_a, .tp_countblock_b) {
+	width: max-content;
+	min-width: 8em;
+}
+.tp-download-compact-list .tp_dlsummary {
+	margin-block-start: 0.35rem;
+	padding-block-start: 0.35rem;
 }
 .tp_dlinfo .tp_dlshow-on-responsive, .table_grid .tp_dlshow-on-responsive {
 	display: none;
@@ -1993,6 +2024,20 @@ dl.tp_title dd {
 	width: 78%;
 }
 
+#smf-menu-manager .tp-smf-submenu-pos {
+	box-sizing: border-box;
+	max-width: 100%;
+}
+
+#smf-menu-manager .tp-smf-submenu-name {
+	display: block;
+	padding-inline-start: 1em;
+}
+
+#tp-menu-item [data-menu-scope][hidden] {
+	display: none !important;
+}
+
 :is(#smf-menu-manager, #menu-manager) .size-on-responsive {
 	overflow-wrap: anywhere;
 }
@@ -2000,12 +2045,12 @@ dl.tp_title dd {
 @media (min-width: 900px) {
 	:is(#smf-menu-manager, #menu-manager) .tp-menu-grid {
 		display: grid;
-		grid-template-columns: minmax(0, 22fr) minmax(0, 78fr);
+		grid-template-columns: minmax(0, 28fr) minmax(0, 72fr);
 	}
 
 	:is(#smf-menu-manager, #menu-manager) .tp-menu-details {
 		display: grid !important;
-		grid-template-columns: minmax(0, 29fr) minmax(0, 18fr) minmax(0, 11fr) minmax(0, 16fr) minmax(0, 11fr) minmax(7rem, 15fr);
+		grid-template-columns: clamp(6.5rem, 18%, 10rem) minmax(0, 32fr) minmax(0, 11fr) minmax(0, 11fr) minmax(0, 16fr) minmax(7rem, 15fr);
 	}
 
 	#menu-manager .tp-menu-grid {
@@ -2204,7 +2249,7 @@ dl.tp_title dd {
 		padding-inline: 8px;
 	}
 
-	#tpadmin :is(.tp-article-list, .tp-download-category-list, .tp-download-submission-list) :is(.tp_admfirst, .tp_admlast, .box) {
+	#tpadmin :is(.tp-article-list, .tp-download-category-list, .tp-download-submission-list, .tp-download-file-list) :is(.tp_admfirst, .tp_admlast, .box) {
 		display: contents !important;
 	}
 
@@ -2221,13 +2266,13 @@ dl.tp_title dd {
 		text-align: center !important;
 	}
 
-	#tpadmin :is(.tp-article-list, .tp-download-category-list, .tp-download-submission-list) :is(.show-on-responsive, .clearthefloat),
+	#tpadmin :is(.tp-article-list, .tp-download-category-list, .tp-download-submission-list, .tp-download-file-list) :is(.show-on-responsive, .clearthefloat),
 	:is(#smf-menu-manager, #menu-manager) .tp-menu-details > .clearthefloat,
 	:is(#smf-menu-manager, #menu-manager) .show-on-responsive {
 		display: none;
 	}
 
-	#tpadmin :is(.tp-article-list, .tp-download-category-list, .tp-download-submission-list) .size-on-responsive,
+	#tpadmin :is(.tp-article-list, .tp-download-category-list, .tp-download-submission-list, .tp-download-file-list) .size-on-responsive,
 	:is(#smf-menu-manager, #menu-manager) .size-on-responsive {
 		float: none;
 	}
@@ -2258,12 +2303,24 @@ dl.tp_title dd {
 	}
 }
 
-@media (max-width: 900px) {
-	#tpadmin .tp-download-category-list thead .tp_admflexbox {
-		display: flex;
-		column-gap: 0.5em;
-	}
+#tpadmin :is(.tp-download-category-list, .tp-download-submission-list, .tp-download-file-list) tbody > .windowbg {
+	margin: 0;
+	padding: 0;
+	border-radius: 0;
+	box-shadow: none;
+}
 
+#tpadmin :is(.tp-download-category-list, .tp-download-submission-list, .tp-download-file-list) .tp-table-cell > img {
+	max-width: min(100%, 2rem);
+	max-height: 2rem;
+	object-fit: contain;
+}
+
+#tpadmin :is(.tp-download-submission-list, .tp-download-file-list) thead .tp_dlicon {
+	margin-block: 0;
+}
+
+@media (max-width: 900px) {
 	#tpadmin .tp-download-category-list thead :is(.tp_pos, .tp_name) {
 		white-space: nowrap;
 	}
@@ -2279,51 +2336,82 @@ dl.tp_title dd {
 		grid-template-columns: max-content minmax(min-content, 1fr) repeat(4, max-content);
 	}
 
-	#tpadmin .tp-download-category-list :is(thead, tbody, th, td, .tp_admflexbox) {
+	#tpadmin .tp-download-category-list :is(thead, tbody, td, .tp_admflexbox) {
 		display: contents;
 	}
 
-	#tpadmin .tp-download-category-list tr {
+	#tpadmin .tp-download-category-list :is(tr, thead th) {
 		display: grid;
 		grid-column: 1 / -1;
 		grid-template-columns: subgrid;
 		align-items: center;
 	}
 
+	#tpadmin .table_grid.tp-download-category-list thead .tp-table-outer-cell {
+		padding-inline: 0;
+	}
+
+	#tpadmin :is(.tp-download-category-list, .tp-download-submission-list, .tp-download-file-list) thead :is(.title_bar, th) {
+		border-radius: 0;
+	}
+
+	#tpadmin .table_grid:is(.tp-download-category-list, .tp-download-submission-list, .tp-download-file-list) thead .tp-table-outer-cell {
+		padding-block: 0;
+	}
+
+	#tpadmin .tp-download-category-list tbody > .windowbg {
+		border-width: 0 0 1px;
+		border-color: var(--tp_border);
+		border-style: solid;
+	}
+
 	#tpadmin .tp-download-category-list .tp-download-category-empty {
 		grid-column: 1 / -1;
 	}
 
-	#tpadmin .tp-download-category-list thead :is(.tp_pos, .tp_name, .tp_articleopts80) {
+	#tpadmin .tp-download-category-list thead .tp-table-cell {
 		display: block;
 		white-space: nowrap;
 	}
 
-	#tpadmin .tp-download-category-list :is(.tp_pos, .tp_name, .tp_articleopts80) {
+	#tpadmin :is(.tp-download-category-list, .tp-download-submission-list, .tp-download-file-list) .tp-table-cell {
 		padding-block: 4px;
+	}
+
+	#tpadmin :is(.tp-download-submission-list, .tp-download-file-list) tbody .tp-table-outer-cell {
+		padding-block: 0;
 	}
 
 }
 
-#tpadmin .tp-download-submission-list .size-on-responsive {
+#tpadmin :is(.tp-download-submission-list, .tp-download-file-list) .size-on-responsive {
 	overflow-wrap: anywhere;
 }
 
 @media (min-width: 900px) {
+	#tpadmin .tp-download-file-list .tp_admflexbox {
+		display: grid;
+		grid-template-columns: 3.75rem minmax(0, 3fr) minmax(0, 1.25fr) minmax(0, 2.5fr) minmax(0, 1fr) 3.5rem;
+		align-items: center;
+	}
+
+	#tpadmin .tp-download-file-list tbody .tp_filesize {
+		text-align: right !important;
+	}
+
 	#tpadmin .tp-download-submission-list .tp_admflexbox {
 		display: grid;
 		grid-template-columns: 3.75rem minmax(0, 3fr) minmax(0, 1.65fr) minmax(0, 2.5fr) minmax(0, 1fr);
 		align-items: center;
 	}
 
-	#tpadmin .tp-download-submission-list .tp_dlicon {
+	#tpadmin :is(.tp-download-submission-list, .tp-download-file-list) .tp_dlicon {
 		margin-inline: 0;
 		white-space: nowrap;
 	}
 
-	#tpadmin .tp-download-submission-list .tp_dlicon img {
+	#tpadmin :is(.tp-download-submission-list, .tp-download-file-list) .tp_dlicon img {
 		float: none;
-		max-width: 100%;
 	}
 
 }

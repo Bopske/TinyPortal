@@ -216,6 +216,19 @@ function template_main()
 					</dl>
 				</details>
 			<hr>
+				<details class="tp_form_section" data-tp-dl-section="stats"', in_array('stats', $context['TPortal']['dl_open_sections'], true) ? ' open' : '', '>
+					<summary>', $txt['tp-dl-section-stats'], '</summary>
+					<input type="hidden" name="tp_dl_stats_settings" value="1">
+					<dl class="settings">';
+		foreach ($context['TPortal']['dl_stats_options'] as $stat) {
+			echo '
+						<dt><label for="tp_dl_stat_', $stat, '">', $txt['tp-dl-stat-' . $stat], '</label></dt>
+						<dd><input type="checkbox" id="tp_dl_stat_', $stat, '" name="tp_dl_stats_sections[]" value="', $stat, '"', in_array($stat, $context['TPortal']['dl_stats_selected'], true) ? ' checked' : '', '></dd>';
+		}
+		echo '
+					</dl>
+				</details>
+			<hr>
 				<details class="tp_form_section" data-tp-dl-section="publication"', in_array('publication', $context['TPortal']['dl_open_sections'], true) ? ' open' : '', '>
 					<summary>', $txt['tp-dl-section-publication'], '</summary>
 					<dl class="settings">
@@ -257,7 +270,7 @@ function template_main()
 			<p class="information">' , $txt['tp-helpdownload1'] , '</p>';
 		echo '
 			<div class="flow_auto">
-			<table class="table_grid tp-download-category-list">';
+			<table class="table_grid tp_admin tp-download-category-list">';
 		template_tp_download_category_header();
 		echo '
 				<tbody>';
@@ -280,19 +293,19 @@ function template_main()
 							<div class="tp_admlast">
 								<a href="" class="clickme">' . $txt['tp-more'] . '</a>
 								<div class="box">
-									<div class="tp_articleopts80 fullwidth-on-res-layout float-items tpcenter tp-table-cell">
+									<div class="fullwidth-on-res-layout float-items tpcenter tp-table-cell">
 										<div class="show-on-responsive">' . $txt['tp-icon'] . '</div>
 										', !empty($cat['icon']) ? '<img src="' . $cat['icon'] . '" alt="" />' : '' ,'
 									</div>
-									<div class="tp_articleopts80 fullwidth-on-res-layout float-items tpcenter tp-table-cell">
+									<div class="fullwidth-on-res-layout float-items tpcenter tp-table-cell">
 										<div class="show-on-responsive">' . $txt['tp-dlfiles'] . '</div>
 										' . $cat['items'] . '
 									</div>
-									<div class="tp_articleopts80 fullwidth-on-res-layout float-items tpcenter tp-table-cell">
+									<div class="fullwidth-on-res-layout float-items tpcenter tp-table-cell">
 										<div class="show-on-responsive">' . $txt['tp-dlsubmitted'] . '</div>
 										' . $cat['submitted'] . '
 									</div>
-									<div class="tp_articleopts80 fullwidth-on-res-layout float-items tpcenter tp-table-cell">
+									<div class="fullwidth-on-res-layout float-items tpcenter tp-table-cell">
 										<div class="show-on-responsive">' . $txt['tp-dledit'] . '</div>
 ';
 					template_tp_download_category_actions($cat);
@@ -335,14 +348,18 @@ function template_main()
 		}
 		// output any subcats
 		echo '
-		<div class="cat_bar"><h3 class="catbg">' . $txt['tp-tportaladmin-dltabs4'] . '</h3></div>
+		<div class="cat_bar"><h3 class="catbg tp_wrapanywhere">', $txt['tp-tportaladmin-dltabs4'];
+		if (($context['TPortal']['dl_admin_category_name'] ?? '') !== '') {
+			echo ' - ', htmlspecialchars($context['TPortal']['dl_admin_category_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+		}
+		echo '</h3></div>
 		<div id="any-subcats">
 			<p class="information">' , $txt['tp-helpdownload2'] , '</p>';
 		if (isset($context['TPortal']['admcats']) && $ccount > 0) {
 			echo '
 			<div class="tp-strong padding-div">' . $txt['tp-childcategories'] . '</div>
 			<div class="flow_auto">
-			<table class="table_grid tp-download-category-list">';
+			<table class="table_grid tp_admin tp-download-category-list">';
 			template_tp_download_category_header();
 			echo '
 				<tbody>';
@@ -363,19 +380,19 @@ function template_main()
 							<div class="tp_admlast">
 								<a href="" class="clickme">' . $txt['tp-more'] . '</a>
 								<div class="box">
-									<div class="tp_articleopts80 smalltext fullwidth-on-res-layout float-items tpcenter tp-table-cell">
+									<div class="smalltext fullwidth-on-res-layout float-items tpcenter tp-table-cell">
 										<div class="show-on-responsive">' . $txt['tp-icon'] . '</div>
 										', !empty($cat['icon']) ? '<img src="' . $cat['icon'] . '" alt="" />' : '' ,'
 									</div>
-									<div class="tp_articleopts80 fullwidth-on-res-layout float-items tpcenter tp-table-cell">
+									<div class="fullwidth-on-res-layout float-items tpcenter tp-table-cell">
 										<div class="show-on-responsive">' . $txt['tp-dlfiles'] . '</div>
 										' . $cat['items'] . '
 									</div>
-									<div class="tp_articleopts80 fullwidth-on-res-layout float-items tpcenter tp-table-cell">
+									<div class="fullwidth-on-res-layout float-items tpcenter tp-table-cell">
 										<div class="show-on-responsive">' . $txt['tp-dlsubmitted'] . '</div>
 										' . $cat['submitted'] . '
 									</div>
-									<div class="tp_articleopts80 smalltext fullwidth-on-res-layout float-items tpcenter tp-table-cell">
+									<div class="smalltext fullwidth-on-res-layout float-items tpcenter tp-table-cell">
 										<div class="show-on-responsive" style="word-break: break-all;">' . $txt['tp-dledit'] . '</div>
 ';
 					template_tp_download_category_actions($cat);
@@ -409,20 +426,20 @@ function template_main()
 
 		if (isset($context['TPortal']['dl_admitems']) && count($context['TPortal']['dl_admitems']) > 0) {
 			echo '
-		<table class="table_grid">
+		<table class="table_grid tp_admin tp-download-file-list">
 		<thead>
 			<tr class="title_bar">
-				<th scope="col">
+				<th scope="col" class="tp-table-outer-cell">
 				<div class="tp_admflexbox">
 					<div class="tp_admfirst">
-						<div class="tp_dlicon">' . $txt['tp-icon'] . '</div>
-						<div class="tp_name tpleft">' . $txt['tp-name'] . '</div>
+						<div class="tp_dlicon tpcenter tp-table-cell">' . $txt['tp-icon'] . '</div>
+						<div class="tp_name tpleft tp-table-cell">' . $txt['tp-name'] . '</div>
 					</div>
-					<div>
-						<div class="tp_counter float-items title-admin-area">' . $txt['tp-dlviews'] . '</div>
-						<div class="tp_filename tpleft float-items title-admin-area">' . $txt['tp-dlfile'] . '</div>
-						<div class="tp_filesize float-items title-admin-area">' . $txt['tp-dlfilesize'] . '</div>
-						<div class="tp_pos float-items title-admin-area"></div>
+					<div class="tp_admlast">
+						<div class="tp_counter float-items title-admin-area tpcenter tp-table-cell">' . $txt['tp-dlviews'] . '</div>
+						<div class="tp_filename tpleft float-items title-admin-area tp-table-cell">' . $txt['tp-dlfile'] . '</div>
+						<div class="tp_filesize float-items title-admin-area tp-table-cell">' . $txt['tp-dlfilesize'] . '</div>
+						<div class="tp_pos float-items title-admin-area tp-table-cell"></div>
 						<p class="clearthefloat"></p>
 					</div>
 				</div>
@@ -433,26 +450,26 @@ function template_main()
 			foreach ($context['TPortal']['dl_admitems'] as $cat) {
 				echo '
 			<tr class="windowbg">
-			<td>
+			<td class="tp-table-outer-cell">
 				<div class="tp_admflexbox">
 					<div class="tp_admfirst">
-						<div class="tp_dlicon">
+						<div class="tp_dlicon tpcenter tp-table-cell">
 							' , ($cat['icon'] != '' && strpos($cat['icon'], 'blank.gif') == false) ? '<img src="' . $cat['icon'] . '" alt="' . $cat['name'] . '" />' : '<img class="dl_icon" src="' . $settings['tp_images_url'] . '/TPnodl.png" alt="' . $cat['name'] . '"  />' , '
 						</div>
-						<div class="tp_name float-items">
+						<div class="tp_name float-items tp-table-cell">
 							<a href="' . $cat['href'] . '">' . $cat['name'] . '</a>
 						</div>
 					</div>
 					<div class="tp_admlast">
 						<a href="" class="clickme">' . $txt['tp-more'] . '</a>
 						<div class="box">
-							<div class="tp_counter fullwidth-on-res-layout float-items tpcenter">
+							<div class="tp_counter fullwidth-on-res-layout float-items tpcenter tp-table-cell">
 								<div class="show-on-responsive">' . $txt['tp-dlviews'] . '</div>
 								<div class="size-on-responsive">
 									' . $cat['views'] . ' / ' . $cat['downloads'] . '
 								</div>
 							</div>
-							<div class="tp_filename fullwidth-on-res-layout float-items">
+							<div class="tp_filename fullwidth-on-res-layout float-items tp-table-cell">
 								<div class="show-on-responsive">' . $txt['tp-dlfile'] . '</div>
 								<div class="size-on-responsive">
 									<div style="word-break:break-all;">
@@ -463,13 +480,13 @@ function template_main()
 									</div>
 								</div>
 							</div>
-							<div class="tp_filesize fullwidth-on-res-layout float-items tpright">
+							<div class="tp_filesize fullwidth-on-res-layout float-items tpright tp-table-cell">
 								<div class="show-on-responsive">' . $txt['tp-dlfilesize'] . '</div>
 								<div class="size-on-responsive">
 								' . $cat['filesize'] . '' . $txt['tp-kb'] . '
 								</div>
 							</div>
-							<div class="tp_pos fullwidth-on-res-layout float-items tpcenter">
+							<div class="tp_pos fullwidth-on-res-layout float-items tpcenter tp-table-cell">
 								<div class="show-on-responsive">' . $txt['tp-dlpreview'] . '</div>
 								<a class="button floatnone tp-admin-icon-button" href="',$scripturl, '?action=tportal;sa=download;dl=item',$cat['id'],'"><img title="' . $txt['tp-dlpreview'] . '" src="' . $settings['tp_images_url'] . '/TPfilter.png" alt="' . $txt['tp-dlpreview'] . '" /></a>
 							</div>
@@ -892,12 +909,14 @@ function template_tp_download_category_header()
 					<tr class="title_bar">
 						<th scope="col" class="tp-table-outer-cell">
 							<div class="tp_admflexbox">
-								<div class="tp_pos tpleft tp-table-cell">' . $txt['tp-pos'] . '</div>
-								<div class="tp_name tpleft tp-table-cell">' . $txt['tp-category'] . '</div>
-								<div class="tp_articleopts80 title-admin-area tpcenter tp-table-cell">' . $txt['tp-icon'] . '</div>
-								<div class="tp_articleopts80 title-admin-area tpcenter tp-table-cell">' . $txt['tp-dlfiles'] . '</div>
-								<div class="tp_articleopts80 title-admin-area tpcenter tp-table-cell">' . $txt['tp-dlsubmitted'] . '</div>
-								<div class="tp_articleopts80 title-admin-area tpcenter tp-table-cell">' . $txt['tp-dledit'] . '</div>
+								<div class="tp_admfirst">
+									<div class="tp_pos tpleft tp-table-cell">' . $txt['tp-pos'] . '</div>
+									<div class="tp_name tpleft tp-table-cell">' . $txt['tp-category'] . '</div>
+									<div class="title-admin-area tpcenter tp-table-cell">' . $txt['tp-icon'] . '</div>
+									<div class="title-admin-area tpcenter tp-table-cell">' . $txt['tp-dlfiles'] . '</div>
+									<div class="title-admin-area tpcenter tp-table-cell">' . $txt['tp-dlsubmitted'] . '</div>
+									<div class="title-admin-area tpcenter tp-table-cell">' . $txt['tp-dledit'] . '</div>
+								</div>
 							</div>
 						</th>
 					</tr>

@@ -16,6 +16,7 @@
  */
 use TinyPortal\Article as TPArticle;
 use TinyPortal\Util as TPUtil;
+use TinyPortal\Integrate as TPIntegrate;
 
 if (!defined('SMF')) {
 	die('Hacking attempt...');
@@ -918,8 +919,12 @@ function TP_getmenu($menu_id)
 				<a href="' . $scripturl . '?page=' . $idtype . '"' . ($row['value2'] == '1' ? 'target="_blank"' : '') . '>' . $row['value1'] . '</a>';
 						break;
 					case 'link':
+						if (!TPIntegrate::canSeeMenuDestination($idtype)) {
+							continue 2;
+						}
+						$url = strpos($idtype, '?') === 0 ? $scripturl . $idtype : $idtype;
 						$href = '
-				<a href="' . $idtype . '"' . ($row['value2'] == '1' ? 'target="_blank"' : '') . '>' . $row['value1'] . '</a>';
+				<a href="' . $url . '"' . ($row['value2'] == '1' ? ' target="_blank"' : '') . '>' . $row['value1'] . '</a>';
 						break;
 					default:
 						$href = '

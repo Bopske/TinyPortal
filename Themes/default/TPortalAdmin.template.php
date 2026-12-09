@@ -2796,7 +2796,17 @@ function template_smf_menu()
 	};
 	$session = $context['session_var'] . '=' . $context['session_id'];
 	$adminUrl = $scripturl . '?action=tpadmin';
-	$columns = ['tp-menu-destination', 'tp-menu-place-after', 'tp-menu-icon', 'tp-windowopen', 'tp-status', 'tp-actions'];
+	$columns = ['tp-menu-destination', 'tp-menu-place-after', 'tp-pos', 'tp-menu-icon', 'tp-windowopen', 'tp-actions'];
+	$destinationLabels = [
+		'arti' => 'tp-article',
+		'cats' => 'tp-menu-article-category',
+		'dlitem' => 'tp-menu-download',
+		'dlcat' => 'tp-menu-download-category',
+		'link' => 'tp-menu-url',
+	];
+	foreach (tp_menu_actions() as $key => [$route, $label]) {
+		$destinationLabels[$key] = $label;
+	}
 
 	echo '
 	<div class="cat_bar"><h3 class="catbg">', $txt['tp-internalmenu'], '</h3></div>
@@ -2805,6 +2815,9 @@ function template_smf_menu()
 		<div class="buttonlist righttext">
 			<a class="button floatnone" href="', $adminUrl, ';sa=addmenu;mid=0">', $txt['tp-addmenuitem'], '</a>
 		</div>
+		<form action="', $escape($adminUrl), '" method="post">
+		<input type="hidden" name="', $escape($context['session_var']), '" value="', $escape($context['session_id']), '">
+		<input type="hidden" name="tpadmin_form" value="smfmenupositions">
 		<table class="table_grid tp_admin">
 			<thead>
 				<tr class="title_bar">
@@ -2814,7 +2827,7 @@ function template_smf_menu()
 							<div class="tp-menu-details title-admin-area float-items">';
 	foreach ($columns as $column) {
 		echo '
-							<div class="smalltext float-items', in_array($column, ['tp-menu-icon', 'tp-actions'], true) ? ' tpcenter' : '', '">', $txt[$column], '</div>';
+							<div class="smalltext float-items', in_array($column, ['tp-pos', 'tp-menu-icon', 'tp-actions'], true) ? ' tpcenter' : '', '">', $txt[$column], '</div>';
 	}
 	echo '
 							</div>
@@ -2830,34 +2843,59 @@ function template_smf_menu()
 				<tr class="windowbg"><td class="smalltext fullwidth-on-res-layout float-items">', $txt['tp-nomenuitem'], '</td></tr>';
 	}
 
-	foreach ($context['TPortal']['smf_menu_buttons'] ?? [] as $button) {
+	$hasSubmenus = false;
+	foreach (tp_order_smf_menu_rows($context['TPortal']['smf_menu_buttons'] ?? [], $context['menu_buttons'] ?? []) as $button) {
+		if (isset($button['heading'])) {
+			echo '
+				<tr class="windowbg">
+					<td class="blocks tp-table-outer-cell">
+						<div class="tp-menu-grid">
+							<div class="adm-name float-items"><strong>', $escape($button['heading']), '</strong></div>
+						</div>
+					</td>
+				</tr>';
+			continue;
+		}
+
 		$id = (int) $button['id'];
+		$hasSubmenus = $hasSubmenus || isset($button['submenu_pos']);
 		$active = (int) $button['off'] === 0;
 		$position = $button['position'];
-		$positionTitle = strip_tags($context['menu_buttons'][$position]['title'] ?? $position);
+		$parent = strpos($position, 'child:') === 0 ? substr($position, 6) : '';
+		$positionTitle = $parent === ''
+			? strip_tags($context['menu_buttons'][$position]['title'] ?? $position)
+			: sprintf($txt['tp-menu-child-of'], $context['TPortal']['smf_menu_parents'][$parent] ?? strip_tags($context['menu_buttons'][$parent]['title'] ?? $parent));
 		$editUrl = $adminUrl . ';linkedit=' . $id . ';' . $session;
 		$toggleUrl = $adminUrl . ($active ? ';linkoff=' : ';linkon=') . $id . ';mid=0;' . $session;
 		$deleteUrl = $adminUrl . ';linkdelete=' . $id . ';mid=0;' . $session;
 		$details = [
-			'tp-menu-destination' => $escape($button['IDtype']),
+			'tp-menu-destination' => $txt[$destinationLabels[$button['destination_type']] ?? 'tp-menu-url'],
 			'tp-menu-place-after' => $positionTitle === '' ? $txt['tp-none'] : $escape($positionTitle),
+			'tp-pos' => '',
 			'tp-menu-icon' => empty($button['menuicon_url']) ? $txt['tp-none'] : '<img src="' . $escape($button['menuicon_url']) . '" alt="' . $escape($button['menuicon']) . '">',
 			'tp-windowopen' => $button['newlink'] == '1' ? $txt['tp-windowmenu'] : $txt['tp-nowindowmenu'],
-			'tp-status' => $txt[$active ? 'tp-smf-button-active' : 'tp-smf-button-inactive'],
 		];
 
 		echo '
 				<tr class="windowbg">
 					<td class="blocks tp-table-outer-cell">
 						<div class="tp-menu-grid">
-							<div class="adm-name float-items"><a href="', $escape($editUrl), '">', $escape($button['name']), '</a></div>
+							<div class="adm-name float-items"><a', $parent === '' ? '' : ' class="tp-smf-submenu-name"', ' href="', $escape($editUrl), '">', $escape($button['name']), '</a></div>
 						<a href="" class="clickme">', $txt['tp-more'], '</a>
 						<div class="tp-menu-details box tp_floatleft">';
 		foreach ($details as $column => $value) {
 			echo '
-							<div class="smalltext fullwidth-on-res-layout float-items', $column === 'tp-menu-icon' ? ' tpcenter' : '', '">
+							<div class="smalltext fullwidth-on-res-layout float-items', in_array($column, ['tp-pos', 'tp-menu-icon'], true) ? ' tpcenter' : '', '">';
+			if ($column !== 'tp-pos' || isset($button['submenu_pos'])) {
+				echo '
 								<div class="show-on-responsive">', $txt[$column], '</div>
-								<div class="size-on-responsive">', $value, '</div>
+								<div class="size-on-responsive">', $value;
+				if ($column === 'tp-pos') {
+					echo '<input type="number" class="tp_compact_input tp-smf-submenu-pos" name="tp_submenu_pos[', $id, ']" value="', $button['submenu_pos'], '" min="1" max="2147483647" required aria-label="', $escape($txt['tp-pos'] . ' ' . $button['name']), '">';
+				}
+				echo '</div>';
+			}
+			echo '
 							</div>';
 		}
 		echo '
@@ -2879,7 +2917,13 @@ function template_smf_menu()
 
 	echo '
 			</tbody>
-		</table>
+		</table>';
+	if ($hasSubmenus) {
+		echo '
+		<div class="padding-div righttext"><button type="submit" class="button floatnone">', $txt['save'], '</button></div>';
+	}
+	echo '
+		</form>
 	</div>';
 }
 
@@ -2911,6 +2955,19 @@ function template_menucore(array $item = [])
 	$type = $item['type'] ?? 'link';
 	$destination = (string) ($item['IDtype'] ?? '');
 	$position = !empty($item['position']) ? $item['position'] : 'home';
+	$parent = strpos($position, 'child:') === 0 ? substr($position, 6) : '';
+	$topLevel = $mainMenu && $parent === '';
+	$parents = [];
+	foreach ($context['menu_buttons'] ?? [] as $key => $button) {
+		if (!preg_match('/^tpbutton[0-9]+$/D', $key)) {
+			$parents[$key] = strip_tags($button['title']);
+		}
+	}
+	$parents += $context['TPortal']['smf_menu_parents'];
+	unset($parents['item:' . ($item['id'] ?? 0)]);
+	if ($parent !== '' && !isset($parents[$parent])) {
+		$parents[$parent] = $parent;
+	}
 	$indent = (int) ($item['sub'] ?? 0);
 	$icons = $context['TPortal']['menu_icons'];
 	$selectedIcon = (string) ($item['menuicon'] ?? (isset($icons['menu_tpmenu.png']) ? 'menu_tpmenu.png' : ''));
@@ -2925,6 +2982,21 @@ function template_menucore(array $item = [])
 		'dlitem' => ['tp-menu-download', 'tp_menu_dlitem', 'tp-menu-download-select', $context['TPortal']['menu_downloads']['dlitem'], 'name'],
 		'dlcat' => ['tp-menu-download-category', 'tp_menu_dlcat', 'tp-menu-download-category-select', $context['TPortal']['menu_downloads']['dlcat'], 'name'],
 	];
+	$blockAttributes = ' data-menu-block' . ($mainMenu ? ' hidden disabled' : '');
+	$destinationOptions = [
+		'link' => [$txt['tp-menu-url'], ''],
+		'head' => [$txt['tp-header'], $blockAttributes],
+		'spac' => [$txt['tp-spacer'], $blockAttributes],
+	];
+	foreach ($destinations as $key => [$label, $field, $placeholder, $rows]) {
+		$destinationOptions[$key] = [$txt[$label], $type !== $key && empty($rows) ? ' disabled' : ''];
+	}
+	foreach (tp_menu_actions() as $key => [$route, $label]) {
+		$destinationOptions[$key] = [$txt[$label], ' data-menu-action'];
+	}
+	uasort($destinationOptions, static function ($a, $b) {
+		return strnatcasecmp($a[0], $b[0]);
+	});
 
 	echo '
 	<div class="cat_bar"><h3 class="catbg">', $txt[$editing ? 'tp-editmenu' : 'tp-new-menu-item'], '</h3></div>
@@ -2949,16 +3021,13 @@ function template_menucore(array $item = [])
 	echo '
 			</select></dd>
 			<dt><label for="tp_menu_type">', $txt['tp-menu-destination'], '</label></dt>
-			<dd><select name="tp_menu_type" id="tp_menu_type">
-				<option value="link"', $type === 'link' ? ' selected' : '', '>', $txt['tp-menu-url'], '</option>';
-	foreach ($destinations as $key => [$label, $field, $placeholder, $rows]) {
+			<dd><select name="tp_menu_type" id="tp_menu_type">';
+	foreach ($destinationOptions as $key => [$label, $attributes]) {
 		echo '
-				<option value="', $key, '"', $type === $key ? ' selected' : (empty($rows) ? ' disabled' : ''), '>', $txt[$label], '</option>';
+				<option value="', $key, '"', $attributes, $type === $key ? ' selected' : '', '>', $label, '</option>';
 	}
 
 	echo '
-				<option value="head" data-menu-block', $mainMenu ? ' hidden disabled' : '', $type === 'head' ? ' selected' : '', '>', $txt['tp-header'], '</option>
-				<option value="spac" data-menu-block', $mainMenu ? ' hidden disabled' : '', $type === 'spac' ? ' selected' : '', '>', $txt['tp-spacer'], '</option>
 			</select></dd>
 			<dt data-menu-destination="link"', $type === 'link' ? '' : ' hidden', '><label for="tp_menu_link">', $txt['tp-menu-url'], '</label></dt>
 			<dd data-menu-destination="link"', $type === 'link' ? '' : ' hidden', '><input type="text" name="tp_menu_link" id="tp_menu_link" size="40" value="', $type === 'link' ? $escape($destination) : '', '"', $type === 'link' ? ' required' : ' disabled', '></dd>';
@@ -2987,8 +3056,19 @@ function template_menucore(array $item = [])
 	echo '
 			<dt><label for="tp_menu_name">', $txt['tp-menu-label'], '</label></dt>
 			<dd><input type="text" name="tp_menu_name" id="tp_menu_name" size="40" value="', $escape($item['name'] ?? ''), '"', $type === 'spac' ? '' : ' required', '></dd>
-			<dt data-menu-scope="main"', $mainMenu ? '' : ' hidden', '><label for="tp_menu_position">', $txt['tp-menu-place-after'], '</label></dt>
-			<dd data-menu-scope="main"', $mainMenu ? '' : ' hidden', '><select name="tp_menu_position" id="tp_menu_position"', $mainMenu ? '' : ' disabled', '>';
+			<dt data-menu-scope="main"', $mainMenu ? '' : ' hidden', '><label for="tp_menu_parent">', $txt['tp-menu-parent'], '</label></dt>
+			<dd data-menu-scope="main"', $mainMenu ? '' : ' hidden', '>
+				<select name="tp_menu_parent" id="tp_menu_parent"', $mainMenu ? '' : ' disabled', '>
+					<option value="">', $txt['tp-menu-top-level'], '</option>';
+	foreach ($parents as $key => $title) {
+		echo '
+					<option value="', $escape($key), '"', (string) $key === $parent ? ' selected' : '', '>', $escape($title), '</option>';
+	}
+	echo '
+				</select>
+			</dd>
+			<dt data-menu-scope="top"', $topLevel ? '' : ' hidden', '><label for="tp_menu_position">', $txt['tp-menu-place-after'], '</label></dt>
+			<dd data-menu-scope="top"', $topLevel ? '' : ' hidden', '><select name="tp_menu_position" id="tp_menu_position"', $topLevel ? '' : ' disabled', '>';
 	foreach ($context['menu_buttons'] as $key => $button) {
 		echo '
 				<option value="', $escape($key), '"', $key === $position ? ' selected' : '', '>', $button['title'], '</option>';
@@ -3010,13 +3090,13 @@ function template_menucore(array $item = [])
 		<details id="tp-menu-options"', in_array($type, ['head', 'spac'], true) ? ' hidden' : '', '>
 			<summary>', $txt['tp-menu-optional-settings'], '</summary>
 			<dl class="tp_title settings">
-				<dt data-menu-scope="main"', $mainMenu ? '' : ' hidden', '>
+				<dt data-menu-scope="top"', $topLevel ? '' : ' hidden', '>
 					<a href="', $scripturl, '?action=helpadmin;help=tp-menu-icon2" onclick="return reqOverlayDiv(this.href);" aria-label="', $escape($txt['help'] . ' - ' . $txt['tp-menu-icon']), '">
 						<span class="tptooltip" title="', $escape($txt['help']), '"></span>
 					</a><label for="tp_menu_icon">', $txt['tp-menu-icon'], '</label>
 				</dt>
-				<dd data-menu-scope="main"', $mainMenu ? '' : ' hidden', '>
-					<select name="tp_menu_icon" id="tp_menu_icon"', $mainMenu ? '' : ' disabled', '>
+				<dd data-menu-scope="top"', $topLevel ? '' : ' hidden', '>
+					<select name="tp_menu_icon" id="tp_menu_icon"', $topLevel ? '' : ' disabled', '>
 						<option value="">', $txt['tp-none'], '</option>';
 	foreach ($icons as $icon => $preview) {
 		echo '
@@ -3030,6 +3110,17 @@ function template_menucore(array $item = [])
 	echo '
 					</select>
 					<img id="tp-menu-icon-preview" alt="" width="24" height="24"', $iconPreview !== '' ? ' src="' . $escape($iconPreview) . '"' : ' hidden', '>
+				</dd>
+				<dt data-menu-scope="top"', $topLevel ? '' : ' hidden', '><label for="tp-menu-icon-upload">', $txt['tp-menu-icon-upload'], '</label></dt>
+				<dd data-menu-scope="top"', $topLevel ? '' : ' hidden', '>
+					<input type="file" id="tp-menu-icon-upload" accept="image/png,image/jpeg,image/gif" disabled
+						data-upload-url="', $escape($scripturl . '?action=tpadmin;sa=uploadmenuicon'), '"
+						data-session-var="', $escape($context['session_var']), '" data-session-id="', $escape($context['session_id']), '"
+						data-max-bytes="', TP_MENU_ICON_MAX_KB * 1024, '" data-uploading="', $escape($txt['tp-menu-icon-uploading']), '"
+						data-too-large="', $escape(sprintf($txt['tp-menu-icon-upload-too-large'], TP_MENU_ICON_MAX_KB)), '"
+						data-upload-failed="', $escape($txt['tp-menu-icon-upload-failed']), '" aria-describedby="tp-menu-icon-upload-help">
+					<div id="tp-menu-icon-upload-help" class="smalltext">', sprintf($txt['tp-menu-icon-upload-help'], TP_MENU_ICON_MAX_KB), '</div>
+					<div id="tp-menu-icon-upload-status" class="smalltext" role="status"></div>
 				</dd>
 				<dt><label for="tp_menu_newlink">', $txt['tp-menu-new-tab'], '</label></dt>
 				<dd><input type="checkbox" name="tp_menu_newlink" id="tp_menu_newlink" value="1"', !empty($item['newlink']) ? ' checked' : '', '></dd>

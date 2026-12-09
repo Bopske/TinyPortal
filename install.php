@@ -438,7 +438,7 @@ $smcFunc['db_drop_table']('{db_prefix}tp_modules');
 $smcFunc['db_drop_table']('{db_prefix}tp_rates');
 $smcFunc['db_drop_table']('{db_prefix}tp_ratestats');
 
-// check if we need to convert blocks and access
+// Read the installed version before updating settings.
 $request = $smcFunc['db_query'](
 	'',
 	'
@@ -449,9 +449,16 @@ $request = $smcFunc['db_query'](
 
 $convertblocks = false;
 $convertaccess = false;
+$convertmenus = false;
 
 $row = $smcFunc['db_fetch_assoc']($request);
 if (isset($row['value'])) {
+	$installedVersion = ltrim(trim($row['value']), 'vV');
+	if (preg_match('/^[0-9]{3}$/D', $installedVersion)) {
+		$installedVersion = implode('.', str_split($installedVersion));
+	}
+	$convertmenus = $installedVersion !== '' && version_compare($installedVersion, '3.1.0', '<');
+
 	$version = preg_replace('/[^0-9]/', '', $row['value']);
 	if (substr($version, 0, 3) < 104) {
 		$convertblocks = true;
@@ -526,6 +533,13 @@ if ($convertaccess) {
 	if ($blocksUpdated > 0) {
 		$render .= '<li>Updated old blocks</li>';
 	}
+}
+
+if ($convertmenus) {
+	renameInternalMenu();
+	migrateInternalMenuItems();
+	migrateMenuIcons();
+	updateMenuIconNames();
 }
 
 // now we process all settings
@@ -949,10 +963,6 @@ addDefaults();
 if ($db_type == 'mysql') {
 	articleUpdates();
 }
-
-renameInternalMenu();
-migrateMenuIcons();
-updateMenuIconNames();
 
 $render .= '</ul>
 		<hr><p>TinyPortal\'s table structure is now installed/updated. </p>
@@ -1434,6 +1444,79 @@ function renameInternalMenu()
 }
 
 
+function migrateInternalMenuItems()
+{
+	global $smcFunc, $render;
+
+	// Released versions use the virtual menu ID 0 for Internal.
+	$filter = '
+		WHERE type = {string:type} AND subtype2 = 0
+			AND (value3 IS NULL OR value3 NOT LIKE {string:menu_button})';
+	$params = ['type' => 'menubox', 'menu_button' => 'menu%'];
+	$request = $smcFunc['db_query']('', '
+		SELECT id FROM {db_prefix}tp_variables' . $filter . '
+		LIMIT 1', $params);
+	if ($request === false) {
+		$render .= '<li>Could not read the Internal menu items.</li>';
+		return;
+	}
+	$hasLegacyItems = $smcFunc['db_fetch_assoc']($request);
+	$smcFunc['db_free_result']($request);
+	if (!$hasLegacyItems) {
+		return;
+	}
+
+	if (!$smcFunc['db_transaction']('begin')) {
+		$render .= '<li>Could not migrate the Internal menu items.</li>';
+		return;
+	}
+
+	try {
+		$menuId = (int) $smcFunc['db_insert'](
+			'INSERT',
+			'{db_prefix}tp_variables',
+			['value1' => 'string', 'type' => 'string'],
+			['Internal (legacy)', 'menus'],
+			['id'],
+			1
+		);
+		if ($menuId <= 0) {
+			throw new \RuntimeException();
+		}
+
+		$result = $smcFunc['db_query']('', '
+			UPDATE {db_prefix}tp_variables SET subtype2 = {int:menu_id}' . $filter,
+			$params + ['menu_id' => $menuId]
+		);
+		if ($result === false) {
+			throw new \RuntimeException();
+		}
+		$moved = (int) $smcFunc['db_affected_rows']();
+		if ($moved === 0) {
+			$smcFunc['db_transaction']('rollback');
+			return;
+		}
+
+		// Existing menu blocks that use Internal must follow the migrated items.
+		$result = $smcFunc['db_query']('', '
+			UPDATE {db_prefix}tp_blocks SET body = {string:menu_id}
+			WHERE type = {int:block_type}
+				AND (body IS NULL OR body IN ({array_string:internal_values}))',
+			['menu_id' => (string) $menuId, 'block_type' => 9, 'internal_values' => ['', '0']]
+		);
+		if ($result === false || !$smcFunc['db_transaction']('commit')) {
+			throw new \RuntimeException();
+		}
+	}
+	catch (\Throwable $error) {
+		$smcFunc['db_transaction']('rollback');
+		$render .= '<li>Could not migrate the Internal menu items.</li>';
+		return;
+	}
+
+	$render .= '<li>Moved ' . $moved . ' menu item(s) to Internal (legacy).</li>';
+}
+
 function migrateMenuIcons()
 {
 	global $boarddir, $render;
@@ -1443,6 +1526,8 @@ function migrateMenuIcons()
 	if (!is_dir($source)) {
 		return;
 	}
+
+	copyReferencedMenuIcons($source, $destination);
 
 	$files = @scandir($source, SCANDIR_SORT_NONE);
 	if ($files === false) {
@@ -1482,6 +1567,63 @@ function migrateMenuIcons()
 	}
 }
 
+function copyReferencedMenuIcons($source, $destination)
+{
+	global $smcFunc, $render;
+
+	$request = $smcFunc['db_query']('', '
+		SELECT DISTINCT value8 FROM {db_prefix}tp_variables
+		WHERE type = {string:type} AND value8 <> {string:empty}',
+		['type' => 'menubox', 'empty' => '']
+	);
+
+	$files = [];
+	while ($row = $smcFunc['db_fetch_assoc']($request)) {
+		$filename = installerMenuIconFilename($row['value8']);
+		if ($filename !== '' && stripos($filename, 'menu_') !== 0) {
+			$files[$filename] = true;
+		}
+	}
+	$smcFunc['db_free_result']($request);
+
+	$copied = 0;
+	foreach (array_keys($files) as $filename) {
+		$oldFile = $source . '/' . $filename;
+		if (is_link($oldFile) || !is_file($oldFile)) {
+			continue;
+		}
+
+		if (!is_dir($destination) && !@mkdir($destination, 0755, true) && !is_dir($destination)) {
+			$render .= '<li>Could not create tp-images/menuicons to copy the referenced menu icons.</li>';
+			break;
+		}
+
+		$newFile = $destination . '/' . $filename;
+		if (is_link($newFile) || !@copy($oldFile, $newFile)) {
+			$render .= '<li>Could not copy the referenced menu icon ' . htmlspecialchars($filename, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '.</li>';
+			continue;
+		}
+
+		$copied++;
+	}
+
+	if ($copied > 0) {
+		$render .= '<li>Copied ' . $copied . ' referenced menu icon(s) to tp-images/menuicons.</li>';
+	}
+}
+
+function installerMenuIconFilename($value)
+{
+	$path = str_replace('\\', '/', trim($value));
+	if (preg_match('~^(?:https?:)?//~i', $path)) {
+		$urlPath = parse_url($path, PHP_URL_PATH);
+		$path = is_string($urlPath) ? str_replace('\\', '/', rawurldecode($urlPath)) : '';
+	}
+
+	$filename = basename($path);
+	return preg_match('~^[^"<>:?#%\x00-\x1f]+\.(?:png|gif|jpe?g|webp|svg|ico|avif|bmp)$~iD', $filename) ? $filename : '';
+}
+
 function updateMenuIconNames()
 {
 	global $smcFunc, $render;
@@ -1496,15 +1638,7 @@ function updateMenuIconNames()
 
 	$updated = 0;
 	while ($row = $smcFunc['db_fetch_assoc']($request)) {
-		$path = str_replace('\\', '/', trim($row['value8']));
-		if (preg_match('~^(?:https?:)?//~i', $path)) {
-			$path = rawurldecode(parse_url($path, PHP_URL_PATH) ?? '');
-		}
-
-		$filename = basename($path);
-		if (!preg_match('~^[^"<>?#%\x00-\x1f]+\.(?:png|gif|jpe?g|webp|svg|ico|avif|bmp)$~iD', $filename)) {
-			$filename = '';
-		}
+		$filename = installerMenuIconFilename($row['value8']);
 
 		if ($filename === $row['value8']) {
 			continue;
@@ -1738,15 +1872,15 @@ function addDefaults()
 				'value9' => '',
 			],
 			'var3' => [
-				'value1' => 'Demo Articles',
+				'value1' => 'Demo Button',
 				'value2' => '0',
-				'value3' => 'cats1',
+				'value3' => 'menu?action=tportal;sa=myarticles',
 				'type' => 'menubox',
 				'value4' => '0',
-				'value5' => 10,
-				'subtype' => '',
-				'value7' => '',
-				'value8' => '',
+				'value5' => '0',
+				'subtype' => '0',
+				'value7' => 'home',
+				'value8' => 'menu_tpmenu.png',
 				'subtype2' => 0,
 				'value9' => '',
 			],

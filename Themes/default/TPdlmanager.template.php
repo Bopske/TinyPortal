@@ -87,8 +87,7 @@ function template_main()
 		// render last added and most downloaded.
 		if (($context['TPortal']['dl_showlatest'] == 1 || ($context['TPortal']['dl_showstats'] == 1)) && (!empty($context['TPortal']['dl_last_added']))) {
 			echo '
-			<div class="windowbg tpbottom">
-				<div class="padding-div tpcenter">';
+			<div class="windowbg tpbottom tpcenter tp-download-list-tabs">';
 			if ($context['TPortal']['dl_showlatest'] == 1) {
 				echo '
 					<a href="javascript:void(0);" onclick="dlshowtab(\'dlrecent\');">' , $txt['tp-recentuploads'] , $context['TPortal']['dlaction'] == 'cat' ? ' ' . $txt['tp-tpdlmanager-incategory'] . '&quot;' . $context['TPortal']['dlheader'] . '&quot;' : '' , '</a>';
@@ -99,7 +98,6 @@ function template_main()
 					&nbsp;|&nbsp; <a href="javascript:void(0);" onclick="dlshowtab(\'dlpop\');">' , $txt['tp-mostpop'] , $context['TPortal']['dlaction'] == 'cat' ? ' ' . $txt['tp-tpdlmanager-incategory'] . '&quot;' . $context['TPortal']['dlheader'] . '&quot;' : '' , '</a>';
 			}
 			echo '
-				</div>
 			</div>';
 
 			if (($context['TPortal']['dl_showlatest'] == 1) && (!empty($context['TPortal']['dl_last_added']))) {
@@ -108,7 +106,7 @@ function template_main()
 			<div id="dlrecent">
 				<div></div>
 				<div class="cat_bar"><h3 class="catbg">' , $txt['tp-recentuploads'] , $context['TPortal']['dlaction'] == 'cat' ? ' ' . $txt['tp-tpdlmanager-incategory'] . '&quot;' . $context['TPortal']['dlheader'] . '&quot;' : '' , '</h3></div>
-				<div class="tp_dltablelist">';
+				<div class="tp_dltablelist tp-download-compact-list">';
 
 				$count = 1;
 				if (!empty($context['TPortal']['dl_last_added'])) {
@@ -156,7 +154,7 @@ function template_main()
 			<div id="dlweekpop" ' , $context['TPortal']['dl_showlatest'] == 1 ? 'style="display: none;"' : '' , '>
 				<div></div>
 				<div class="cat_bar"><h3 class="catbg">' , $txt['tp-mostpopweek'] , $context['TPortal']['dlaction'] == 'cat' ? ' ' . $txt['tp-tpdlmanager-incategory'] . '&quot;' . $context['TPortal']['dlheader'] . '&quot;' : '' , '</h3></div>
-				<div class="tp_dltablelist">';
+				<div class="tp_dltablelist tp-download-compact-list">';
 
 				$count = 1;
 				if (!empty($context['TPortal']['dl_week_downloaded'])) {
@@ -202,7 +200,7 @@ function template_main()
 			<div id="dlpop" style="display: none;">
 				<div></div>
 				<div class="cat_bar"><h3 class="catbg">' , $txt['tp-mostpop'] , $context['TPortal']['dlaction'] == 'cat' ? ' ' . $txt['tp-tpdlmanager-incategory'] . '&quot;' . $context['TPortal']['dlheader'] . '&quot;' : '' , '</h3></div>
-				<div class="tp_dltablelist">';
+				<div class="tp_dltablelist tp-download-compact-list">';
 
 				$count = 1;
 				if (!empty($context['TPortal']['dl_most_downloaded'])) {
@@ -281,7 +279,7 @@ function template_main()
 			<div class="cat_bar">
 				<h3 class="catbg">' , $context['TPortal']['dlaction'] == 'cat' ? $txt['tp-childcategories'] : $txt['tp-categories'] , '</h3>
 			</div>
-			<div class="tp_dltablelist">';
+			<div class="tp_dltablelist tp-download-compact-list">';
 			//show all categories
 			foreach ($context['TPortal']['dlcats'] as $dlcat) {
 				// any subcategories?
@@ -336,15 +334,13 @@ function template_main()
 			<div class="cat_bar">
 				<h3 class="catbg">' , $txt['tp-dlfiles'] , $context['TPortal']['dlaction'] == 'cat' ? ' ' . $txt['tp-tpdlmanager-incategory'] . '&quot;' . $context['TPortal']['dlheader'] . '&quot;' : '' , '</h3>
 			</div>
-			<div class="tp_dltablelist">';
+			<div class="tp_dltablelist tp-download-compact-list">';
 			// anything to show?
 			if ($context['TPortal']['dlaction'] == 'cat' && sizeof($context['TPortal']['dlitem']) > 0) {
 				if (!empty($context['TPortal']['sortlinks'])) {
 					echo '
-				<div class="windowbg">
-					<div class="tp_dlsortlinks">
-						' . $context['TPortal']['sortlinks'] . '
-					</div>
+				<div class="windowbg tp_dlsortlinks">
+					' . $context['TPortal']['sortlinks'] . '
 				</div>';
 				}
 
@@ -785,18 +781,25 @@ function template_tp_download_stats()
 {
 	global $context, $txt;
 
-	$rankings = [
-		['tp-dlstatsdls', 'topitems', 'downloads', 'TPinfo2.png'],
-		['tp-dlstatsviews', 'topviews', 'views', 'TPinfo.png'],
-		['tp-dlstatscats', 'topcats', 'items', 'TPboard.png'],
-		['tp-dlstatssize', 'topsize', 'size', 'TPinfo3.png'],
+	$icons = [
+		'downloads' => 'TPinfo2.png',
+		'views' => 'TPinfo.png',
+		'category_downloads' => 'TPboard.png',
+		'category_views' => 'TPboard.png',
+		'size' => 'TPinfo3.png',
+		'recent' => 'TPinfo.png',
+		'rating' => 'TPinfo2.png',
 	];
 	echo '
 		<div id="stats-page" class="main_section">
 			<div class="cat_bar"><h3 class="catbg">', $txt['tp-downloadsection'], ' - ', $txt['tp-stats'], '</h3></div>
 			<div class="roundframe">';
-	foreach ($rankings as [$title, $key, $metric, $icon]) {
-		template_tp_download_ranking($title, $context['TPortal'][$key] ?? [], $metric, $icon);
+	$rankings = $context['TPortal']['dl_stats_rankings'] ?? [];
+	if (!$rankings) {
+		echo '<p class="padding-div">', $txt['tp-dlstats-empty'], '</p>';
+	}
+	foreach ($rankings as $metric => $rows) {
+		template_tp_download_ranking('tp-dl-stat-' . $metric, $rows, $metric, $icons[$metric]);
 	}
 	echo '
 			</div>
@@ -818,19 +821,30 @@ function template_tp_download_ranking($title, array $rows, $metric, $icon)
 		return;
 	}
 
-	$rows = array_slice($rows, 0, 10);
 	$maximum = max(array_column($rows, $metric));
 	echo '
 					<dl class="stats flow_auto">';
 	foreach ($rows as $row) {
-		$value = (int) $row[$metric];
+		$value = $row[$metric];
 		$percent = number_format($maximum > 0 ? 100 * $value / $maximum : 0, 2, '.', '');
-		$displayValue = $metric === 'size' ? template_tp_download_ranking_size($value) : comma_format($value, 0);
+		switch ($metric) {
+			case 'size':
+				$displayValue = template_tp_download_ranking_size($value);
+				break;
+			case 'recent':
+				$displayValue = timeformat($value);
+				break;
+			case 'rating':
+				$displayValue = comma_format($value, 2);
+				break;
+			default:
+				$displayValue = comma_format($value, 0);
+		}
 		echo '
 						<dt><a href="', htmlspecialchars($row['href'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), '">',
 			htmlspecialchars($row['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false), '</a></dt>
 						<dd class="statsbar generic_bar righttext">';
-		if ($value > 0) {
+		if ($metric !== 'recent' && $value > 0) {
 			echo '<div class="bar" style="width: ', $percent, '%;" aria-hidden="true"></div>';
 		}
 		else {

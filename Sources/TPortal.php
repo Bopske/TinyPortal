@@ -1726,6 +1726,12 @@ function doTPfrontpage()
 					if ($mtype != 'cats' && $mtype != 'arti' && $mtype != 'head' && $mtype != 'spac') {
 						$mtype = 'link';
 						$idtype = $row['value3'];
+						if (!TPIntegrate::canSeeMenuDestination($idtype)) {
+							continue;
+						}
+						if (strpos($idtype, '?') === 0) {
+							$idtype = $scripturl . $idtype;
+						}
 					}
 					if ($mtype == 'arti' && !empty($row['shortname'])) {
 						$idtype = $row['shortname'];
@@ -2116,7 +2122,7 @@ function TPortal_rightbar()
 
 function TPortal_menubox()
 {
-	global $context, $smcFunc;
+	global $context, $smcFunc, $scripturl;
 
 	$context['TPortal']['menu'] = [];
 	$request = $smcFunc['db_query'](
@@ -2142,6 +2148,12 @@ function TPortal_menubox()
 				elseif ($mtype != 'cats' && $mtype != 'arti' && $mtype != 'head' && $mtype != 'spac') {
 					$mtype = 'link';
 					$idtype = $row['value3'];
+					if (!TPIntegrate::canSeeMenuDestination($idtype)) {
+						continue;
+					}
+					if (strpos($idtype, '?') === 0) {
+						$idtype = $scripturl . $idtype;
+					}
 				}
 				if ($mtype == 'arti' && !empty($row['shortname'])) {
 					$idtype = $row['shortname'];

@@ -1978,140 +1978,89 @@ function TPdlsearch()
 }
 
 // show some stats
+function TPdlStatsOptions()
+{
+	return ['downloads', 'views', 'category_downloads', 'category_views', 'size', 'recent', 'rating'];
+}
+
+function TPdlSelectedStats()
+{
+	global $context;
+
+	$stored = $context['TPortal']['dl_stats_sections'] ?? 'downloads,views,category_downloads,size';
+	return array_intersect(TPdlStatsOptions(), explode(',', $stored));
+}
+
 function TPdlstats()
 {
 	global $scripturl, $smcFunc, $context;
 
-	$context['TPortal']['dl_scats'] = [];
-	$context['TPortal']['dl_sitems'] = [];
-	$context['TPortal']['dl_scount'] = [];
-	$context['TPortal']['topcats'] = [];
-	// count items in each category
-	$request = $smcFunc['db_query'](
-		'',
-		'
-		SELECT category FROM {db_prefix}tp_dlmanager
-		WHERE type = {string:type}',
-		['type' => 'dlitem']
-	);
-	if ($smcFunc['db_num_rows']($request) > 0) {
-		while ($row = $smcFunc['db_fetch_assoc']($request)) {
-			if ($row['category'] > 0) {
-				if (isset($context['TPortal']['dl_scount'][$row['category']])) {
-					$context['TPortal']['dl_scount'][$row['category']]++;
-				}
-				else {
-					$context['TPortal']['dl_scount'][$row['category']] = 1;
-				}
-			}
-		}
-		$smcFunc['db_free_result']($request);
-	}
-
-	// first: fetch all allowed categories
-	$context['TPortal']['uploadcats'] = [];
-	$request = $smcFunc['db_query'](
-		'',
-		'
-		SELECT id, parent, name, access
-		FROM {db_prefix}tp_dlmanager
-		WHERE type = {string:type}',
-		['type' => 'dlcat']
-	);
-	if ($smcFunc['db_num_rows']($request) > 0) {
-		while ($row = $smcFunc['db_fetch_assoc']($request)) {
-			$show = get_perm($row['access'], 'tp_dlmanager');
-			if ($show) {
-				$context['TPortal']['uploadcats'][$row['id']] = [
-					'id' => $row['id'],
-					'name' => $row['name'],
-					'parent' => $row['parent'],
-				];
-			}
-		}
-		$smcFunc['db_free_result']($request);
-	}
-	// no categories to select...
-	else {
+	$sections = TPdlSelectedStats();
+	$context['TPortal']['dl_stats_rankings'] = array_fill_keys($sections, []);
+	if (!$sections) {
 		return;
 	}
 
-	// fetch all categories with subcats
-	$req = $smcFunc['db_query'](
-		'',
-		'
-		SELECT * FROM {db_prefix}tp_dlmanager
-		WHERE type = {string:type}',
-		['type' => 'dlcat']
-	);
-	if ($smcFunc['db_num_rows']($req) > 0) {
-		while ($brow = $smcFunc['db_fetch_assoc']($req)) {
-			if (get_perm($brow['access'], 'tp_dlmanager')) {
-				if (isset($context['TPortal']['dl_scount'][$brow['id']])) {
-					$items = $context['TPortal']['dl_scount'][$brow['id']];
-				}
-				else {
-					$items = 0;
-				}
-
-				$context['TPortal']['topcats'][] = [
-					'items' => $items,
-					'name' => $brow['name'],
-					'href' => $scripturl . '?action=tportal;sa=download;dl=cat' . $brow['id'],
-				];
-				// add the category as viewable
-				$context['TPortal']['viewcats'][] = $brow['id'];
-			}
-		}
-		$smcFunc['db_free_result']($req);
-		// sort it
-		if (sizeof($context['TPortal']['topcats']) > 1) {
-			usort($context['TPortal']['topcats'], 'dlsort');
+	$request = $smcFunc['db_query']('', '
+		SELECT id, name, access
+		FROM {db_prefix}tp_dlmanager
+		WHERE type = {string:type}', ['type' => 'dlcat']);
+	$categories = [];
+	while ($row = $smcFunc['db_fetch_assoc']($request)) {
+		if ((int) $row['id'] > 0 && get_perm($row['access'], 'tp_dlmanager')) {
+			$categories[$row['id']] = [
+				'id' => (int) $row['id'],
+				'name' => $row['name'],
+				'href' => $scripturl . '?action=tportal;sa=download;dl=cat' . $row['id'],
+				'category_downloads' => 0,
+				'category_views' => 0,
+			];
 		}
 	}
+	$smcFunc['db_free_result']($request);
+	if (!$categories) {
+		return;
+	}
 
-	// fetch all items
-	$context['TPortal']['topitems'] = [];
-
-	$request = $smcFunc['db_query'](
-		'',
-		'
-		SELECT category, filesize, views, downloads, id, name
+	$request = $smcFunc['db_query']('', '
+		SELECT id, name, category, downloads, views, filesize, created, rating
 		FROM {db_prefix}tp_dlmanager
-		WHERE type = {string:type}',
-		['type' => 'dlitem']
+		WHERE type = {string:type}
+			AND subitem = 0
+			AND category IN ({array_int:categories})',
+		['type' => 'dlitem', 'categories' => array_keys($categories)]
 	);
-	if ($smcFunc['db_num_rows']($request) > 0) {
-		while ($row = $smcFunc['db_fetch_assoc']($request)) {
-			if (isset($context['TPortal']['viewcats']) && isset($row['category']) && is_array($context['TPortal']['viewcats']) && in_array($row['category'], $context['TPortal']['viewcats'])) {
-				$context['TPortal']['topitems'][] = [
-					'size' => $row['filesize'],
-					'views' => $row['views'],
-					'downloads' => $row['downloads'],
-					'name' => $row['name'],
-					'href' => $scripturl . '?action=tportal;sa=download;dl=item' . $row['id'],
-				];
-			}
-		}
-		$smcFunc['db_free_result']($request);
-		// sort it by filesize, views and downloads
-		$context['TPortal']['topsize'] = [];
-		$context['TPortal']['topviews'] = [];
-		$context['TPortal']['topsize'] = $context['TPortal']['topitems'];
+	$files = [];
+	$showRating = in_array('rating', $sections, true);
+	while ($row = $smcFunc['db_fetch_assoc']($request)) {
+		$categories[$row['category']]['category_downloads'] += (int) $row['downloads'];
+		$categories[$row['category']]['category_views'] += (int) $row['views'];
 
-		if (is_array($context['TPortal']['topsize'])) {
-			usort($context['TPortal']['topsize'], 'dlsortsize');
-		}
+		$votes = $showRating ? array_filter(explode(',', (string) $row['rating']), 'is_numeric') : [];
+		$files[] = [
+			'id' => (int) $row['id'],
+			'name' => $row['name'],
+			'href' => $scripturl . '?action=tportal;sa=download;dl=item' . $row['id'],
+			'downloads' => (int) $row['downloads'],
+			'views' => (int) $row['views'],
+			'size' => (int) $row['filesize'],
+			'recent' => (int) $row['created'],
+			'rating' => $votes ? array_sum($votes) / count($votes) : 0,
+		];
+	}
+	$smcFunc['db_free_result']($request);
 
-		$context['TPortal']['topviews'] = $context['TPortal']['topitems'];
-
-		if (is_array($context['TPortal']['topviews'])) {
-			usort($context['TPortal']['topviews'], 'dlsortviews');
+	foreach ($sections as $section) {
+		$rows = in_array($section, ['category_downloads', 'category_views'], true) ? $categories : $files;
+		if ($section === 'rating') {
+			$rows = array_filter($rows, static function ($row) {
+				return $row['rating'] > 0;
+			});
 		}
-
-		if (is_array($context['TPortal']['topitems'])) {
-			usort($context['TPortal']['topitems'], 'dlsortdownloads');
-		}
+		usort($rows, static function ($a, $b) use ($section) {
+			return ($b[$section] <=> $a[$section]) ?: ($b['id'] <=> $a['id']);
+		});
+		$context['TPortal']['dl_stats_rankings'][$section] = array_slice($rows, 0, 10);
 	}
 }
 
@@ -2583,6 +2532,8 @@ function TPortalDLAdmin()
 			(string) $context['TPortal']['dl_introtext'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'
 		);
 		$context['TPortal']['dl_open_sections'] = $_SESSION['tp_dl_open_sections'] ?? [];
+		$context['TPortal']['dl_stats_options'] = TPdlStatsOptions();
+		$context['TPortal']['dl_stats_selected'] = TPdlSelectedStats();
 		$context['TPortal']['switchable_article_editors'] = true;
 		$context['TPortal']['editor_id'] = 'tp_dl_introtext';
 		$bbcValue = $context['TPortal']['dl_wysiwyg'] === 'bbc' ? $context['TPortal']['dl_introtext_editor_value'] : '';
@@ -2726,6 +2677,16 @@ function TPortalDLAdmin()
 			}
 		}
 		$access = implode(',', $dlgrp);
+		$request = $smcFunc['db_query']('', '
+			SELECT MAX(downloads) AS max_position
+			FROM {db_prefix}tp_dlmanager
+			WHERE type = {string:type} AND parent = {int:parent}',
+			['type' => 'dlcat', 'parent' => $parent]
+		);
+		$row = $smcFunc['db_fetch_assoc']($request);
+		$smcFunc['db_free_result']($request);
+		$position = (int) ($row['max_position'] ?? 0) + 1;
+
 		// insert the category
 		$request = $smcFunc['db_insert'](
 			'INSERT',
@@ -2750,7 +2711,7 @@ function TPortalDLAdmin()
 				'rating' => 'string',
 				'voters' => 'string',
 				'subitem' => 'int'],
-			[$name, $text, $icon, 0, 'dlcat', 0, 0, '', 0, 0, 0, $parent, $access, $link, $context['user']['id'], '', '', '', 0],
+			[$name, $text, $icon, 0, 'dlcat', $position, 0, '', 0, 0, 0, $parent, $access, $link, $context['user']['id'], '', '', '', 0],
 			['id']
 		);
 		$newcat = $smcFunc['db_insert_id']($request);
@@ -2841,6 +2802,11 @@ function TPortalDLAdmin()
 		if (!empty($_POST['dlsettings'])) {
 			$changeArray['dl_createtopic_boards'] = implode(',', $creategrp);
 			$changeArray['dl_visual_options'] = implode(',', $visual);
+			if (isset($_POST['tp_dl_stats_settings'])) {
+				$selected = $_POST['tp_dl_stats_sections'] ?? [];
+				$selected = is_array($selected) ? array_filter($selected, 'is_string') : [];
+				updateTPSettings(['dl_stats_sections' => implode(',', array_intersect(TPdlStatsOptions(), $selected))], true);
+			}
 
 			// Add boolean download settings here, keyed by their stored setting name.
 			// An unchecked field is omitted from POST and saved as 0.
@@ -3284,7 +3250,7 @@ function TPortalDLAdmin()
 		if ($go == 1) {
 			if (!empty($_POST['dlsettings']) && isset($_POST['tp_dl_open_sections']) && is_string($_POST['tp_dl_open_sections'])) {
 				$_SESSION['tp_dl_open_sections'] = array_intersect(
-					['appearance', 'viewing', 'publication'],
+					['appearance', 'viewing', 'stats', 'publication'],
 					explode(',', $_POST['tp_dl_open_sections'])
 				);
 			}
@@ -3502,6 +3468,7 @@ function TPortalDLAdmin()
 			$catparent = abs($row['parent']);
 			$catname = $row['name'];
 			$catshortname = $row['link'];
+			$context['TPortal']['dl_admin_category_name'] = $catname;
 			$smcFunc['db_free_result']($request);
 		}
 		// fetch items within a category, soerted by name
@@ -4136,23 +4103,6 @@ function dlupdatefilecount($category, $total = true)
 		WHERE id = {int:item}',
 		['file' => $r, 'item' => $category]
 	);
-}
-
-function dlsort($a, $b)
-{
-	return strnatcasecmp($b['items'], $a['items']);
-}
-function dlsortviews($a, $b)
-{
-	return strnatcasecmp($b['views'], $a['views']);
-}
-function dlsortsize($a, $b)
-{
-	return strnatcasecmp($b['size'], $a['size']);
-}
-function dlsortdownloads($a, $b)
-{
-	return strnatcasecmp($b['downloads'], $a['downloads']);
 }
 
 function TPDLgetname($oldname)

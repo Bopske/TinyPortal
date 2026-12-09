@@ -103,10 +103,6 @@ $txt['tp-dlhaverated'] = 'You have rated this item.';
 
 //Stats & Search
 $txt['tp-downloadsection'] = 'Download section';
-$txt['tp-dlstatscats'] = 'Categories with the most files';
-$txt['tp-dlstatsviews'] = 'Most viewed downloads';
-$txt['tp-dlstatsdls'] = 'Most downloaded files';
-$txt['tp-dlstatssize'] = 'Largest files';
 $txt['tp-dlstats-empty'] = 'No statistics to display.';
 $txt['tp-dlstats-gigabytes'] = 'GB';
 
