@@ -79,6 +79,9 @@ $txt['tp-mostpop'] = 'Most downloaded files ever';
 $txt['tp-dl1file'] = 'File';
 
 $txt['tp-sortby'] = 'Sort by';
+$txt['tp-id'] = 'ID';
+$txt['tp-last_access'] = 'Last access';
+$txt['tp-author_id'] = 'Author';
 $txt['tp-itemlastdownload'] = ' Last accessed';
 $txt['tp-created'] = 'Created';
 $txt['tp-ratedownload'] = 'Give this download a rating of';
