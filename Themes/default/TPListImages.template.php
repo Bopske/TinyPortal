@@ -42,9 +42,16 @@ function template_tp_image_manager()
 	echo '
 	<div id="tp-image-manager">
 		<div class="cat_bar"><h3 class="catbg">', $txt['tp-image-manager'], '</h3></div>
-		<div class="tp-image-manager-tabs">';
+		<div class="tp-image-manager-tabs tp-responsive-strip-desktop">';
 	template_button_strip($tabs, 'left');
-	echo '</div>';
+	echo '</div>
+		<details class="tp-responsive-strip-mobile tp-image-manager-category-menu">
+			<summary>', $escape($txt[$tabs[$manager['kind']]['text']]), '</summary>
+			<ul>';
+	foreach ($tabs as $tab) {
+		echo '<li><a href="', $escape($tab['url']), '"', $tab['active'] ? ' aria-current="page"' : '', '>', $escape($txt[$tab['text']]), '</a></li>';
+	}
+	echo '</ul></details>';
 	if (!empty($manager['error'])) {
 		echo '<div class="errorbox" role="alert">', $escape($manager['error']), '</div>';
 	}
@@ -95,13 +102,14 @@ function template_tp_image_manager()
 			<input type="text" name="image_query" value="', $escape($manager['query']), '" maxlength="255" aria-label="', $escape($txt['tp-image-manager-filter-value']), '" aria-describedby="tp-image-manager-filter-help">';
 	if ($manager['kind'] === 'quicklist') {
 		echo '
-			<label for="tp-image-manager-member">', $txt['tp-listimage-username'], '</label>
+			<span class="tp-image-manager-member-filter">
+				<label for="tp-image-manager-member">', $txt['tp-listimage-username'], '</label>
 			<select id="tp-image-manager-member" name="image_member">
 				<option value="">', $txt['tp-image-manager-all-members'], '</option>';
 		foreach ($manager['members'] as $member => $name) {
 			echo '<option value="', (int) $member, '"', (int) $member === $manager['member'] ? ' selected' : '', '>', $escape($name), '</option>';
 		}
-		echo '</select>';
+		echo '</select></span>';
 	}
 	echo '
 			<button class="button floatnone" type="submit">', $txt['tp-image-manager-filter'], '</button>';
@@ -114,6 +122,38 @@ function template_tp_image_manager()
 		<p id="tp-image-manager-filter-help" class="smalltext tp-image-manager-hint">', $txt['tp-image-manager-filter-help'], '</p>
 			</div>
 		</div>';
+
+	if (!$manager['usage_available']) {
+		echo '<p class="noticebox">', $txt['tp-image-manager-usage-unavailable'], '</p>';
+	}
+	if ($manager['usage']) {
+		echo '
+		<div id="tp-image-usage" class="windowbg noup">
+			<h4>', sprintf($txt['tp-image-manager-usage-heading'], $escape($manager['usage']['file'])), '</h4>';
+		if ($manager['usage']['objects']) {
+			$types = [
+				'article' => 'tp-image-manager-usage-article',
+				'block' => 'tp-image-manager-usage-block',
+				'comment' => 'tp-image-manager-usage-comment',
+				'download' => 'tp-image-manager-usage-download',
+				'category' => 'tp-image-manager-usage-category',
+				'menu' => 'tp-image-manager-usage-menu',
+				'setting' => 'tp-image-manager-usage-setting',
+				'shout' => 'tp-image-manager-usage-shout',
+			];
+			echo '<ul class="normallist">';
+			foreach ($manager['usage']['objects'] as $object) {
+				echo '<li><a href="', $escape($object['url']), '">',
+					$txt[$types[$object['type']]], ' #', $object['id'],
+					$object['title'] !== '' ? ' · ' . $escape($object['title']) : '', '</a></li>';
+			}
+			echo '</ul>';
+		}
+		else {
+			echo '<p>', $txt['tp-image-manager-usage-no-access'], '</p>';
+		}
+		echo '</div>';
+	}
 
 	if (!$manager['files']) {
 		echo '<p class="information">', $txt[$manager['query'] !== '' || $manager['member'] > 0 ? 'tp-image-manager-no-matches' : 'tp-image-manager-empty'], '</p></div>';
@@ -140,7 +180,7 @@ function template_tp_image_manager()
 			</thead>
 			<tbody>';
 	foreach ($manager['files'] as $file) {
-		$renaming = !$file['protected'] && $manager['rename'] === $file['name'];
+		$renaming = !$file['protected'] && $file['usage_url'] === '' && $manager['rename'] === $file['name'];
 		$sizeBytes = comma_format($file['size'], 0) . ' ' . $txt['tp-image-manager-bytes'];
 		$size = $file['size'] > 100 ? comma_format($file['size'] / 1024, 2) . $txt['tp-kb'] : $sizeBytes;
 		echo '
@@ -161,8 +201,14 @@ function template_tp_image_manager()
 					<td class="tp-image-manager-column-size" title="', $escape($sizeBytes), '">', $escape($size), '</td>
 					<td class="tp-image-manager-column-date">', $file['date'] !== false ? timeformat($file['date']) : '–', '</td>
 					<td class="tp-image-manager-actions">';
-		if ($file['protected']) {
-			echo '<span class="smalltext">', $txt['tp-image-manager-protected'], '</span></td></tr>';
+		if ($file['protected'] || $file['usage_url'] !== '') {
+			if ($file['protected']) {
+				echo '<span class="smalltext">', $txt['tp-image-manager-protected'], '</span>';
+			}
+			else {
+				echo '<span class="smalltext"><a href="', $escape($file['usage_url']), '">', $txt['tp-image-manager-used'], '</a></span>';
+			}
+			echo '</td></tr>';
 			continue;
 		}
 		echo '

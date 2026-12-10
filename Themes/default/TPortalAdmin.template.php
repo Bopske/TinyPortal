@@ -94,7 +94,9 @@ function template_main()
 				}
 				if ($clickme) {
 					$clickme.click( function(e) {
-						$(this).text(($(this).text() === "' . $txt['tp-hide'] . '" ? "' . $txt['tp-more'] . '" : "' . $txt['tp-hide'] . '")).next(".box").slideToggle();
+						var $toggle = $(this), expanded = $toggle.text() !== "' . $txt['tp-hide'] . '";
+						$toggle.filter("[aria-expanded]").attr("aria-expanded", expanded ? "true" : "false");
+						$toggle.text(expanded ? "' . $txt['tp-hide'] . '" : "' . $txt['tp-more'] . '").next(".box").slideToggle();
 						e.preventDefault();
 					});
 				}
@@ -1041,7 +1043,7 @@ function template_articles()
 						</div>
 					</div>
 					<div class="tp_admlast">
-						<a href="" class="clickme">' . $txt['tp-more'] . '</a>
+						<a href="" class="clickme" aria-expanded="false">' . $txt['tp-more'] . '</a>
 						<div class="box">
 							<div class="tp_author fullwidth-on-res-layout float-items tp-table-cell">
 								<div class="show-on-responsive"> ' , $context['TPortal']['sort'] == 'author_id' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-author'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-author'] . '" href="' . $scripturl . '?action=tpadmin;sa=articles;cu=' . $context['TPortal']['categoryID'] . ';sort=author_id">' , $txt['tp-author'] , '</a>
@@ -1184,7 +1186,7 @@ function template_strays()
 								</div>
 							</div>
 							<div class="tp_admlast">
-								<a href="" class="clickme">' . $txt['tp-more'] . '</a>
+								<a href="" class="clickme" aria-expanded="false">' . $txt['tp-more'] . '</a>
 								<div class="box">
 									<div class="tp_author fullwidth-on-res-layout float-items tp-table-cell">
 										<div class="show-on-responsive">
@@ -1326,7 +1328,7 @@ function template_submission()
 									</div>
 								</div>
 								<div class="tp_admlast">
-									<a href="" class="clickme">' . $txt['tp-more'] . '</a>
+									<a href="" class="clickme" aria-expanded="false">' . $txt['tp-more'] . '</a>
 									<div class="box">
 										<div class="tp_author fullwidth-on-res-layout float-items tp-table-cell">
 											<div class="show-on-responsive"> ' , $context['TPortal']['sort'] == 'author_id' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-author'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-author'] . '" href="' . $scripturl . '?action=tpadmin;sa=submission;sort=author_id">' , $txt['tp-author'] , '</a></div>
@@ -1593,7 +1595,7 @@ function template_panels()
 	echo '
 		<div class="cat_bar"><h3 class="catbg">', $txt['tp-allpanels'], '</h3></div>
 		<p class="information">', $txt['tp-helppanels'], '</p>';
-	tp_template_button_strip($tabs, 'left', ['id' => 'panel-admin-tabs']);
+	tp_template_button_strip($tabs, 'left', ['id' => 'panel-admin-tabs', 'responsive' => true]);
 
 	echo '
 		<div id="panels-admin" class="windowbg noup">
@@ -1840,7 +1842,7 @@ function template_blocks()
 	echo '
 		<div class="cat_bar"><h3 class="catbg">', $txt['tp-blocks'], '</h3></div>
 		<p class="information">', $txt['tp-helpblocks'], '</p>';
-	tp_template_button_strip($tabs, 'left', ['id' => 'block-admin-tabs']);
+	tp_template_button_strip($tabs, 'left', ['id' => 'block-admin-tabs', 'responsive' => true]);
 
 	echo '
 	<div id="all-the-blocks" class="windowbg noup">
@@ -1884,8 +1886,8 @@ function template_blocks()
 		$canManageCodeBlocks = $context['TPortal']['can_manage_code_blocks'];
 		$blockActionUrl = $scripturl . '?action=tpadmin;block_tab=' . $activeTab . ';' . $context['session_var'] . '=' . $context['session_id'];
 		echo '
-				<div class="tp-strong tp_pad">
-					' . $txt['tp-' . $activeTab . 'sideblocks'] . '
+				<div class="tp_pad">
+					<span class="tp-strong">' . $txt['tp-' . $activeTab . 'sideblocks'] . '</span>
 					<a href="' . $scripturl . '?action=tpadmin;addblock=' . $activeTab . ';' . $context['session_var'] . '=' . $context['session_id'] . '">
 					<div class="button">' , $txt['tp-addblock'] , '</div></a>
 				</div>';
@@ -2372,7 +2374,7 @@ function template_blockoverview()
 	echo '
 		<div class="cat_bar"><h3 class="catbg">', $txt['tp-tportaladmin-blockoverview'], '</h3></div>
 		<p class="information">', $txt['tp-block-access-help'], '</p>';
-	tp_template_button_strip($tabs, 'left', ['id' => 'block-admin-tabs']);
+	tp_template_button_strip($tabs, 'left', ['id' => 'block-admin-tabs', 'responsive' => true]);
 
 	echo '
 	<div id="block-access" class="windowbg noup"

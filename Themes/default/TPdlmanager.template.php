@@ -52,10 +52,11 @@ function template_main()
 	}
 
 	echo '
-			<div style="overflow: hidden; margin: 0 0 5px 0;">';
+			<div class="tp-responsive-strip-desktop" style="overflow: hidden; margin: 0 0 5px 0;">';
 	template_button_strip($dlbuttons, 'right');
 	echo '
 			</div>';
+	tp_template_mobile_button_strip($dlbuttons);
 
 	if ($context['TPortal']['dlaction'] == '' || $context['TPortal']['dlaction'] == 'cat') {
 		if (!empty($context['TPortal']['dl_introtext']) && (!$context['TPortal']['dlaction']) == 'cat') {

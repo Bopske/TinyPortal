@@ -231,6 +231,26 @@ function TPImageManager()
 	}
 	$manager['page_url'] = $manager['url'] . ($start > 0 ? ';p=' . $start : '');
 	$manager['files'] = array_slice($rows, $start, 25);
+	$keys = [];
+	foreach ($manager['files'] as $file) {
+		$keys[$file['name']] = \TinyPortal\ImageUsage::key($type, $file['name']);
+	}
+	$usageName = $_GET['image_usage'] ?? '';
+	$showUsage = is_string($usageName) && isset($keys[$usageName]);
+	$used = ($showUsage || \TinyPortal\ImageUsage::refresh()) ? \TinyPortal\ImageUsage::used(array_values($keys)) : null;
+	$manager['usage_available'] = $used !== null;
+	$manager['usage'] = [];
+	foreach ($manager['files'] as &$file) {
+		$key = $keys[$file['name']];
+		$file['usage_url'] = isset($used[$key]) ? $manager['page_url'] . ';image_usage=' . rawurlencode($file['name']) . '#tp-image-usage' : '';
+		if ($file['usage_url'] !== '' && $file['name'] === $usageName) {
+			$manager['usage'] = [
+				'file' => $file['display_name'],
+				'objects' => tp_image_manager_usage_objects(\TinyPortal\ImageUsage::details($key)),
+			];
+		}
+	}
+	unset($file);
 
 	$context['TPortal']['image_manager'] = $manager;
 	$context['page_title'] = $txt['tp-image-manager'];
@@ -240,6 +260,62 @@ function TPImageManager()
 	if ($manager['files']) {
 		loadJavaScriptFile($settings['default_theme_url'] . '/scripts/tinyportal/TPImageManager.js', ['external' => true, 'defer' => true], 'tp_image_manager');
 	}
+}
+
+function tp_image_manager_usage_objects(array $rows): array
+{
+	global $scripturl, $context;
+
+	$objects = [];
+	$session = ';' . $context['session_var'] . '=' . $context['session_id'];
+	foreach ($rows as $object) {
+		$id = (int) $object['object_id'];
+		$type = $object['object_type'];
+		$link = '';
+		switch ($type) {
+			case 'article':
+			case 'comment':
+				if (allowedTo('tp_articles')) {
+					$article = $type === 'comment' ? (int) $object['parent_id'] : $id;
+					$link = $type === 'comment' ? '?page=' . $article . '#tp-comment' : '?action=tpadmin;sa=editarticle;article=' . $article;
+				}
+				break;
+			case 'block':
+				if (allowedTo('tp_blocks')) {
+					$link = '?action=tpadmin;sa=editblock;id=' . $id . $session;
+				}
+				break;
+			case 'download':
+				if (allowedTo('tp_dlmanager')) {
+					$link = '?action=tportal;sa=download;dl='
+						. ($object['object_kind'] === 'dlcat' ? 'admineditcat' : 'adminitem') . $id;
+				}
+				break;
+			case 'variable':
+				$type = $object['object_kind'] === 'category' ? 'category' : 'menu';
+				if ($type === 'category' && allowedTo('tp_articles')) {
+					$link = '?action=tpadmin;sa=categories;cu=' . $id;
+				}
+				elseif ($type === 'menu' && allowedTo('tp_blocks')) {
+					$link = '?action=tpadmin;linkedit=' . $id . $session;
+				}
+				break;
+			case 'setting':
+				if (allowedTo('tp_settings')) {
+					$link = '?action=tpadmin;sa=settings';
+				}
+				break;
+			case 'shout':
+				if (allowedTo('tp_can_admin_shout')) {
+					$link = '?action=tpshout;shout=admin;s=' . $id . $session;
+				}
+				break;
+		}
+		if ($link !== '') {
+			$objects[] = ['type' => $type, 'id' => $id, 'title' => $object['title'], 'url' => $scripturl . $link];
+		}
+	}
+	return $objects;
 }
 
 function tp_image_manager_matches_filter(array $row, $filter, $query, ?DateTimeZone $timezone)

@@ -37,8 +37,9 @@ function template_main()
 					$box.hide();
 				}
 				if ($clickme) {
-					$clickme.click( function(e) {
-						$(this).text(($(this).text() === "' . $txt['tp-hide'] . '" ? "' . $txt['tp-more'] . '" : "' . $txt['tp-hide'] . '")).next(".box").slideToggle();
+					$clickme.attr("aria-expanded", "false").click( function(e) {
+						var $toggle = $(this), expanded = $toggle.attr("aria-expanded") !== "true";
+						$toggle.attr("aria-expanded", expanded ? "true" : "false").text(expanded ? "' . $txt['tp-hide'] . '" : "' . $txt['tp-more'] . '").next(".box").slideToggle();
 						e.preventDefault();
 					});
 				}

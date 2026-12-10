@@ -141,15 +141,17 @@ function TPblock($block, $theme, $side, $flow, $double = false)
 			echo $types[$block['panelstyle']]['code_top'];
 		}
 
+		$blockHeight = $context['TPortal']['blockheight_' . $side] ?? '';
+		echo '<div class="tp_blockbody', !empty($blockHeight) ? ' tp_blockbody_fixed' : '', '"',
+			!empty($blockHeight) ? ' style="height: ' . $blockHeight . '"' : '', '>';
 		$func = 'TPortal_' . $block['type'];
 		if (function_exists($func)) {
-			echo '<div class="tp_blockbody" ' , !empty($context['TPortal']['blockheight_' . $side]) ? 'style="height: ' . $context['TPortal']['blockheight_' . $side] . '";' : '' , '>';
 			$func($block['id']);
-			echo '</div>';
 		}
 		else {
-			echo '<div class="tp_blockbody" ' , !empty($context['TPortal']['blockheight_' . $side]) ? 'style="height: ' . $context['TPortal']['blockheight_' . $side] . '";' : '' , '>' , parse_bbc($block['body']) , '</div>';
+			echo parse_bbc($block['body']);
 		}
+		echo '</div>';
 
 		if ($theme || $block['frame'] == 'frame') {
 			echo $types[$block['panelstyle']]['code_bottom'];
@@ -2610,7 +2612,7 @@ function template_subtab_above()
 
 	if (isset($context['TPortal']['subtabs']) && (is_countable($context['TPortal']['subtabs']) && count($context['TPortal']['subtabs']) > 1)) {
 
-		tp_template_button_strip($context['TPortal']['subtabs']);
+		tp_template_button_strip($context['TPortal']['subtabs'], 'top', ['responsive' => true]);
 
 	}
 }
@@ -2773,6 +2775,7 @@ function tp_template_button_strip($button_strip, $direction = 'top', $strip_opti
 		$strip_options = [];
 	}
 
+	$responsive = !empty($strip_options['responsive']);
 	// Create the buttons...
 	$buttons = [];
 	foreach ($button_strip as $key => $value) {
@@ -2790,10 +2793,42 @@ function tp_template_button_strip($button_strip, $direction = 'top', $strip_opti
 	$buttons[count($buttons) - 1] = str_replace('<span>', '<span class="last">', $buttons[count($buttons) - 1]);
 
 	echo '
-		<div class="tpbuttons buttonlist', !empty($direction) ? ' align_' . $direction : '', '"', (empty($buttons) ? ' style="display: none;"' : ''), (!empty($strip_options['id']) ? ' id="' . $strip_options['id'] . '"' : ''), '>',
+		<div class="tpbuttons buttonlist', $responsive ? ' tp-responsive-strip-desktop' : '', !empty($direction) ? ' align_' . $direction : '', '"', (empty($buttons) ? ' style="display: none;"' : ''), (!empty($strip_options['id']) ? ' id="' . $strip_options['id'] . '"' : ''), '>',
 	implode('', $buttons), '
 			<p class="clearthefloat"></p>
 		</div>';
+	if ($responsive) {
+		tp_template_mobile_button_strip($button_strip);
+	}
+}
+
+function tp_template_mobile_button_strip(array $button_strip)
+{
+	global $context, $txt;
+
+	$buttons = [];
+	$activeLabel = null;
+	foreach ($button_strip as $button) {
+		if (isset($button['test']) && empty($context[$button['test']])) {
+			continue;
+		}
+
+		$label = htmlspecialchars($txt[$button['text']], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+		$url = htmlspecialchars($button['url'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+		$active = !empty($button['active']);
+		if ($active) {
+			$activeLabel = $label;
+		}
+		$buttons[] = '<li><a href="' . $url . '"' . ($active ? ' aria-current="page"' : '') . '>' . $label . '</a></li>';
+	}
+
+	if ($buttons) {
+		echo '
+		<details class="tp-responsive-strip-mobile">
+			<summary>', $activeLabel ?? $txt['tp-adminmenu'], '</summary>
+			<ul>', implode('', $buttons), '</ul>
+		</details>';
+	}
 }
 
 function template_updatelog()
