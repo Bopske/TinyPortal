@@ -119,6 +119,7 @@ $tables = [
 			['name' => 'pub_end', 'type' => 'int', 'size' => 11, 'default' => 0, ],
 			['name' => 'pub_yearly_start', 'type' => 'int', 'size' => 11, 'default' => 0, ],
 			['name' => 'pub_yearly_end', 'type' => 'int', 'size' => 11, 'default' => 0, ],
+			['name' => 'pub_recurrence', 'type' => 'text', 'default' => ($db_type == 'mysql' ? null : '')],
 		],
 		'indexes' => [
 			['type' => 'primary', 'columns' => ['id']],
@@ -299,7 +300,7 @@ foreach ($tables as $table => $col) {
 			articleChanges();
 			if ($db_type != 'mysql') {
 				foreach ($col['columns'] as $column) {
-					if (in_array($column['name'], ['pub_yearly_start', 'pub_yearly_end'], true)) {
+					if (in_array($column['name'], ['pub_yearly_start', 'pub_yearly_end', 'pub_recurrence'], true)) {
 						$smcFunc['db_add_column']('{db_prefix}tp_articles', $column);
 					}
 				}
@@ -725,7 +726,7 @@ $updates = 0;
 $bars = ['leftpanel' => 'leftbar', 'rightpanel' => 'rightbar', 'toppanel' => 'topbar', 'centerpanel' => 'centerbar', 'bottompanel' => 'bottombar', 'lowerpanel' => 'lowerbar'];
 $barskey = array_keys($bars);
 
-$updateSettings = ['userbox_options', 'download_upload_path', 'blockcode_upload_path'];
+$updateSettings = ['userbox_options', 'blockcode_upload_path'];
 $updateBlockgrid = ['blockgrid_left', 'blockgrid_right', 'blockgrid_top', 'blockgrid_center', 'blockgrid_front', 'blockgrid_lower', 'blockgrid_bottom'];
 
 // check each setting if it exists, and if not add it

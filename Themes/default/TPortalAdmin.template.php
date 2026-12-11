@@ -57,13 +57,13 @@ function template_main()
 
 	$go = isset($context['TPortal']['subaction']) ? 'template_' . $context['TPortal']['subaction'] : '';
 
-	if ($go == 'template_blocks' && isset($_GET['latest'])) {
+	if ($go == 'template_blocks' && isset($_GET['publication'])) {
+		$go = 'template_blockpublications';
+		$param = '';
+	}
+	elseif ($go == 'template_blocks' && isset($_GET['latest'])) {
 		$go = 'template_latestblocks';
 		$param = 'html';
-	}
-	elseif ($go == 'template_credits') {
-		$go = 'template_tpcredits';
-		$param = '';
 	}
 	elseif ($go == 'template_categories' && !empty($_GET['cu']) && is_numeric($_GET['cu'])) {
 		$go = 'template_editcategory';
@@ -232,14 +232,14 @@ function template_settings()
 					<span class="tptooltip" title="', $txt['help'], '"></span></a><label for="tp_disable_template_eval">', $txt['tp-disabletemplateeval'], '</label>
 				</dt>
 				<dd>
-					<input type="checkbox" id="tp_disable_template_eval" name="tp_disable_template_eval" value="1" ' , $context['TPortal']['disable_template_eval'] == '1' ? 'checked' : '' , '>
+					<input ', allowedTo('admin_forum') ? '' : 'disabled', ' type="checkbox" id="tp_disable_template_eval" name="tp_disable_template_eval" value="1" ' , $context['TPortal']['disable_template_eval'] == '1' ? 'checked' : '' , '>
 				</dd>
 				<dt>
 					<a href="', $scripturl, '?action=helpadmin;help=tp-imageuploadpathdesc" onclick="return reqOverlayDiv(this.href);">
 					<span class="tptooltip" title="', $txt['help'], '"></span></a><label for="tp_image_upload_path">', $txt['tp-imageuploadpath'], '</label>
 				</dt>
 				<dd>
-					<input type="text" id="tp_image_upload_path" name="tp_image_upload_path" value="' , !empty($context['TPortal']['image_upload_path']) ? $context['TPortal']['image_upload_path'] : '' , '" size="50">
+					<input ', allowedTo('admin_forum') ? '' : 'disabled', ' type="text" id="tp_image_upload_path" name="tp_image_upload_path" value="' , htmlspecialchars((string) ($context['TPortal']['image_upload_path'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) , '" size="50">
 				</dd>';
 	/*
 					<dt>
@@ -266,7 +266,7 @@ function template_settings()
 					<span class="tptooltip" title="', $txt['help'], '"></span></a><label for="tp_copyrightremoval">', $txt['tp-copyrightremoval'], '</label>
 				</dt>
 				<dd>
-					<input type="text" name="tp_copyrightremoval" id="tp_copyrightremoval" value="' , !empty($context['TPortal']['copyrightremoval']) ? $context['TPortal']['copyrightremoval'] : '' , '" size="50">
+					<input type="text" name="tp_copyrightremoval" id="tp_copyrightremoval" value="' , htmlspecialchars((string) ($context['TPortal']['copyrightremoval'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) , '" size="50">
 				</dd>
 			</dl>
 				<input type="submit" class="button" value="' . $txt['tp-send'] . '" name="' . $txt['tp-send'] . '">
@@ -402,8 +402,9 @@ function template_frontpage()
 	echo '
 					</div>';
 
-	if (empty($context['TPortal']['frontpage_template'])) {
-		$context['TPortal']['frontpage_template'] = '
+	if (allowedTo('admin_forum')) {
+		if (empty($context['TPortal']['frontpage_template'])) {
+			$context['TPortal']['frontpage_template'] = '
 <div class="tp_article">
 	<div class="cat_bar">
 		<h3 class="catbg">{article_title}</h3>
@@ -424,14 +425,16 @@ function template_frontpage()
 		{article_comments}
 	</div>
 </div>';
-	}
-	echo '
+		}
+		echo '
 			<div>
 				<h4>
 				<a href="', $scripturl, '?action=helpadmin;help=reset_custom_template_layoutdesc" onclick="return reqOverlayDiv(this.href);">
 				<span class="tptooltip" title="', $txt['help'], '"></span></a>', $txt['reset_custom_template_layout'] ,'</h4>
-				<textarea class="tp_customlayout" name="tp_frontpage_template">' . $context['TPortal']['frontpage_template'] . '</textarea>
-			</div>
+				<textarea class="tp_customlayout" name="tp_frontpage_template">' . htmlspecialchars($context['TPortal']['frontpage_template'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</textarea>
+			</div>';
+	}
+	echo '
 				</details>
 				<hr>
 				<details class="tp_form_section">
@@ -477,7 +480,7 @@ function template_frontpage()
 					</dt>
 					<dd>';
 	echo '
-						<select name="tp_ssiboard" size="5" multiple="multiple" required>
+						<select name="tp_ssiboard[]" size="5" multiple="multiple" required>
 						<option value="0" ' , is_array($context['TPortal']['SSI_boards']) && in_array(0, $context['TPortal']['SSI_boards']) ? ' selected="selected"' : '' , '>' . $txt['tp-none2'] . '</option>';
 	if (is_countable($context['TPortal']['boards'])) {
 		$tn = count($context['TPortal']['boards']);
@@ -748,8 +751,9 @@ function template_editcategory()
 	echo '
 					</div>';
 
-	if (empty($mg['value9'])) {
-		$mg['value9'] = '
+	if (allowedTo('admin_forum')) {
+		if (empty($mg['value9'])) {
+			$mg['value9'] = '
 <div class="tp_article">
 	<div class="cat_bar">
 		<h3 class="catbg">{article_title}</h3>
@@ -770,12 +774,14 @@ function template_editcategory()
 		{article_comments}
 	</div>
 </div>';
-	}
-	echo '
+		}
+		echo '
 					<h4>
 					<a href="', $scripturl, '?action=helpadmin;help=reset_custom_template_layoutdesc" onclick="return reqOverlayDiv(this.href);">
 					<span class="tptooltip" title="', $txt['help'], '"></span></a>', $txt['reset_custom_template_layout'] ,'</h4>
-					<textarea class="tp_customlayout" name="tp_category_value9">' . $mg['value9'] . '</textarea><br><br>
+					<textarea class="tp_customlayout" name="tp_category_value9">' . htmlspecialchars((string) $mg['value9'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</textarea><br><br>';
+	}
+	echo '
 				<dl class="tp_title settings">
 					<dt>
 						<span class="tp-strong">', $txt['tp-allpanels'], '</span>
@@ -950,7 +956,7 @@ function template_articles()
 	<form accept-charset="', $context['character_set'], '" name="tpadmin_news" action="' . $scripturl . '?action=tpadmin" method="post" enctype="multipart/form-data" onsubmit="syncTextarea();">
 		<input type="hidden" name="sc" value="', $context['session_id'], '" />
 		<input type="hidden" name="tpadmin_form" value="articles">
-		<div class="cat_bar"><h3 class="catbg">' , $txt['tp-articles'] , !empty($context['TPortal']['categoryNAME']) ? $txt['tp-incategory'] . ' ' . $context['TPortal']['categoryNAME'] . ' ' : '' ,  '</h3></div>
+		<div class="cat_bar"><h3 class="catbg">' , !empty($context['TPortal']['categoryNAME']) ? sprintf($txt['tp-articles-in-category'], htmlspecialchars($context['TPortal']['categoryNAME'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false)) : $txt['tp-articles'] ,  '</h3></div>
 		<div id="edit-articles">
 		<p class="information">' , empty($context['TPortal']['categoryNAME']) ? $txt['tp-helparticles'] : $txt['tp-helparticles2'] , '</p>';
 
@@ -1007,12 +1013,12 @@ function template_articles()
 				<th scope="col" class="tp-table-outer-cell">
 				<div class="tp_admflexbox">
 				<div class="tp_admfirst">
-					<div class="tp_pos tp-table-cell">' , $context['TPortal']['sort'] == 'parse' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-position'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-position'] . '" href="' . $scripturl . '?action=tpadmin;sa=articles;cu=' . $context['TPortal']['categoryID'] . ';sort=parse">' , $txt['tp-pos'] , '</a></div>
-					<div class="tp_name float-items tp-table-cell">' , $context['TPortal']['sort'] == 'subject' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-subject'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-subject'] . '" href="' . $scripturl . '?action=tpadmin;sa=articles;cu=' . $context['TPortal']['categoryID'] . ';sort=subject">' , $txt['tp-title'] , '</a></div>
-					<div class="tp_author title-admin-area float-items tp-table-cell"> ' , $context['TPortal']['sort'] == 'author_id' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-author'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-author'] . '" href="' . $scripturl . '?action=tpadmin;sa=articles;cu=' . $context['TPortal']['categoryID'] . ';sort=author_id">' , $txt['tp-author'] , '</a></div>
-					<div class="tp_date title-admin-area float-items tp-table-cell"> ' , $context['TPortal']['sort'] == 'date' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-date'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-date'] . '" href="' . $scripturl . '?action=tpadmin;sa=articles;cu=' . $context['TPortal']['categoryID'] . ';sort=date">' , $txt['tp-date'] , '</a></div>
+					<div class="tp_pos tp-table-cell">' , '<a title="' . $txt['tp-sort-on-position'] . '" href="' . $context['TPortal']['article_sort_urls']['parse'] . '">' , $txt['tp-pos'], tp_template_sort_indicator($context['TPortal']['sort'] == 'parse', $context['TPortal']['sort_ascending']), '</a></div>
+					<div class="tp_name float-items tp-table-cell">' , '<a title="' . $txt['tp-sort-on-subject'] . '" href="' . $context['TPortal']['article_sort_urls']['subject'] . '">' , $txt['tp-title'], tp_template_sort_indicator($context['TPortal']['sort'] == 'subject', $context['TPortal']['sort_ascending']), '</a></div>
+					<div class="tp_author title-admin-area float-items tp-table-cell"> ' , '<a title="' . $txt['tp-sort-on-author'] . '" href="' . $context['TPortal']['article_sort_urls']['author_id'] . '">' , $txt['tp-author'], tp_template_sort_indicator($context['TPortal']['sort'] == 'author_id', $context['TPortal']['sort_ascending']), '</a></div>
+					<div class="tp_date title-admin-area float-items tp-table-cell"> ' , '<a title="' . $txt['tp-sort-on-date'] . '" href="' . $context['TPortal']['article_sort_urls']['date'] . '">' , $txt['tp-date'], tp_template_sort_indicator($context['TPortal']['sort'] == 'date', $context['TPortal']['sort_ascending']), '</a></div>
 					<div class="tp_articleopts title-admin-area float-items tpcenter tp-table-cell">', $txt['tp-actions'], '</div>
-					<div class="tp_arttype title-admin-area float-items tp-table-cell"> ' , $context['TPortal']['sort'] == 'type' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-type'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-type'] . '" href="' . $scripturl . '?action=tpadmin;sa=articles;cu=' . $context['TPortal']['categoryID'] . ';sort=type">' , $txt['tp-type'] , '</a></div>
+					<div class="tp_arttype title-admin-area float-items tp-table-cell"> ' , '<a title="' . $txt['tp-sort-on-type'] . '" href="' . $context['TPortal']['article_sort_urls']['type'] . '">' , $txt['tp-type'], tp_template_sort_indicator($context['TPortal']['sort'] == 'type', $context['TPortal']['sort_ascending']), '</a></div>
 					<div class="tp_artdel title-admin-area float-items tpcenter tp-table-cell"></div>
 					<p class="clearthefloat"></p>
 				</div>
@@ -1046,13 +1052,13 @@ function template_articles()
 						<a href="" class="clickme" aria-expanded="false">' . $txt['tp-more'] . '</a>
 						<div class="box">
 							<div class="tp_author fullwidth-on-res-layout float-items tp-table-cell">
-								<div class="show-on-responsive"> ' , $context['TPortal']['sort'] == 'author_id' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-author'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-author'] . '" href="' . $scripturl . '?action=tpadmin;sa=articles;cu=' . $context['TPortal']['categoryID'] . ';sort=author_id">' , $txt['tp-author'] , '</a>
+								<div class="show-on-responsive"> ' , '<a title="' . $txt['tp-sort-on-author'] . '" href="' . $context['TPortal']['article_sort_urls']['author_id'] . '">' , $txt['tp-author'], tp_template_sort_indicator($context['TPortal']['sort'] == 'author_id', $context['TPortal']['sort_ascending']), '</a>
 								</div>
 								<div class="size-on-responsive"><a href="' . $scripturl . '?action=profile;u=' , $alink['author_id'], '">' . $alink['author'] . '</a>
 								</div>
 							</div>
 							<div class="tp_date fullwidth-on-res-layout float-items tp-table-cell">
-								<div class="show-on-responsive"> ' , $context['TPortal']['sort'] == 'date' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-date'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-date'] . '" href="' . $scripturl . '?action=tpadmin;sa=articles;cu=' . $context['TPortal']['categoryID'] . ';sort=date">' , $txt['tp-date'] , '</a>
+								<div class="show-on-responsive"> ' , '<a title="' . $txt['tp-sort-on-date'] . '" href="' . $context['TPortal']['article_sort_urls']['date'] . '">' , $txt['tp-date'], tp_template_sort_indicator($context['TPortal']['sort'] == 'date', $context['TPortal']['sort_ascending']), '</a>
 								</div>
 								<div class="size-on-responsive">' , timeformat($alink['date'], get_date_or_time_format('date')) , '</div>
 							</div>
@@ -1064,7 +1070,7 @@ function template_articles()
 							</div>
 							<div class="tp_arttype fullwidth-on-res-layout float-items tp-table-cell">
 								<div class="show-on-responsive">
-								' , $context['TPortal']['sort'] == 'type' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-type'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-type'] . '" href="' . $scripturl . '?action=tpadmin;sa=articles;cu=' . $context['TPortal']['categoryID'] . ';sort=type">' , $txt['tp-type'] , '</a>
+								' , '<a title="' . $txt['tp-sort-on-type'] . '" href="' . $context['TPortal']['article_sort_urls']['type'] . '">' , $txt['tp-type'], tp_template_sort_indicator($context['TPortal']['sort'] == 'type', $context['TPortal']['sort_ascending']), '</a>
 								</div>
 								<div style="text-transform:uppercase;">' , empty($alink['type']) ? 'html' : $alink['type'] , '</div>
 							</div>
@@ -1151,11 +1157,11 @@ function template_strays()
 						<div class="tp_admflexbox">
 							<div class="tp_admfirst">
 								<div class="tp_pos tp-table-cell">' . $txt['tp-select'] . '</div>
-								<div class="tp_name tp-table-cell">' , $context['TPortal']['sort'] == 'subject' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-subject'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-subject'] . '" href="' . $scripturl . '?action=tpadmin;sa=strays;sort=subject">' , $txt['tp-title'] , '</a></div>
-								<div class="tp_author title-admin-area tp-table-cell"> ' , $context['TPortal']['sort'] == 'author_id' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-author'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-author'] . '" href="' . $scripturl . '?action=tpadmin;sa=strays;sort=author_id">' , $txt['tp-author'] , '</a></div>
-								<div class="tp_date title-admin-area tp-table-cell"> ' , $context['TPortal']['sort'] == 'date' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-date'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-date'] . '" href="' . $scripturl . '?action=tpadmin;sa=strays;sort=date">' , $txt['tp-date'] , '</a></div>
+								<div class="tp_name tp-table-cell">' , '<a title="' . $txt['tp-sort-on-subject'] . '" href="' . $scripturl . '?action=tpadmin;sa=strays;sort=subject' . tp_template_next_sort_direction($context['TPortal']['sort'] == 'subject', $context['TPortal']['sort_ascending']) . '">' , $txt['tp-title'], tp_template_sort_indicator($context['TPortal']['sort'] == 'subject', $context['TPortal']['sort_ascending']), '</a></div>
+								<div class="tp_author title-admin-area tp-table-cell"> ' , '<a title="' . $txt['tp-sort-on-author'] . '" href="' . $scripturl . '?action=tpadmin;sa=strays;sort=author_id' . tp_template_next_sort_direction($context['TPortal']['sort'] == 'author_id', $context['TPortal']['sort_ascending']) . '">' , $txt['tp-author'], tp_template_sort_indicator($context['TPortal']['sort'] == 'author_id', $context['TPortal']['sort_ascending']), '</a></div>
+								<div class="tp_date title-admin-area tp-table-cell"> ' , '<a title="' . $txt['tp-sort-on-date'] . '" href="' . $scripturl . '?action=tpadmin;sa=strays;sort=date' . tp_template_next_sort_direction($context['TPortal']['sort'] == 'date', $context['TPortal']['sort_ascending']) . '">' , $txt['tp-date'], tp_template_sort_indicator($context['TPortal']['sort'] == 'date', $context['TPortal']['sort_ascending']), '</a></div>
 								<div class="tp_articleopts title-admin-area tpcenter tp-table-cell">' . $txt['tp-actions'] . '</div>
-								<div class="tp_arttype title-admin-area float-items tp-table-cell"> ' , $context['TPortal']['sort'] == 'type' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-type'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-type'] . '" href="' . $scripturl . '?action=tpadmin;sa=strays;sort=type">' , $txt['tp-type'] , '</a></div>
+								<div class="tp_arttype title-admin-area float-items tp-table-cell"> ' , '<a title="' . $txt['tp-sort-on-type'] . '" href="' . $scripturl . '?action=tpadmin;sa=strays;sort=type' . tp_template_next_sort_direction($context['TPortal']['sort'] == 'type', $context['TPortal']['sort_ascending']) . '">' , $txt['tp-type'], tp_template_sort_indicator($context['TPortal']['sort'] == 'type', $context['TPortal']['sort_ascending']), '</a></div>
 								<div class="tp_artdel title-admin-area tpcenter tp-table-cell"></div>
 							</div>
 						</div>
@@ -1190,7 +1196,7 @@ function template_strays()
 								<div class="box">
 									<div class="tp_author fullwidth-on-res-layout float-items tp-table-cell">
 										<div class="show-on-responsive">
-											' , $context['TPortal']['sort'] == 'author_id' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-author'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-author'] . '" href="' . $scripturl . '?action=tpadmin;sa=strays;sort=author_id">' , $txt['tp-author'] , '</a>
+											' , '<a title="' . $txt['tp-sort-on-author'] . '" href="' . $scripturl . '?action=tpadmin;sa=strays;sort=author_id' . tp_template_next_sort_direction($context['TPortal']['sort'] == 'author_id', $context['TPortal']['sort_ascending']) . '">' , $txt['tp-author'], tp_template_sort_indicator($context['TPortal']['sort'] == 'author_id', $context['TPortal']['sort_ascending']), '</a>
 										</div>
 										<div class="size-on-responsive">
 											<a href="' . $scripturl . '?action=profile;u=' , $alink['author_id'], '">' . $alink['author'] . '</a>
@@ -1198,7 +1204,7 @@ function template_strays()
 									</div>
 									<div class="tp_date fullwidth-on-res-layout float-items tp-table-cell">
 										<div class="show-on-responsive">
-											' , $context['TPortal']['sort'] == 'date' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-date'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-date'] . '" href="' . $scripturl . '?action=tpadmin;sa=strays;sort=date">' , $txt['tp-date'] , '</a>
+											' , '<a title="' . $txt['tp-sort-on-date'] . '" href="' . $scripturl . '?action=tpadmin;sa=strays;sort=date' . tp_template_next_sort_direction($context['TPortal']['sort'] == 'date', $context['TPortal']['sort_ascending']) . '">' , $txt['tp-date'], tp_template_sort_indicator($context['TPortal']['sort'] == 'date', $context['TPortal']['sort_ascending']), '</a>
 										</div>
 										<div class="size-on-responsive">' , timeformat($alink['date'], get_date_or_time_format('date')) , '</div>
 									</div>
@@ -1210,7 +1216,7 @@ function template_strays()
 									</div>
 									<div class="tp_arttype fullwidth-on-res-layout float-items tp-table-cell" >
 										<div class="show-on-responsive">
-										' , $context['TPortal']['sort'] == 'type' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-type'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-type'] . '" href="' . $scripturl . '?action=tpadmin;sa=strays;sort=type">' , $txt['tp-type'] , '</a>
+										' , '<a title="' . $txt['tp-sort-on-type'] . '" href="' . $scripturl . '?action=tpadmin;sa=strays;sort=type' . tp_template_next_sort_direction($context['TPortal']['sort'] == 'type', $context['TPortal']['sort_ascending']) . '">' , $txt['tp-type'], tp_template_sort_indicator($context['TPortal']['sort'] == 'type', $context['TPortal']['sort_ascending']), '</a>
 										</div>
 										<div style="text-transform:uppercase;">' , empty($alink['type']) ? 'html' : $alink['type'] , '</div>
 									</div>
@@ -1299,11 +1305,11 @@ function template_submission()
 							<div class="tp_admflexbox">
 							<div class="tp_admfirst">
 								<div class="tp_pos tp-table-cell">' . $txt['tp-select'] . '</div>
-								<div class="tp_name tp-table-cell">' , $context['TPortal']['sort'] == 'subject' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_up.png" alt="' . $txt['tp-sort-on-subject'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-subject'] . '" href="' . $scripturl . '?action=tpadmin;sa=submission;sort=subject">' , $txt['tp-title'] , '</a></div>
-								<div class="tp_author title-admin-area float-items tp-table-cell"> ' , $context['TPortal']['sort'] == 'author_id' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_up.png" alt="' . $txt['tp-sort-on-author'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-author'] . '" href="' . $scripturl . '?action=tpadmin;sa=submission;sort=author_id">' , $txt['tp-author'] , '</a></div>
-								<div class="tp_date title-admin-area float-items tp-table-cell"> ' , $context['TPortal']['sort'] == 'date' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-date'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-date'] . '" href="' . $scripturl . '?action=tpadmin;sa=submission;sort=date">' , $txt['tp-date'] , '</a></div>
+								<div class="tp_name tp-table-cell">' , '<a title="' . $txt['tp-sort-on-subject'] . '" href="' . $scripturl . '?action=tpadmin;sa=submission;sort=subject' . tp_template_next_sort_direction($context['TPortal']['sort'] == 'subject', $context['TPortal']['sort_ascending']) . '">' , $txt['tp-title'], tp_template_sort_indicator($context['TPortal']['sort'] == 'subject', $context['TPortal']['sort_ascending']), '</a></div>
+								<div class="tp_author title-admin-area float-items tp-table-cell"> ' , '<a title="' . $txt['tp-sort-on-author'] . '" href="' . $scripturl . '?action=tpadmin;sa=submission;sort=author_id' . tp_template_next_sort_direction($context['TPortal']['sort'] == 'author_id', $context['TPortal']['sort_ascending']) . '">' , $txt['tp-author'], tp_template_sort_indicator($context['TPortal']['sort'] == 'author_id', $context['TPortal']['sort_ascending']), '</a></div>
+								<div class="tp_date title-admin-area float-items tp-table-cell"> ' , '<a title="' . $txt['tp-sort-on-date'] . '" href="' . $scripturl . '?action=tpadmin;sa=submission;sort=date' . tp_template_next_sort_direction($context['TPortal']['sort'] == 'date', $context['TPortal']['sort_ascending']) . '">' , $txt['tp-date'], tp_template_sort_indicator($context['TPortal']['sort'] == 'date', $context['TPortal']['sort_ascending']), '</a></div>
 								<div class="tp_articleopts title-admin-area tpcenter tp-table-cell">' . $txt['tp-actions'] . '</div>
-								<div class="tp_arttype title-admin-area float-items tp-table-cell"> ' , $context['TPortal']['sort'] == 'type' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_up.png" alt="' . $txt['tp-sort-on-type'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-type'] . '" href="' . $scripturl . '?action=tpadmin;sa=submission;sort=type">' , $txt['tp-type'] , '</a></div>
+								<div class="tp_arttype title-admin-area float-items tp-table-cell"> ' , '<a title="' . $txt['tp-sort-on-type'] . '" href="' . $scripturl . '?action=tpadmin;sa=submission;sort=type' . tp_template_next_sort_direction($context['TPortal']['sort'] == 'type', $context['TPortal']['sort_ascending']) . '">' , $txt['tp-type'], tp_template_sort_indicator($context['TPortal']['sort'] == 'type', $context['TPortal']['sort_ascending']), '</a></div>
 								<div class="tp_artdel title-admin-area float-items tpcenter tp-table-cell"></div>
 								<p class="clearthefloat"></p>
 							</th>
@@ -1331,11 +1337,11 @@ function template_submission()
 									<a href="" class="clickme" aria-expanded="false">' . $txt['tp-more'] . '</a>
 									<div class="box">
 										<div class="tp_author fullwidth-on-res-layout float-items tp-table-cell">
-											<div class="show-on-responsive"> ' , $context['TPortal']['sort'] == 'author_id' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-author'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-author'] . '" href="' . $scripturl . '?action=tpadmin;sa=submission;sort=author_id">' , $txt['tp-author'] , '</a></div>
+											<div class="show-on-responsive"> ' , '<a title="' . $txt['tp-sort-on-author'] . '" href="' . $scripturl . '?action=tpadmin;sa=submission;sort=author_id' . tp_template_next_sort_direction($context['TPortal']['sort'] == 'author_id', $context['TPortal']['sort_ascending']) . '">' , $txt['tp-author'], tp_template_sort_indicator($context['TPortal']['sort'] == 'author_id', $context['TPortal']['sort_ascending']), '</a></div>
 											<div class="size-on-responsive"><a href="' . $scripturl . '?action=profile;u=' , $alink['author_id'], '">' . $alink['author'] . '</a></div>
 										</div>
 										<div class="tp_date fullwidth-on-res-layout float-items tp-table-cell">
-											<div class="show-on-responsive"> ' , $context['TPortal']['sort'] == 'date' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-date'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-date'] . '" href="' . $scripturl . '?action=tpadmin;sa=submission;sort=date">' , $txt['tp-date'] , '</a></div>
+											<div class="show-on-responsive"> ' , '<a title="' . $txt['tp-sort-on-date'] . '" href="' . $scripturl . '?action=tpadmin;sa=submission;sort=date' . tp_template_next_sort_direction($context['TPortal']['sort'] == 'date', $context['TPortal']['sort_ascending']) . '">' , $txt['tp-date'], tp_template_sort_indicator($context['TPortal']['sort'] == 'date', $context['TPortal']['sort_ascending']), '</a></div>
 											<div class="size-on-responsive">' , timeformat($alink['date'], get_date_or_time_format('date')) , '</div>
 										</div>
 										<div class="tp_articleopts fullwidth-on-res-layout float-items tp-table-cell">
@@ -1345,7 +1351,7 @@ function template_submission()
 			echo '
 										</div>
 										<div class="tp_arttype fullwidth-on-res-layout float-items tp-table-cell">
-											<div class="show-on-responsive"> ' , $context['TPortal']['sort'] == 'type' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="' . $txt['tp-sort-on-type'] . '" /> ' : '' , '<a title="' . $txt['tp-sort-on-type'] . '" href="' . $scripturl . '?action=tpadmin;sa=submission;sort=type">' , $txt['tp-type'] , '</a></div>
+											<div class="show-on-responsive"> ' , '<a title="' . $txt['tp-sort-on-type'] . '" href="' . $scripturl . '?action=tpadmin;sa=submission;sort=type' . tp_template_next_sort_direction($context['TPortal']['sort'] == 'type', $context['TPortal']['sort_ascending']) . '">' , $txt['tp-type'], tp_template_sort_indicator($context['TPortal']['sort'] == 'type', $context['TPortal']['sort_ascending']), '</a></div>
 											<div style="text-transform:uppercase;">' , empty($alink['type']) ? 'html' : $alink['type'] , '</div>
 										</div>
 										<div class="tp_artdel fullwidth-on-res-layout float-items tpcenter tp-table-cell">
@@ -1913,12 +1919,12 @@ function template_blocks()
 					<thead>
 						<tr class="title_bar">
 							<th scope="col" class="blocks tp-table-outer-cell">
-								<div style="width:10%;" class="smalltext pos float-items tp-block-value">' . $txt['tp-pos'] . '</div>
-								<div style="width:20%;" class="smalltext name float-items tp-block-value">' . $txt['tp-title'] . '</div>
-								<div style="width:20%;" class="smalltext title-admin-area float-items tp-block-value">' . $txt['tp-type'] . '</div>
-								<div style="width:10%;" class="smalltext title-admin-area float-items tpcenter">' . $txt['tp-activate'] . '</div>
-								<div style="width:20%;" class="smalltext title-admin-area float-items tpcenter">' . $txt['tp-move'] . '</div>
-								<div style="width:20%;" class="smalltext title-admin-area float-items tpcenter">' . $txt['tp-actions'] . '</div>
+								<div style="width:10%;" class="pos float-items tp-block-value">' . $txt['tp-pos'] . '</div>
+								<div style="width:20%;" class="name float-items tp-block-value">' . $txt['tp-title'] . '</div>
+								<div style="width:20%;" class="title-admin-area float-items tp-block-value">' . $txt['tp-type'] . '</div>
+								<div style="width:10%;" class="title-admin-area float-items tpcenter">' . $txt['tp-activate'] . '</div>
+								<div style="width:20%;" class="title-admin-area float-items tpcenter">' . $txt['tp-move'] . '</div>
+								<div style="width:20%;" class="title-admin-area float-items tpcenter">' . $txt['tp-actions'] . '</div>
 								<p class="clearthefloat"></p>
 							</th>
 						</tr>
@@ -2069,7 +2075,7 @@ function template_blocks()
 							<div class="tp-icon-buttons">
 								<a class="button floatnone tp-admin-icon-button" href="' . $scripturl . '?action=tpadmin&amp;sa=editblock&amp;id=' . $lblock['id'] . ';' . $context['session_var'] . '=' . $context['session_id'] . '"><img title="' . $txt['tp-edit'] . '" src="' . $settings['tp_images_url'] . '/TPconfig_sm.png" alt="' . $txt['tp-edit'] . '"  /></a>
 								<button type="submit" class="button floatnone tp-admin-icon-button" formnovalidate><img height="16" src="', $settings['tp_images_url'], '/TPsave.png" title="', $txt['tp-send'], '" alt="', $txt['tp-send'], '"></button>
-								', $lblock['code_read_only'] ? '' : '<a class="button floatnone tp-admin-icon-button" href="' . $blockActionUrl . ';blockdelete=' . $lblock['id'] . '" onclick="javascript:return confirm(\'' . $txt['tp-blockconfirmdelete'] . '\')"><img title="' . $txt['tp-delete'] . '"  src="' . $settings['tp_images_url'] . '/TPdelete2.png" alt="' . $txt['tp-delete'] . '"  /></a>', '
+								<a class="button floatnone tp-admin-icon-button" href="' . $blockActionUrl . ';blockdelete=' . $lblock['id'] . '" onclick="javascript:return confirm(\'' . $txt['tp-blockconfirmdelete'] . '\')"><img title="' . $txt['tp-delete'] . '"  src="' . $settings['tp_images_url'] . '/TPdelete2.png" alt="' . $txt['tp-delete'] . '"  /></a>
 							</div>
 						</div>
 						<p class="clearthefloat"></p>
@@ -2348,6 +2354,84 @@ function template_addblock()
 }
 
 // Block Access Page
+function template_blockpublications()
+{
+	global $context, $scripturl, $txt;
+
+	$panels = $context['TPortal']['block_publications'];
+	$selected = $context['TPortal']['block_publication_tab'];
+	$tabs = [];
+	foreach ($context['TPortal']['block_publication_tabs'] as $panel) {
+		$tabs[$panel] = [
+			'text' => $panel === 'all' ? 'tp-block-publications-all' : 'tp-' . $panel . 'panel',
+			'url' => $scripturl . '?action=tpadmin;sa=blocks;publication;block_tab=' . $panel,
+			'active' => $panel === $selected,
+			'custom' => $panel === $selected ? 'aria-current="page"' : '',
+		];
+	}
+	echo '<div class="cat_bar"><h3 class="catbg">', $txt['tp-block-publications'], '</h3></div>
+		<p class="information">', $txt['tp-block-publications-help'], '</p>';
+	if (empty($context['TPortal']['use_block_scheduling'])) {
+		echo '<p class="noticebox">', $txt['tp-block-publications-disabled'], '</p>';
+	}
+	tp_template_button_strip($tabs, 'left', ['id' => 'block-admin-tabs', 'responsive' => true]);
+	echo '<div class="windowbg noup">';
+
+	$session = ';' . $context['session_var'] . '=' . $context['session_id'];
+	$editUrl = static function (array $block) use ($scripturl, $context, $session): string {
+		return $scripturl . '?action=tpadmin;sa=editblock;id=' . $block['id'] . $session
+			. (!empty($context['TPortal']['use_block_scheduling']) ? ';open_publication=1#tp-block-publication' : '');
+	};
+	foreach ($panels as $panel => $blocks) {
+		$panelTitle = $txt['tp-' . $panel . 'sideblocks'] ?? $txt['tp-block-publications-unknown-panel'];
+		echo '<div class="tp_pad"><span class="tp-strong">', $panelTitle, '</span></div>';
+		template_tp_publication_overview_table($blocks, $txt['tp-block-publications-block'], $txt['tp-block-publications-empty'], $txt['tp-block-access-untitled'], $editUrl);
+	}
+	echo '</div>';
+}
+
+function template_articlepublications()
+{
+	global $context, $scripturl, $txt;
+
+	$overview = $context['TPortal']['article_publications'];
+	$escape = static function ($value) {
+		return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+	};
+	echo '<div class="cat_bar"><h3 class="catbg">', $txt['tp-block-publications'], '</h3></div>
+		<p class="information">', $txt['tp-article-publications-help'], '</p>';
+	if (!$overview['enabled']) {
+		echo '<p class="noticebox">', $txt['tp-article-publications-disabled'], '</p>';
+	}
+	echo '<form action="', $escape($scripturl), '" method="get" class="tp_pad">
+		<input type="hidden" name="action" value="tpadmin">
+		<input type="hidden" name="sa" value="articlepublications">
+		<label for="tp-article-publications-category">', $txt['tp-category'], '</label>
+		<select id="tp-article-publications-category" name="category">
+			<option value="">', $txt['tp-block-publications-all'], '</option>';
+	foreach ($overview['categories'] as $id => $title) {
+		echo '<option value="', $id, '"', $id === $overview['selected'] ? ' selected' : '', '>', $escape($title), '</option>';
+	}
+	echo '</select> <button type="submit" class="button floatnone">', $txt['tp-article-publications-show'], '</button></form>
+		<div class="windowbg noup">';
+
+	$editUrl = static function (array $article) use ($scripturl, $overview): string {
+		if (!$article['editable']) {
+			return '';
+		}
+		return $scripturl . '?action=tpadmin;sa=editarticle;article=' . $article['id']
+			. ($overview['enabled'] ? ';open_publication=1#tp-article-publication' : '');
+	};
+	if (!$overview['groups']) {
+		echo '<div class="noticebox">', $txt['tp-article-publications-empty'], '</div>';
+	}
+	foreach ($overview['groups'] as $id => $articles) {
+		echo '<div class="tp_pad"><span class="tp-strong">', $escape($overview['categories'][$id]), '</span></div>';
+		template_tp_publication_overview_table($articles, $txt['tp-article'], $txt['tp-article-publications-empty'], $txt['tp-tportaladmin-noname'], $editUrl);
+	}
+	echo '</div>';
+}
+
 function template_blockoverview()
 {
 	global $context, $txt, $scripturl;
@@ -2465,16 +2549,16 @@ function template_menubox()
 					<tr class="title_bar">
 						<th scope="col" class="menuitems tp-table-outer-cell">
 							<div class="tp-menu-grid">
-							<div style="width:7%;" class="smalltext pos float-items">' . $txt['tp-pos'] . '</div>
-							<div style="width:15%;" class="smalltext name float-items">' . $txt['tp-title'] . '</div>
+							<div style="width:7%;" class="pos float-items">' . $txt['tp-pos'] . '</div>
+							<div style="width:15%;" class="name float-items">' . $txt['tp-title'] . '</div>
 							<div class="tp-menu-details title-admin-area float-items">
-							<div style="width:10%;" class="smalltext title-admin-area float-items">' . $txt['tp-type'] . '</div>
-							<div style="width:15%;" class="smalltext title-admin-area float-items">' . $txt['tp-menu-destination'] . '</div>
-							<div style="width:10%;" class="smalltext title-admin-area float-items">' . $txt['tp-menu-indent'] . '</div>
+							<div style="width:10%;" class="title-admin-area float-items">' . $txt['tp-type'] . '</div>
+							<div style="width:15%;" class="title-admin-area float-items">' . $txt['tp-menu-destination'] . '</div>
+							<div style="width:10%;" class="title-admin-area float-items">' . $txt['tp-menu-indent'] . '</div>
 
-							<div style="width:11%;" class="smalltext title-admin-area float-items">' . $txt['tp-windowopen'] . '</div>
-							<div style="width:10%;" class="smalltext title-admin-area float-items">' . $txt['tp-sitemap_on'] . '</div>
-							<div style="width:15%;" class="smalltext title-admin-area float-items tpcenter">' . $txt['tp-actions'] . ' </div>
+							<div style="width:11%;" class="title-admin-area float-items">' . $txt['tp-windowopen'] . '</div>
+							<div style="width:10%;" class="title-admin-area float-items">' . $txt['tp-sitemap_on'] . '</div>
+							<div style="width:15%;" class="title-admin-area float-items tpcenter">' . $txt['tp-actions'] . ' </div>
 								</div>
 							</div>
 							<p class="clearthefloat"></p>
@@ -2500,7 +2584,7 @@ function template_menubox()
 						<div style="width:15%;" class="adm-name float-items">
 							<a href="' . $scripturl . '?action=tpadmin;linkedit=' . $lbox['id'] . ';' . $context['session_var'] . '=' . $context['session_id'] . '">' . $lbox['name'] . '</a>
 						</div>
-						<a href="" class="clickme">' . $txt['tp-more'] . '</a>
+						<a href="" class="clickme" aria-expanded="false">' . $txt['tp-more'] . '</a>
 						<div class="tp-menu-details box tp_floatleft" style="width:78%;">
 							<div style="width:13%;" class="smalltext fullwidth-on-res-layout float-items">
 								<div class="show-on-responsive">' . $txt['tp-type'] . '</div>';
@@ -2766,11 +2850,11 @@ function template_smf_menu()
 				<tr class="title_bar">
 					<th scope="col" class="menuitems tp-table-outer-cell">
 						<div class="tp-menu-grid">
-							<div class="smalltext name float-items">', $txt['tp-menu-label'], '</div>
+							<div class="name float-items">', $txt['tp-menu-label'], '</div>
 							<div class="tp-menu-details title-admin-area float-items">';
 	foreach ($columns as $column) {
 		echo '
-							<div class="smalltext float-items', in_array($column, ['tp-pos', 'tp-menu-icon', 'tp-actions'], true) ? ' tpcenter' : '', '">', $txt[$column], '</div>';
+							<div class="float-items', in_array($column, ['tp-pos', 'tp-menu-icon', 'tp-actions'], true) ? ' tpcenter' : '', '">', $txt[$column === 'tp-menu-icon' ? 'tp-icon' : $column], '</div>';
 	}
 	echo '
 							</div>
@@ -2824,14 +2908,14 @@ function template_smf_menu()
 					<td class="blocks tp-table-outer-cell">
 						<div class="tp-menu-grid">
 							<div class="adm-name float-items"><a', $parent === '' ? '' : ' class="tp-smf-submenu-name"', ' href="', $escape($editUrl), '">', $escape($button['name']), '</a></div>
-						<a href="" class="clickme">', $txt['tp-more'], '</a>
+						<a href="" class="clickme" aria-expanded="false">', $txt['tp-more'], '</a>
 						<div class="tp-menu-details box tp_floatleft">';
 		foreach ($details as $column => $value) {
 			echo '
 							<div class="smalltext fullwidth-on-res-layout float-items', in_array($column, ['tp-pos', 'tp-menu-icon'], true) ? ' tpcenter' : '', '">';
 			if ($column !== 'tp-pos' || isset($button['submenu_pos'])) {
 				echo '
-								<div class="show-on-responsive">', $txt[$column], '</div>
+								<div class="show-on-responsive">', $txt[$column === 'tp-menu-icon' ? 'tp-icon' : $column], '</div>
 								<div class="size-on-responsive">', $value;
 				if ($column === 'tp-pos') {
 					echo '<input type="number" class="tp_compact_input tp-smf-submenu-pos" name="tp_submenu_pos[', $id, ']" value="', $button['submenu_pos'], '" min="1" max="2147483647" required aria-label="', $escape($txt['tp-pos'] . ' ' . $button['name']), '">';

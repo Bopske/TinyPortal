@@ -43,3 +43,23 @@ SMF2.0 is supported by TinyPortal only up to TinyPortal version 2.3.1. Support f
 The contents of this file are subject to the Mozilla Public License Version 2.0 (the "License");
 you may not use this package except in compliance with the License. You may obtain a copy of the License at
 https://www.mozilla.org/en-US/MPL/2.0/
+
+### Protecting uploaded downloads
+
+Serve uploaded files through TinyPortal's download action so SMF can enforce category permissions. The packaged Apache .htaccess files deny direct access in tp-downloads and allow only image assets in tp-downloads/icons. Enable the required overrides for that directory (Options, AuthConfig and FileInfo on Apache 2.4). Apply the deny rule to any legacy or custom download directories still served by the site.
+
+On servers that do not process Apache .htaccess files, preferably store the files outside every public document root and alias. Move the files without renaming them and set the existing download_upload_path TinyPortal setting to the absolute directory with a trailing slash. Keep public icons in the packaged icons directory. Upgrades preserve the configured storage path.
+
+If using the packaged directory on Nginx, add equivalent rules to the site's server configuration. Adjust the URL prefix for a forum installed in a subdirectory. The nested rules let the dedicated icons location serve only the listed formats and keep the generic PHP location from handling anything in the download tree.
+
+```nginx
+location ^~ /tp-downloads/ {
+    deny all;
+    location ~* ^/tp-downloads/icons/[a-z0-9_-]+\.(gif|jpe?g|png)$ {
+        allow all;
+        try_files $uri =404;
+    }
+}
+```
+
+See the [Apache configuration documentation](https://httpd.apache.org/docs/2.4/sections.html#merging) and [Nginx access documentation](https://nginx.org/en/docs/http/ngx_http_access_module.html).

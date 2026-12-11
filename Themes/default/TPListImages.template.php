@@ -171,7 +171,7 @@ function template_tp_image_manager()
 		echo '
 					<th scope="col" class="tp-image-manager-column-', $key, '"', $active ? ' aria-sort="' . ($ascending ? 'ascending' : 'descending') . '"' : '', '>
 						<a href="', $escape($manager['sort_urls'][$key]), '">', $txt[$label],
-							$active ? '<span aria-hidden="true"> ' . ($ascending ? '▲' : '▼') . '</span>' : '', '</a>
+							tp_template_sort_indicator($active, $ascending), '</a>
 					</th>';
 	}
 	echo '

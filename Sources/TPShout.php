@@ -626,14 +626,6 @@ function print_shout_smileys($shoutbox_id, $collapse = true)
 	}
 }
 
-// show a dedicated frontpage
-function tpshout_frontpage()
-{
-	global $context;
-	loadtemplate('TPShout');
-	tpshout_bigscreen(true);
-}
-
 function shoutHasLinks()
 {
 	global $context;

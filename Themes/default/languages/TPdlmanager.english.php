@@ -10,9 +10,6 @@ $txt['tp-dltabs4'] = 'Admin';
 //Settings
 $txt['tp-dltabs1'] = 'Settings';
 $txt['tp-dlscreenshot'] = 'Screenshot';
-$txt['tp-mb'] = ' Mb';
-$txt['tp-gb'] = ' Gb';
-$txt['tp-bytes'] = ' bytes';
 
 
 //Admin
@@ -51,7 +48,6 @@ $txt['tp-dlcreatetopic_sticky'] = 'Set as sticky?';
 
 $txt['tp-dluploadnotallowed'] = 'Sorry, uploading files is currently not allowed.';
 $txt['tp-dlnotuploaded'] = 'File was not uploaded. Error %s';
-$txt['tp-dlmaxerror'] = 'The maximum size for an uploaded file is ';
 $txt['tp-dlfileerror'] = 'The file no longer exists on the server';
 $txt['tp-dlerrorfile'] = 'Your file was';
 $txt['tp-dlnoninteger'] = 'Attempt to specify a non-integer value!';
@@ -64,7 +60,6 @@ $txt['tp-dl-delete-failed'] = 'The download could not be deleted. Reload the pag
 
 //Submissions
 $txt['tp-dlsubmissions'] = 'Submissions';
-$txt['tp-nosubmissions'] = 'There are no submissions awaiting approval.';
 
 //FTP
 $txt['tp-dlftp'] = 'FTP';
@@ -83,7 +78,6 @@ $txt['tp-id'] = 'ID';
 $txt['tp-last_access'] = 'Last access';
 $txt['tp-author_id'] = 'Author';
 $txt['tp-itemlastdownload'] = ' Last accessed';
-$txt['tp-created'] = 'Created';
 $txt['tp-ratedownload'] = 'Give this download a rating of';
 $txt['tp-dlhaverated'] = 'You have rated this item.';
 
@@ -104,7 +98,6 @@ $txt['tp-dlheader2'] = 'You can create categories here, edit each one with permi
 $txt['tp-dlheader3'] = 'Manage categories and items in TPdownloads';
 $txt['tp-dl-screenshot-replace-failed'] = 'The screenshot could not be replaced. Reload the page and try again.';
 $txt['tp-dl-screenshot-cleanup-failed'] = 'Could not remove the old download screenshot file: %s.';
-$txt['tp-notallowed'] = 'You are not allowed to access this section.';
 
 //General strings
 $txt['tp-downloadss3'] = 'This is an empty item';

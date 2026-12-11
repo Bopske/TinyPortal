@@ -1408,25 +1408,21 @@ function TPortalDLManager()
 		);
 
 		if ($smcFunc['db_num_rows']($request) > 0) {
-			// set up the sorting links
-			$context['TPortal']['sortlinks'] = '<span class="smalltext">' . $txt['tp-sortby'] . ': ';
-			$what = ['id', 'name', 'downloads', 'last_access', 'created', 'author_id'];
-			foreach ($what as $v) {
-				if ($context['TPortal']['dlsort'] == $v) {
-					$context['TPortal']['sortlinks'] .= '<a href="' . $scripturl . '?action=tportal;sa=download;dl=cat' . $currentcat . ';dlsort=' . $v . ';';
-					if ($context['TPortal']['dlsort_way'] == 'asc') {
-						$context['TPortal']['sortlinks'] .= 'desc;p=' . $start . '">' . $txt['tp-' . $v] . ' <img src="' . $settings['tp_images_url'] . '/TPsort_up.png" alt="" /></a> &nbsp;|&nbsp; ';
-					}
-					else {
-						$context['TPortal']['sortlinks'] .= 'asc;p=' . $start . '">' . $txt['tp-' . $v] . ' <img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="" /></a> &nbsp;|&nbsp; ';
-					}
-				}
-				else {
-					$context['TPortal']['sortlinks'] .= '<a href="' . $scripturl . '?action=tportal;sa=download;dl=cat' . $currentcat . ';dlsort=' . $v . ';desc;p=' . $start . '">' . $txt['tp-' . $v] . '</a> &nbsp;|&nbsp; ';
-				}
+			$context['TPortal']['sortlinks'] = [
+				'label' => $txt['tp-sortby'],
+				'ascending' => $dlsort_way === 'asc',
+				'links' => [],
+			];
+			foreach (['id', 'name', 'downloads', 'last_access', 'created', 'author_id'] as $column) {
+				$active = $dlsort === $column;
+				$nextDirection = $active && $dlsort_way === 'desc' ? 'asc' : 'desc';
+				$context['TPortal']['sortlinks']['links'][] = [
+					'url' => $scripturl . '?action=tportal;sa=download;dl=' . 'cat' . $currentcat
+						. ';dlsort=' . $column . ';' . $nextDirection . ';p=' . $start,
+					'label' => $txt['tp-' . $column],
+					'active' => $active,
+				];
 			}
-			$context['TPortal']['sortlinks'] = substr($context['TPortal']['sortlinks'], 0, strlen($context['TPortal']['sortlinks']) - 15);
-			$context['TPortal']['sortlinks'] .= '</span>';
 
 			while ($row = $smcFunc['db_fetch_assoc']($request)) {
 				if (TPUtil::shortenString($row['description'], $context['TPortal']['dl_limit_length'])) {
@@ -1735,9 +1731,9 @@ function TPortalDLManager()
 				$author = $row['author_id'];
 				$parent_cat = $row['category'];
 				$views = $row['views'];
-				$itemname = $row['name'];
+				$itemname = htmlspecialchars((string) $row['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
 				$itemid = $row['id'];
-				$context['page_title'] = $row['name'];
+				$context['page_title'] = $itemname;
 			}
 			$smcFunc['db_free_result']($request);
 			TPadd_linktree($scripturl . '?action=tportal;sa=download;dl=cat' . $parent_cat, $catname);
@@ -1808,21 +1804,7 @@ function TPortalDLManager()
 		TPdlsearch();
 	}
 
-	// For wireless, we use the Wireless template...
-	if (defined('WIRELESS') && WIRELESS) {
-		loadTemplate('TPwireless');
-		if ($context['TPortal']['dlaction'] == 'item' || $context['TPortal']['dlaction'] == 'cat') {
-			$what = $context['TPortal']['dlaction'];
-		}
-		else {
-			$what = 'main';
-		}
-
-		$context['sub_template'] = WIRELESS_PROTOCOL . '_tp_dl_' . $what;
-	}
-	else {
-		loadTemplate('TPdlmanager');
-	}
+	loadTemplate('TPdlmanager');
 }
 
 function TPDownloadSearchParams(): ?array
@@ -2436,6 +2418,32 @@ function TPdlCleanupUnreferencedScreenshot($filename)
 }
 
 // DLmanager admin page
+function tp_prepare_download_admin_sort(string $route): array
+{
+	global $context, $scripturl, $txt;
+
+	$columns = ['id', 'name', 'views', 'downloads', 'file', 'filesize', 'created', 'author_id'];
+	$requested = $_GET['dlsort'] ?? '';
+	$sort = in_array($requested, $columns, true) ? $requested : 'id';
+	$ascending = isset($_GET['asc']);
+	$context['TPortal']['dlsort'] = $sort;
+	$context['TPortal']['dlsort_way'] = $ascending ? 'asc' : 'desc';
+
+	$urls = [];
+	foreach ($columns as $column) {
+		$nextDirection = $sort === $column && !$ascending ? 'asc' : 'desc';
+		$urls[$column] = $scripturl . '?action=tportal;sa=download;dl=' . $route . ';dlsort=' . $column . ';' . $nextDirection;
+	}
+	$context['TPortal']['dl_admin_sort_urls'] = $urls;
+	$links = [];
+	foreach (['id', 'name', 'downloads', 'created', 'author_id'] as $column) {
+		$links[] = ['url' => $urls[$column], 'label' => $txt['tp-' . $column], 'active' => $sort === $column];
+	}
+	$context['TPortal']['sortlinks'] = ['label' => $txt['tp-sortby'], 'ascending' => $ascending, 'links' => $links];
+
+	return [$sort, $context['TPortal']['dlsort_way']];
+}
+
 function TPortalDLAdmin()
 {
 	global $txt, $scripturl, $boarddir, $boardurl, $smcFunc, $context, $settings, $sourcedir;
@@ -2876,7 +2884,7 @@ function TPortalDLAdmin()
 			$dlfilesize = filesize($_FILES['tp_dluploadfile_edit']['tmp_name']);
 			if ($dlfilesize > (1024 * $context['TPortal']['dl_max_upload_size'])) {
 				unlink($_FILES['tp_dluploadfile_edit']['tmp_name']);
-				$error = $txt['tp-dlmaxerror'] . ' ' . ($context['TPortal']['dl_max_upload_size']) . ' ' . $txt['tp-kb'] . '<br /><br />' . $txt['tp-dlerrorfile'] . ': ' . ceil($dlfilesize / 1024) . $txt['tp-kb'];
+				$error = sprintf($txt['tp-dlmaxerror'], $context['TPortal']['dl_max_upload_size'], trim($txt['tp-kb'])) . '<br /><br />' . $txt['tp-dlerrorfile'] . ': ' . ceil($dlfilesize / 1024) . $txt['tp-kb'];
 				fatal_error($error, false);
 			}
 
@@ -3437,22 +3445,8 @@ function TPortalDLAdmin()
 		}
 	}
 	elseif (substr($admsub, 0, 3) == 'cat') {
-		// check if sorting is specified
-		if (isset($_GET['dlsort']) && in_array($_GET['dlsort'], ['id', 'name', 'downloads', 'created', 'author_id'])) {
-			$context['TPortal']['dlsort'] = $dlsort = $_GET['dlsort'];
-		}
-		else {
-			$context['TPortal']['dlsort'] = $dlsort = 'id';
-		}
-
-		if (isset($_GET['asc'])) {
-			$context['TPortal']['dlsort_way'] = $dlsort_way = 'asc';
-		}
-		else {
-			$context['TPortal']['dlsort_way'] = $dlsort_way = 'desc';
-		}
-
 		$cat = substr($admsub, 3);
+		[$dlsort, $dlsort_way] = tp_prepare_download_admin_sort('admincat' . $cat);
 		// get the parent first
 		$request = $smcFunc['db_query'](
 			'',
@@ -3471,7 +3465,7 @@ function TPortalDLAdmin()
 			$context['TPortal']['dl_admin_category_name'] = $catname;
 			$smcFunc['db_free_result']($request);
 		}
-		// fetch items within a category, soerted by name
+		// Fetch files in the chosen order, using the ID to break ties.
 		$request = $smcFunc['db_query'](
 			'',
 			'
@@ -3482,30 +3476,10 @@ function TPortalDLAdmin()
 			WHERE abs(dl.category) = {int:cat}
 			AND dl.type = {string:type}
 			AND dl.subitem = {int:sub}
-			ORDER BY dl.' . $dlsort . ' ' . $dlsort_way . '',
-			['cat' => $cat, 'type' => 'dlitem', 'sub' => 0]
+			ORDER BY dl.{raw:column} {raw:direction}' . ($dlsort === 'id' ? '' : ', dl.id {raw:direction}'),
+			['cat' => $cat, 'type' => 'dlitem', 'sub' => 0, 'column' => $dlsort, 'direction' => $dlsort_way]
 		);
 		if ($smcFunc['db_num_rows']($request) > 0) {
-			// set up the sorting links
-			$context['TPortal']['sortlinks'] = '<span class="smalltext">' . $txt['tp-sortby'] . ': ';
-			$what = ['id', 'name', 'downloads', 'created', 'author_id'];
-			foreach ($what as $v) {
-				if ($context['TPortal']['dlsort'] == $v) {
-					$context['TPortal']['sortlinks'] .= '<a href="' . $scripturl . '?action=tportal;sa=download;dl=admincat' . $cat . ';dlsort=' . $v . ';';
-					if ($context['TPortal']['dlsort_way'] == 'asc') {
-						$context['TPortal']['sortlinks'] .= 'desc">' . $txt['tp-' . $v] . ' <img src="' . $settings['tp_images_url'] . '/TPsort_up.png" alt="" /></a> &nbsp;|&nbsp; ';
-					}
-					else {
-						$context['TPortal']['sortlinks'] .= 'asc">' . $txt['tp-' . $v] . ' <img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="" /></a> &nbsp;|&nbsp; ';
-					}
-				}
-				else {
-					$context['TPortal']['sortlinks'] .= '<a href="' . $scripturl . '?action=tportal;sa=download;dl=admincat' . $cat . ';dlsort=' . $v . ';desc">' . $txt['tp-' . $v] . '</a> &nbsp;|&nbsp; ';
-				}
-			}
-			$context['TPortal']['sortlinks'] = substr($context['TPortal']['sortlinks'], 0, strlen($context['TPortal']['sortlinks']) - 15);
-			$context['TPortal']['sortlinks'] .= '</span>';
-
 			while ($row = $smcFunc['db_fetch_assoc']($request)) {
 				$context['TPortal']['dl_admitems'][] = [
 					'id' => $row['id'],
@@ -3602,26 +3576,29 @@ function TPortalDLAdmin()
 		// check any submissions if admin
 		$submitted = [];
 		isAllowedTo('tp_dlmanager');
+		[$dlsort, $dlsort_way] = tp_prepare_download_admin_sort('adminsubmission');
 		$context['TPortal']['dl_admitems'] = [];
 		$request = $smcFunc['db_query'](
 			'',
 			'
-			SELECT dl.id, dl.name, dl.icon, dl.file, dl.created, dl.filesize, dl.author_id as author_id, m.real_name as real_name
+			SELECT dl.id, dl.name, dl.icon, dl.file, dl.created, dl.views, dl.downloads, dl.filesize, dl.author_id as author_id, m.real_name as real_name
 			FROM {db_prefix}tp_dlmanager AS dl
 			LEFT JOIN {db_prefix}members AS m
 				ON dl.author_id = m.id_member
 			WHERE dl.type = {string:type}
-				AND dl.category < 0',
-			['type' => 'dlitem']
+				AND dl.category < 0
+			ORDER BY dl.{raw:column} {raw:direction}' . ($dlsort === 'id' ? '' : ', dl.id {raw:direction}'),
+			['type' => 'dlitem', 'column' => $dlsort, 'direction' => $dlsort_way]
 		);
 		if ($smcFunc['db_num_rows']($request) > 0) {
-			$rows = $smcFunc['db_num_rows']($request);
 			while ($row = $smcFunc['db_fetch_assoc']($request)) {
 				$context['TPortal']['dl_admitems'][] = [
 					'id' => $row['id'],
 					'name' => $row['name'],
 					'icon' => TPUtil::downloadIconUrl($row['icon']),
 					'file' => $row['file'],
+					'views' => $row['views'],
+					'downloads' => $row['downloads'],
 					'filesize' => floor($row['filesize'] / 1024),
 					'href' => $scripturl . '?action=tportal;sa=download;dl=adminitem' . $row['id'],
 					'author' => (!empty($row['real_name']) ? '<a href="' . $scripturl . '?action=profile;u=' . $row['author_id'] . '">' . $row['real_name'] . '</a>' : $txt['tp-guest']),
@@ -4078,31 +4055,6 @@ function TPortalDLUser($item)
 	else {
 		redirectexit('action=tportal;sa=download;dl');
 	}
-}
-
-function dlupdatefilecount($category, $total = true)
-{
-	global $smcFunc;
-
-	// get all files in its own category first
-	$request = $smcFunc['db_query'](
-		'',
-		'
-		SELECT COUNT(*) FROM {db_prefix}tp_dlmanager
-		WHERE category = {int:cat}
-		AND type = {string:type}',
-		['cat' => $category, 'type' => 'dlitem']
-	);
-	$result = $smcFunc['db_fetch_row']($request);
-	$r = $result[0];
-	$smcFunc['db_query'](
-		'',
-		'
-		UPDATE {db_prefix}tp_dlmanager
-		SET files = {int:file}
-		WHERE id = {int:item}',
-		['file' => $r, 'item' => $category]
-	);
 }
 
 function TPDLgetname($oldname)

@@ -593,6 +593,15 @@ class Util
 		return filter_var($data[$key], self::filterType($filterType), $options);
 	}
 
+	public static function listSortAscending(bool $default, $requested): bool
+	{
+		if ($requested === 'asc' || $requested === 'desc') {
+			return $requested === 'asc';
+		}
+
+		return $default;
+	}
+
 	private static function filterType($type)
 	{
 		switch (strtolower($type)) {

@@ -79,6 +79,7 @@ class Article extends Base
 			'pub_end' => 'int',
 			'pub_yearly_start' => 'int',
 			'pub_yearly_end' => 'int',
+			'pub_recurrence' => 'string',
 		];
 	}
 
@@ -91,19 +92,28 @@ class Article extends Base
 
 	public static function yearlySchedulingAvailable(): bool
 	{
-		global $smcFunc;
-		static $available;
+		$columns = self::publicationColumns();
+		return in_array('pub_yearly_start', $columns, true) && in_array('pub_yearly_end', $columns, true);
+	}
 
-		if ($available === null) {
+	public static function recurringSchedulingAvailable(): bool
+	{
+		return in_array('pub_recurrence', self::publicationColumns(), true);
+	}
+
+	private static function publicationColumns(): array
+	{
+		global $smcFunc;
+		static $columns;
+
+		if ($columns === null) {
 			if (!isset($smcFunc['db_list_columns']) && function_exists('db_extend')) {
 				db_extend('packages');
 			}
-			$columns = isset($smcFunc['db_list_columns']) ? $smcFunc['db_list_columns']('{db_prefix}tp_articles') : [];
-			$available = is_array($columns) && in_array('pub_yearly_start', $columns, true)
-				&& in_array('pub_yearly_end', $columns, true);
+			$result = isset($smcFunc['db_list_columns']) ? $smcFunc['db_list_columns']('{db_prefix}tp_articles') : [];
+			$columns = is_array($result) ? $result : [];
 		}
-
-		return $available;
+		return $columns;
 	}
 
 	public static function publicationFilter(string $alias, int $now): string
@@ -112,24 +122,58 @@ class Article extends Base
 			return '';
 		}
 
-		$once = "($alias.pub_start = 0 OR $alias.pub_start < $now)
+		$schedule = "($alias.pub_start = 0 OR $alias.pub_start < $now)
 			AND ($alias.pub_end = 0 OR $alias.pub_end > $now)";
-		if (!self::yearlySchedulingAvailable()) {
-			return " AND $once ";
-		}
-
-		// The alias is fixed by the caller and the clock has a fixed numeric date format.
-		$clock = Publication::annualDateKey(Publication::annualClock($now));
-		$start = $alias . '.pub_yearly_start';
-		$end = $alias . '.pub_yearly_end';
-		return "
-			AND (
-				($start = 0 AND $end = 0 AND $once)
+		if (self::yearlySchedulingAvailable()) {
+			$clock = Publication::annualDateKey(Publication::annualClock($now));
+			$start = $alias . '.pub_yearly_start';
+			$end = $alias . '.pub_yearly_end';
+			$schedule = "(($start = 0 AND $end = 0 AND $schedule)
 				OR ($start <> 0 AND $end <> 0 AND (
 					($start < $end AND $clock >= $start AND $clock < $end)
 					OR ($start > $end AND ($clock >= $start OR $clock < $end))
-				))
-			) ";
+				)))";
+		}
+		if (self::recurringSchedulingAvailable()) {
+			$active = self::publishedRecurringIds($now);
+			$schedule = "(($alias.pub_recurrence IS NULL OR $alias.pub_recurrence = '') AND $schedule)";
+			if ($active) {
+				$schedule .= " OR $alias.id IN (" . implode(',', $active) . ')';
+			}
+		}
+
+		return " AND ($schedule) ";
+	}
+
+	private static function publishedRecurringIds(int $now): array
+	{
+		global $smcFunc;
+		static $rows;
+		static $checkedAt;
+		static $active;
+
+		if ($rows === null) {
+			$request = $smcFunc['db_query']('', '
+				SELECT id, pub_recurrence FROM {db_prefix}tp_articles
+				WHERE pub_recurrence <> {string:empty}', ['empty' => '']);
+			$rows = [];
+			if ($request) {
+				while ($row = $smcFunc['db_fetch_assoc']($request)) {
+					$rows[] = $row;
+				}
+				$smcFunc['db_free_result']($request);
+			}
+		}
+		if ($checkedAt !== $now) {
+			$active = [];
+			foreach ($rows as $row) {
+				if (Publication::isPublished($row, $now)) {
+					$active[] = (int) $row['id'];
+				}
+			}
+			$checkedAt = $now;
+		}
+		return $active;
 	}
 
 	public static function publicationSchedule(array $article): array
@@ -163,6 +207,15 @@ class Article extends Base
 		return $article;
 	}
 
+	public static function canViewListedArticle(array $article): bool
+	{
+		$category = (int) $article['category'];
+
+		return $category > 0 && $category <= 9999
+			&& (int) $article['off'] === 0 && (int) $article['approved'] === 1
+			&& isset($article['value3']) && get_perm((string) $article['value3']);
+	}
+
 	public function getArticle($article)
 	{
 		if (empty($article)) {
@@ -189,10 +242,11 @@ class Article extends Base
             FROM {db_prefix}tp_articles AS art
             LEFT JOIN {db_prefix}members AS mem ON (mem.id_member = art.author_id)
             LEFT JOIN {db_prefix}attachments AS a ON (a.id_member = art.author_id AND a.attachment_type != 3)
-            LEFT JOIN {db_prefix}tp_variables AS var ON (var.id= art.category)
+            LEFT JOIN {db_prefix}tp_variables AS var ON (var.id = art.category AND var.type = {string:category_type})
             WHERE ' . $where . (is_array($article) || !allowedTo('tp_articles') ? self::publicationFilter('art', $now) : ''),
 			[
-				'page' => $article
+				'page' => $article,
+				'category_type' => 'category',
 			]
 		);
 

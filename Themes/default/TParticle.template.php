@@ -71,7 +71,7 @@ function template_submitarticle()
 	}
 
 	echo'
-		<div class="cat_bar"><h3 class="catbg"><img class="tp_article_on" src="' . $settings['tp_images_url'] . '/TP' , $mg['off'] == '1' ? 'red' : 'green' , '.png" alt=""  />' , $mg['id'] == '' ? $txt['tp-addarticle'] . '' . $txt['tp-incategory'] . (html_entity_decode($context['TPortal']['category_name'])) : $txt['tp-editarticle'] . ' ' . $mg['subject_html'] , '' , $mg['id'] == 0 ? '' : '&nbsp;-&nbsp;<a href="' . $scripturl . '?page=' . $mg['id'] . '">[' . $txt['tp-viewarticle'] . ']</a>';
+		<div class="cat_bar"><h3 class="catbg"><img class="tp_article_on" src="' . $settings['tp_images_url'] . '/TP' , $mg['off'] == '1' ? 'red' : 'green' , '.png" alt=""  />' , $mg['id'] == '' ? sprintf($txt['tp-addarticle-in-category'], htmlspecialchars($context['TPortal']['category_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false)) : $txt['tp-editarticle'] . ' ' . $mg['subject_html'] , '' , $mg['id'] == 0 ? '' : '&nbsp;-&nbsp;<a href="' . $scripturl . '?page=' . $mg['id'] . '">[' . $txt['tp-viewarticle'] . ']</a>';
 	echo '</h3></div>
 		<div id="edit-add-single-article">
 		<div class="windowbg noup">
@@ -277,13 +277,13 @@ function template_submitarticle()
 			if ($useEditSections) {
 				echo '
 				<hr>
-				<details class="tp_article_section" data-tp-article-section="publication"', in_array('publication', $openSections, true) ? ' open' : '', '>
+				<details id="tp-article-publication" class="tp_article_section" data-tp-article-section="publication"', in_array('publication', $openSections, true) ? ' open' : '', '>
 					<summary>', $txt['tp-publication-mode'], '</summary>';
 			}
 			template_tp_publication_schedule(
 				\TinyPortal\Article::publicationSchedule($mg),
 				'tp_article_',
-				\TinyPortal\Article::yearlySchedulingAvailable()
+				\TinyPortal\Article::recurringSchedulingAvailable()
 			);
 			if ($useEditSections) {
 				echo '</details>';
@@ -552,7 +552,7 @@ function template_editcomment()
 	if (isset($context['TPortal']['comment_edit'])) {
 		echo '
             <form accept-charset="', $context['character_set'], '"  name="tp_edit_comment" action="' . $scripturl . '?action=tportal;sa=editcomment" method="post" style="margin: 1ex;">
-                <input type="text" name="tp_editcomment_title" value="' . $context['TPortal']['comment_edit']['title'] . '"> <br>
+                <input type="text" name="tp_editcomment_title" value="' . htmlspecialchars((string) $context['TPortal']['comment_edit']['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '"> <br>
                 <textarea name="tp_editcomment_body" rows="6" cols="20" style="width: 90%;" wrap="on">' . $context['TPortal']['comment_edit']['body'] . '</textarea>
                 <br>
                 <input type="submit" id="tp_editcomment_submit" value="' . $txt['tp-send'] . '">
@@ -613,7 +613,7 @@ function template_showcomments()
 						<div>
 							<div class="float-items" style="width:30%;"><a href="' . $scripturl . '?page=' . $mes['page'] . '#tp-comment">' . $mes['pagename_html'] . '</a></div>
 							<div class="float-items" style="width:15%;"><a href="' . $scripturl . '?action=profile;u=' . $mes['author_id'] . '">' . $mes['author'] . '</a></div>
-							<div class="float-items" style="width:30%;"><div class="smalltext">' , $mes['title'] , '<br> ' , substr($mes['comment'], 0, 150) , '...</div></div>
+							<div class="float-items" style="width:30%;"><div class="smalltext">' , htmlspecialchars((string) $mes['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) , '<br> ' , substr($mes['comment'], 0, 150) , '...</div></div>
 							<div class="float-items" style="width:25%;">' , !empty($mes['member_id']) ? ' <a href="' . $scripturl . '?action=profile;u=' . $mes['member_id'] . '">' . $mes['membername'] . '</a> ' : $txt['tp-guest'] , '<div class="smalltext">' . $mes['time'] . '</div>
 							</div>
 							<p class="clearthefloat"></p>
@@ -674,9 +674,9 @@ function template_showcomments()
 					<tr class="windowbg">
 					<td class="tp_comments">
 					<div>
-						<div class="float-items" style="width:30%;"><a href="' . $scripturl . '?page=' . $mes['page'] . '#tp-comment">' . $mes['subject'] . '</a><div class="smalltext"> ' , $mes['title'] , '</div></div>
+						<div class="float-items" style="width:30%;"><a href="' . $scripturl . '?page=' . $mes['page'] . '#tp-comment">' . htmlspecialchars((string) $mes['subject'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '</a><div class="smalltext"> ' , htmlspecialchars((string) $mes['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) , '</div></div>
 						<div class="float-items" style="width:15%;"><a href="' . $scripturl . '?action=profile;u=' . $mes['authorID'] . '">' . $mes['author'] . '</a></div>
-						<div class="float-items" style="width:30%;">' , $mes['title'] , '<br> ' , $mes['comment'] , '</div>
+						<div class="float-items" style="width:30%;">' , htmlspecialchars((string) $mes['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) , '<br> ' , $mes['comment'] , '</div>
 						<div class="float-items" style="width:25%;">' , !empty($mes['member_id']) ? ' <a href="' . $scripturl . '?action=profile;u=' . $mes['member_id'] . '">' . $mes['membername'] . '</a> ' : $txt['tp-guest'] , '<div class="smalltext">' . $mes['time'] . '</div></div>
 						<p class="clearthefloat"></p>
 					</div>
@@ -722,7 +722,7 @@ function template_showarticle()
 				<th scope="col" class="myarticles">
 					<div class="tp_flexrow">
 						<div class="tp_admfirst">
-							<div class="tp_name tpleft">', $context['TPortal']['tpsort'] == 'subject' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_up.png" alt="" /> ' : '' ,'<a href="' . $scripturl . '?action=tportal;sa=myarticles;tpsort=subject">' . $txt['tp-title'] . '</a></div>
+							<div class="tp_name tpleft">', '<a href="' . $scripturl . '?action=tportal;sa=myarticles;tpsort=subject' . tp_template_next_sort_direction($context['TPortal']['tpsort'] == 'subject', $context['TPortal']['sort_ascending']) . '">' . $txt['tp-title'], tp_template_sort_indicator($context['TPortal']['tpsort'] == 'subject', $context['TPortal']['sort_ascending']), '</a></div>
 						</div>
 					</div>
 				</th>

@@ -18,5 +18,5 @@ function tp_load_publication_editor()
 		loadLanguage('TPortalAdmin', 'english');
 	}
 	loadTemplate('TPPublication');
-	$context['html_headers'] .= '<script defer src="' . $settings['default_theme_url'] . '/scripts/tinyportal/TPBlockSchedule.js?' . TPVERSION . '-publication"></script>';
+	$context['html_headers'] .= '<script defer src="' . $settings['default_theme_url'] . '/scripts/tinyportal/TPBlockSchedule.js?' . TPVERSION . '-publication-choices"></script>';
 }

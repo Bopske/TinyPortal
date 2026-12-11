@@ -282,13 +282,6 @@ function template_editblock()
 			<div class="windowbg noup">
 				<div>
 					<dl class="tp_title settings">
-						<dt class="tp-strong">', $txt['tp-status'], '</dt>
-						<dd>
-							<div class="switch-field">
-								<input type="radio" value="0" class="switch-on" name="tp_block_off" id="tp_block_on"',$context['TPortal']['blockedit']['off'] == 0 ? ' checked="checked"' : '' ,' /><label for="tp_block_on">' . $txt['tp-on'] . '</label>
-								<input type="radio" value="1" class="switch-off" name="tp_block_off" id="tp_block_off"',$context['TPortal']['blockedit']['off'] == 1 ? ' checked="checked"' : '' ,' /><label for="tp_block_off">' . $txt['tp-off'] . '</label>
-							</div>
-						</dd>
 						<dt>
 							<a href="', $scripturl, '?action=helpadmin;help=tp-blocktitledesc" onclick="return reqOverlayDiv(this.href);">
 							<span class="tptooltip" title="', $txt['help'], '"></span></a><label class="tp-strong" for="tp_block_title">' . $txt['tp-title'] . '</label>
@@ -335,7 +328,7 @@ function template_editblock()
 	if ($codeReadOnly) {
 		echo '
 			<p class="noticebox">', $txt['tp-blockbody-readonly'], '</p>
-			<label class="tp-strong" for="tp_block_code">', $txt['tp-body'], '</label>
+			<div><label class="tp-strong" for="tp_block_code">', $txt['tp-body'], '</label></div>
 			<textarea id="tp_block_code" style="width: 94%;" rows="15" cols="40" readonly>', htmlspecialchars($block['body'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), '</textarea>';
 	}
 	elseif ($context['TPortal']['blockedit']['type'] == '5' || $context['TPortal']['blockedit']['type'] == '10' || $context['TPortal']['blockedit']['type'] == '11') {
@@ -824,26 +817,56 @@ echo '
 	}
 
 	echo '
-				<hr>';
+				<hr>
+				<details class="tp_form_section" data-tp-block-section="management"', in_array('management', $openSections, true) ? ' open' : '', '>
+					<summary>', $txt['tp-block-management'], '</summary>
+					<dl class="tp_title settings">
+					<dt>', $txt['tp-status'], '</dt>
+					<dd>
+						<div class="switch-field">
+						<input type="radio" value="0" class="switch-on" name="tp_block_off" id="tp_block_on"',$context['TPortal']['blockedit']['off'] == 0 ? ' checked="checked"' : '' ,' /><label for="tp_block_on">' . $txt['tp-on'] . '</label>
+						<input type="radio" value="1" class="switch-off" name="tp_block_off" id="tp_block_off"',$context['TPortal']['blockedit']['off'] == 1 ? ' checked="checked"' : '' ,' /><label for="tp_block_off">' . $txt['tp-off'] . '</label>
+						</div>
+					</dd>';
+	if (!empty($block['id'])) {
+		echo '
+					<dt>', $txt['tp-blockdelete'], '</dt>
+					<dd>
+						<a class="button floatnone" href="', htmlspecialchars($context['TPortal']['block_delete_url'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+						'" data-confirm="', htmlspecialchars($txt['tp-blockconfirmdelete'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),
+						'" onclick="return confirm(this.dataset.confirm);">', $txt['tp-delete'], '</a>
+					</dd>';
+	}
+	echo '
+					</dl>';
 	if (!empty($context['TPortal']['block_title_languages'])) {
 		echo '
-				<details class="tp_form_section" data-tp-block-section="languages"', in_array('languages', $openSections, true) ? ' open' : '', '>
-					<summary>', $txt['tp-langhelp'], '</summary>
+					<h4>', $txt['tp-langhelp'], '</h4>
 					<dl class="tp_title settings">';
 		foreach ($context['TPortal']['block_title_languages'] as $languageId => $languageName) {
 			$field = 'tp_lang_' . htmlspecialchars($languageId, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 			echo '
-						<dt><label for="', $field, '">', htmlspecialchars($languageName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), '</label></dt>
-						<dd>
-							<input type="text" id="', $field, '" name="', $field, '" value="', htmlspecialchars($block['langfiles'][$languageId] ?? $block['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false), '" size="50">
-						</dd>';
+					<dt><label for="', $field, '">', htmlspecialchars($languageName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), '</label></dt>
+					<dd>
+						<input type="text" id="', $field, '" name="', $field, '" value="', htmlspecialchars($block['langfiles'][$languageId] ?? $block['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false), '" size="50">
+					</dd>';
 		}
 		echo '
-					</dl>
-				</details>
-				<hr>';
+					</dl>';
 	}
 	echo '
+				</details>';
+	if (!empty($context['TPortal']['use_block_scheduling'])) {
+		echo '
+				<hr>
+				<details id="tp-block-publication" class="tp_form_section" data-tp-block-section="publication"', in_array('publication', $openSections, true) ? ' open' : '', '>
+					<summary>', $txt['tp-publication-mode'], '</summary>';
+		template_tp_publication_schedule($block, 'tp_block_');
+		echo '
+				</details>';
+	}
+	echo '
+				<hr>
 				<details class="tp_form_section" data-tp-block-section="visibility"', in_array('visibility', $openSections, true) ? ' open' : '', '>
 					<summary>', $txt['tp-block-section-visibility'], '</summary>
 				<dl class="tp_title settings">
@@ -893,15 +916,6 @@ echo '
 					</dd>
 				</dl>
 				</details>';
-	if (!empty($context['TPortal']['use_block_scheduling'])) {
-		echo '
-				<hr>
-				<details class="tp_form_section" data-tp-block-section="publication"', in_array('publication', $openSections, true) ? ' open' : '', '>
-					<summary>', $txt['tp-publication-mode'], '</summary>';
-		template_tp_publication_schedule($block, 'tp_block_');
-		echo '
-				</details>';
-	}
 	echo '
 				<hr>
 				<details class="tp_form_section" data-tp-block-section="appearance"', in_array('appearance', $openSections, true) ? ' open' : '', '>
@@ -1007,7 +1021,7 @@ echo '
 								<input name="actiontype3" id="actiontype3" type="checkbox" value="forumall" ' ,in_array('forumall', $context['TPortal']['blockedit']['display']['action']) ? 'checked="checked"' : '' , '><label for="actiontype3"> ' . $txt['tp-forumall'] . '</label><br>
 								<input name="actiontype4" id="actiontype4" type="checkbox" value="forum" ' ,in_array('forum', $context['TPortal']['blockedit']['display']['action']) ? 'checked="checked"' : '' , '><label for="actiontype4"> ' . $txt['tp-forumfront'] . '</label><br>
 								<input name="actiontype5" id="actiontype5" type="checkbox" value="recent" ' ,in_array('recent', $context['TPortal']['blockedit']['display']['action']) ? 'checked="checked"' : '' , '><label for="actiontype5"> ' . $txt['tp-recent'] . '</label><br>
-								<input name="actiontype6" id="actiontype6" type="checkbox" value="unread" ' ,in_array('unread', $context['TPortal']['blockedit']['display']['action']) ? 'checked="checked"' : '' , '><label for="actiontype6"> ' . $txt['tp-unread'] . '</label><br>
+								<input name="actiontype6" id="actiontype6" type="checkbox" value="unread" ' ,in_array('unread', $context['TPortal']['blockedit']['display']['action']) ? 'checked="checked"' : '' , '><label for="actiontype6"> ' . $txt['tp-block-unread-page'] . '</label><br>
 								<input name="actiontype7" id="actiontype7" type="checkbox" value="unreadreplies" ' ,in_array('unreadreplies', $context['TPortal']['blockedit']['display']['action']) ? 'checked="checked"' : '' , '><label for="actiontype7"> ' . $txt['tp-unreadreplies'] . '</label><br>
 								<input name="actiontype8" id="actiontype8" type="checkbox" value="profile" ' ,in_array('profile', $context['TPortal']['blockedit']['display']['action']) ? 'checked="checked"' : '' , '><label for="actiontype8"> ' . $txt['profile'] . '</label><br>
 								<input name="actiontype9" id="actiontype9" type="checkbox" value="pm" ' ,in_array('pm', $context['TPortal']['blockedit']['display']['action']) ? 'checked="checked"' : '' , '><label for="actiontype9"> ' . $txt['pm_short'] . '</label><br>

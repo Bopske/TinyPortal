@@ -79,12 +79,19 @@ function articleInsertComment()
 	// check the session
 	checkSession('post');
 
-	if (!allowedTo('tp_artcomment')) {
+	if (empty($context['user']['id']) || !allowedTo('tp_artcomment')) {
 		fatal_error($txt['tp-nocomments'], false);
 	}
 
 	$commenter = $context['user']['id'];
 	$article = TPUtil::filter('tp_article_id', 'post', 'int');
+	$tpArticle = TPArticle::getInstance();
+	$target = $article > 0 ? ($tpArticle->getArticle([$article])[0] ?? null) : null;
+	if ($target === null || !TPArticle::canViewListedArticle($target)
+		|| !in_array('commentallow', explode(',', (string) $target['options']), true)) {
+		fatal_error($txt['tp-nocomments'], false);
+	}
+
 	$title = TPUtil::filter('tp_article_comment_title', 'post', 'string');
 	$comment = substr(TPUtil::htmlspecialchars($_POST['tp_article_bodytext']), 0, 65536);
 	if (!empty($context['TPortal']['allow_links_article_comments']) == 0 && TPUtil::hasLinks($comment)) {
@@ -94,7 +101,6 @@ function articleInsertComment()
 	require_once SOURCEDIR . '/Subs-Post.php';
 	preparsecode($comment);
 
-	$tpArticle = TPArticle::getInstance();
 	$comment_id = $tpArticle->insertArticleComment($commenter, $article, $comment, $title);
 	if ($comment_id > 0) {
 		$mention_data['id'] = $article;
@@ -210,30 +216,30 @@ function articleDeleteComment()
 
 	checkSession('get');
 
-	if (!allowedTo('tp_artcomment')) {
-		fatal_error($txt['tp-nocomments'], false);
+	$member = (int) $context['user']['id'];
+	$moderator = allowedTo('tp_articles');
+	$id = TPUtil::filter('comment', 'get', 'int');
+	if ($member < 1 || $id < 1 || (!$moderator && !allowedTo('tp_artcomment'))) {
+		fatal_error($txt['tp-noadmincomments'], false);
 	}
 
-	// edit or deleting a comment?
-	if ($context['user']['is_logged']) {
-		// check that you indeed can edit or delete
-		$comment = TPUtil::filter('comment', 'get', 'int');
-		if (!is_numeric($comment)) {
-			fatal_error($txt['tp-noadmincomments'], false);
-		}
-
-		$tpArticle = TPArticle::getInstance();
-		$comment = $tpArticle->getArticleComment($comment);
-		if (is_array($comment)) {
-			$tpArticle->deleteArticleComment($comment['id']);
-			redirectexit('page=' . $comment['item_id']);
-		}
+	$tpArticle = TPArticle::getInstance();
+	$comment = $tpArticle->getArticleComment($id);
+	if (!$comment || (!$moderator && (int) $comment['member_id'] !== $member)) {
+		fatal_error($txt['tp-noadmincomments'], false);
 	}
+
+	$tpArticle->deleteArticleComment($comment['id']);
+	redirectexit('page=' . $comment['item_id']);
 }
 
 function articleEditComment()
 {
 	global $context, $txt;
+
+	if (loadLanguage('TParticle') == false) {
+		loadLanguage('TParticle', 'english');
+	}
 
 	if (!allowedTo('tp_artcomment')) {
 		fatal_error($txt['tp-nocomments'], false);
@@ -257,11 +263,8 @@ function articleEditComment()
 				];
 				$context['sub_template'] = 'editcomment';
 				loadTemplate('TParticle');
-				if (loadLanguage('TParticle') == false) {
-					loadLanguage('TParticle', 'english');
-				};
 			}
-			fatal_error($txt['tp-notallowed'], false);
+			fatal_error($txt['tp-article-comment-edit-not-allowed'], false);
 		}
 	}
 }
@@ -341,6 +344,7 @@ function articleEdit()
 	$canManagePhp = allowedTo('admin_forum');
 	$canManageArticles = $canManagePhp || allowedTo('tp_articles');
 	$yearlySchedulingAvailable = TPArticle::yearlySchedulingAvailable();
+	$recurringSchedulingAvailable = TPArticle::recurringSchedulingAvailable();
 	$articleId = $_POST['article'] ?? $_GET['article'] ?? '';
 	$where = 0;
 	$storedType = null;
@@ -355,7 +359,8 @@ function articleEdit()
 		$request = $smcFunc['db_query'](
 			'',
 			'SELECT author_id, type, locked, date, pub_start, pub_end'
-			. ($yearlySchedulingAvailable ? ', pub_yearly_start, pub_yearly_end' : '') . '
+			. ($yearlySchedulingAvailable ? ', pub_yearly_start, pub_yearly_end' : '')
+			. ($recurringSchedulingAvailable ? ', pub_recurrence' : '') . '
 			FROM {db_prefix}tp_articles WHERE id = {int:article_id} LIMIT 1',
 			['article_id' => $where]
 		);
@@ -408,7 +413,7 @@ function articleEdit()
 
 		$scheduleInput = $_POST;
 		if (!array_key_exists('tp_article_pub_mode', $scheduleInput)
-			&& empty($existing['pub_yearly_start']) && empty($existing['pub_yearly_end'])) {
+			&& empty($existing['pub_yearly_start']) && empty($existing['pub_yearly_end']) && empty($existing['pub_recurrence'])) {
 			foreach (['pub_start' => 'publish_from', 'pub_end' => 'publish_until'] as $field => $legacyField) {
 				if (array_key_exists('tp_article_' . $legacyField, $_POST)) {
 					$scheduleInput['tp_article_pub_mode'] = 'once';
@@ -419,8 +424,8 @@ function articleEdit()
 
 		if (TPArticle::schedulingEnabled() && array_key_exists('tp_article_pub_mode', $scheduleInput)) {
 			try {
-				if (!$yearlySchedulingAvailable && $scheduleInput['tp_article_pub_mode'] === 'yearly') {
-					throw new InvalidArgumentException('tp-article-yearly-upgrade');
+				if (!$recurringSchedulingAvailable && $scheduleInput['tp_article_pub_mode'] === 'recurring') {
+					throw new InvalidArgumentException('tp-publication-repeat-upgrade');
 				}
 				$publication = TPPublication::parsePublicationSchedule($scheduleInput, TPArticle::publicationSchedule($existing), 'tp_article_');
 			}
@@ -438,6 +443,9 @@ function articleEdit()
 			if ($yearlySchedulingAvailable) {
 				$article_data['pub_yearly_start'] = TPPublication::annualDateKey($publication['pub_yearly_start']);
 				$article_data['pub_yearly_end'] = TPPublication::annualDateKey($publication['pub_yearly_end']);
+			}
+			if ($recurringSchedulingAvailable) {
+				$article_data['pub_recurrence'] = $publication['pub_recurrence'] ? json_encode($publication['pub_recurrence'], JSON_THROW_ON_ERROR) : '';
 			}
 		}
 	}
@@ -705,6 +713,85 @@ function articleEdit()
 	}
 }
 
+function tp_prepare_article_publications()
+{
+	global $context, $scripturl, $smcFunc, $txt;
+
+	TPadd_linktree($scripturl . '?action=tpadmin;sa=articles', $txt['tp-articles']);
+	TPadd_linktree($scripturl . '?action=tpadmin;sa=articlepublications', $txt['tp-block-publications']);
+	loadTemplate('TPPublication');
+
+	$categories = $context['TPortal']['catnames'];
+	asort($categories, SORT_NATURAL | SORT_FLAG_CASE);
+	$categories[0] = $txt['tp-strays'];
+
+	$requested = $_GET['category'] ?? '';
+	$selected = is_string($requested) && ctype_digit($requested) && isset($categories[(int) $requested])
+		? (int) $requested : null;
+
+	$groups = [];
+	$enabled = TPArticle::schedulingEnabled();
+	$canEditImports = allowedTo('admin_forum');
+	$now = time();
+	$request = $smcFunc['db_query']('', '
+		SELECT art.id, art.subject, art.category, art.type, art.locked, art.off, art.approved, art.pub_start, art.pub_end'
+		. (TPArticle::yearlySchedulingAvailable() ? ', art.pub_yearly_start, art.pub_yearly_end' : '')
+		. (TPArticle::recurringSchedulingAvailable() ? ', art.pub_recurrence' : '') . '
+		FROM {db_prefix}tp_articles AS art
+		LEFT JOIN {db_prefix}tp_variables AS cat ON (cat.id = art.category AND cat.type = {string:type})'
+		. ($selected === null ? '' : ($selected === 0 ? ' WHERE cat.id IS NULL' : ' WHERE art.category = {int:category}')) . '
+		ORDER BY art.subject, art.id',
+		['type' => 'category', 'category' => $selected ?? 0]
+	);
+	while ($row = $smcFunc['db_fetch_assoc']($request)) {
+		$category = isset($categories[(int) $row['category']]) ? (int) $row['category'] : 0;
+		$schedule = TPArticle::publicationSchedule($row);
+		$mode = 'always';
+		if (!empty($schedule['pub_recurrence'])) {
+			$mode = 'recurring';
+		}
+		elseif (!empty($schedule['pub_yearly_start']) || !empty($schedule['pub_yearly_end'])) {
+			$mode = 'yearly';
+		}
+		elseif (!empty($schedule['pub_start']) || !empty($schedule['pub_end'])) {
+			$mode = 'once';
+		}
+
+		$status = 'tp-on';
+		if (empty($row['approved'])) {
+			$status = 'tp-article-publications-unapproved';
+		}
+		elseif (!empty($row['off'])) {
+			$status = 'tp-off';
+		}
+		elseif ($mode !== 'always') {
+			if (!$enabled) {
+				$status = 'tp-block-publications-ignored';
+			}
+			else {
+				$status = TPPublication::isPublished($schedule, $now)
+					? 'tp-block-publications-within' : 'tp-block-publications-outside';
+			}
+		}
+		$groups[$category][] = [
+			'id' => (int) $row['id'],
+			'title' => $row['subject'],
+			'schedule' => $schedule,
+			'mode' => $mode,
+			'status' => $status,
+			'editable' => empty($row['locked']) && ($canEditImports || strtolower(trim((string) $row['type'])) !== 'import'),
+		];
+	}
+	$smcFunc['db_free_result']($request);
+
+	$context['TPortal']['article_publications'] = [
+		'categories' => $categories,
+		'selected' => $selected,
+		'groups' => array_replace(array_intersect_key($categories, $groups), $groups),
+		'enabled' => $enabled,
+	];
+}
+
 function articleShow()
 {
 	global $context, $smcFunc, $scripturl, $txt;
@@ -731,7 +818,8 @@ function articleShow()
 	$mystart = (!empty($_GET['p']) && is_numeric($_GET['p'])) ? $_GET['p'] : 0;
 	// sorting?
 	$sort = $context['TPortal']['tpsort'] = (!empty($_GET['tpsort']) && in_array($_GET['tpsort'], ['date', 'id', 'subject'])) ? $_GET['tpsort'] : 'date';
-	$context['TPortal']['pageindex'] = TPageIndex($scripturl . '?action=tportal;sa=myarticles;tpsort=' . $sort, $mystart, $allmy, $articles_per_page);
+	$sortAscending = $context['TPortal']['sort_ascending'] = TPUtil::listSortAscending($sort === 'subject', $_GET['sort_dir'] ?? null);
+	$context['TPortal']['pageindex'] = TPageIndex($scripturl . '?action=tportal;sa=myarticles;tpsort=' . $sort . ';sort_dir=' . ($sortAscending ? 'asc' : 'desc'), $mystart, $allmy, $articles_per_page);
 
 	$context['TPortal']['subaction'] = 'myarticles';
 	$context['TPortal']['myarticles'] = [];
@@ -743,7 +831,7 @@ function articleShow()
         ORDER BY {raw:sort} {raw:sorter} LIMIT {int:start}, {int:limit}',
 		['author' => $context['user']['id'],
 			'sort' => $sort,
-			'sorter' => in_array($sort, ['subject']) ? ' ASC ' : ' DESC ',
+			'sorter' => $sortAscending ? 'ASC' : 'DESC',
 			'start' => $mystart,
 			'limit' => $articles_per_page
 		]

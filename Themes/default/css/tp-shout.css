@@ -1,6 +1,6 @@
 /**
  * @package TinyPortal
- * @version 3.0.1
+ * @version 3.1.0
  * @author IchBin - https://www.tinyportal.net
  * @founder Bloc
  * @license MPL 2.0
@@ -18,17 +18,7 @@
 	margin: 0 5px 0 0;
 	overflow: hidden;
 }
-.tp_shoutbody {
-	background: var(--tp_shoutbody-background);
-	border: solid 1px var(--tp_shoutbody-border);
-	border-top: none;
-	font-size: 0.9em;
-	line-height: 1.3em;
-	margin: 0 5px 0 0;
-	overflow: auto;
-	padding: 8px;
-}
-.tp_shoutmember, .tp_shoutavatar img {
+.tp_shoutavatar img {
 	float: left;
 	font-weight: bold;
 }
@@ -138,9 +128,6 @@ span.tp_shoutbox_time {
 	padding: 5px 5px 5px 0;
 }
 /* Layout option 3 and 4 */
-.tp_shout_date {
-	clear: both;
-}
 div.tp_shoutbox_time {
 	display: block;
 	float: right;

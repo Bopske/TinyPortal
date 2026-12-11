@@ -86,10 +86,10 @@ function template_tp_articles()
 			<th scope="col">
 				<div class="tp_admflexbox">
 					<div class="tp_admfirst">
-						<div class="tp_name tpleft">', $context['TPortal']['tpsort'] == 'subject' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_up.png" alt="" /> ' : '' ,'<a href="' . $scripturl . '?action=profile;u=' . $context['TPortal']['memID'] . ';area=tparticles;tpsort=subject">' . $txt['tp-title'] . '</a></div>
-						<div class="tp_date title-admin-area tpleft">', ($context['TPortal']['tpsort'] == 'date' || $context['TPortal']['tpsort'] == '') ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="" /> ' : '' ,'<a href="' . $scripturl . '?action=profile;u=' . $context['TPortal']['memID'] . ';area=tparticles;tpsort=date">' . $txt['date'] . '</a></div>
-						<div class="tp_counter title-admin-area tpcenter">', $context['TPortal']['tpsort'] == 'views' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="" /> ' : '' ,'<a href="' . $scripturl . '?action=profile;u=' . $context['TPortal']['memID'] . ';area=tparticles;tpsort=views">' . $txt['views'] . '</a></div>
-						<div class="tp_counter title-admin-area">', $context['TPortal']['tpsort'] == 'comments' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="" /> ' : '' ,'<a href="' . $scripturl . '?action=profile;u=' . $context['TPortal']['memID'] . ';area=tparticles;tpsort=comments">' . $txt['tp-comments'] . '</a></div>
+						<div class="tp_name tpleft">', '<a href="' . $scripturl . '?action=profile;u=' . $context['TPortal']['memID'] . ';area=tparticles;tpsort=subject' . tp_template_next_sort_direction($context['TPortal']['tpsort'] == 'subject', $context['TPortal']['sort_ascending']) . '">' . $txt['tp-title'], tp_template_sort_indicator($context['TPortal']['tpsort'] == 'subject', $context['TPortal']['sort_ascending']), '</a></div>
+						<div class="tp_date title-admin-area tpleft">', '<a href="' . $scripturl . '?action=profile;u=' . $context['TPortal']['memID'] . ';area=tparticles;tpsort=date' . tp_template_next_sort_direction($context['TPortal']['tpsort'] == 'date', $context['TPortal']['sort_ascending']) . '">' . $txt['date'], tp_template_sort_indicator($context['TPortal']['tpsort'] == 'date', $context['TPortal']['sort_ascending']), '</a></div>
+						<div class="tp_counter title-admin-area tpcenter">', '<a href="' . $scripturl . '?action=profile;u=' . $context['TPortal']['memID'] . ';area=tparticles;tpsort=views' . tp_template_next_sort_direction($context['TPortal']['tpsort'] == 'views', $context['TPortal']['sort_ascending']) . '">' . $txt['views'], tp_template_sort_indicator($context['TPortal']['tpsort'] == 'views', $context['TPortal']['sort_ascending']), '</a></div>
+						<div class="tp_counter title-admin-area">', '<a href="' . $scripturl . '?action=profile;u=' . $context['TPortal']['memID'] . ';area=tparticles;tpsort=comments' . tp_template_next_sort_direction($context['TPortal']['tpsort'] == 'comments', $context['TPortal']['sort_ascending']) . '">' . $txt['tp-comments'], tp_template_sort_indicator($context['TPortal']['tpsort'] == 'comments', $context['TPortal']['sort_ascending']), '</a></div>
 						<div class="tp_rating title-admin-area tpleft">' . $txt['tp-ratings'] . '</div>
 					</div>
 				</div>
@@ -117,18 +117,18 @@ function template_tp_articles()
 						</div>
 					</div>
 					<div class="tp_admlast">
-						<a href="" class="clickme">' . $txt['tp-more'] . '</a>
+						<a href="" class="clickme" aria-expanded="false">' . $txt['tp-more'] . '</a>
 						<div class="box">
 							<div class="tp_date fullwidth-on-res-layout float-items">
-								<div class="show-on-responsive">', ($context['TPortal']['tpsort'] == 'date' || $context['TPortal']['tpsort'] == '') ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="" /> ' : '' ,'<a href="' . $scripturl . '?action=profile;u=' . $context['TPortal']['memID'] . ';area=tparticles;tpsort=date">' . $txt['date'] . '</a></div>
+								<div class="show-on-responsive">', '<a href="' . $scripturl . '?action=profile;u=' . $context['TPortal']['memID'] . ';area=tparticles;tpsort=date' . tp_template_next_sort_direction($context['TPortal']['tpsort'] == 'date', $context['TPortal']['sort_ascending']) . '">' . $txt['date'], tp_template_sort_indicator($context['TPortal']['tpsort'] == 'date', $context['TPortal']['sort_ascending']), '</a></div>
 								<div class="size-on-responsive">',$art['date'],'</div>
 							</div>
 							<div class="tp_counter fullwidth-on-res-layout float-items tpcenter">
-								<div class="show-on-responsive">', $context['TPortal']['tpsort'] == 'views' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="" /> ' : '' ,'<a href="' . $scripturl . '?action=profile;u=' . $context['TPortal']['memID'] . ';area=tparticles;tpsort=views">' . $txt['views'] . '</a></div>
+								<div class="show-on-responsive">', '<a href="' . $scripturl . '?action=profile;u=' . $context['TPortal']['memID'] . ';area=tparticles;tpsort=views' . tp_template_next_sort_direction($context['TPortal']['tpsort'] == 'views', $context['TPortal']['sort_ascending']) . '">' . $txt['views'], tp_template_sort_indicator($context['TPortal']['tpsort'] == 'views', $context['TPortal']['sort_ascending']), '</a></div>
 								',$art['views'],'
 							</div>
 							<div class="tp_counter fullwidth-on-res-layout float-items tpcenter">
-								<div class="show-on-responsive">', $context['TPortal']['tpsort'] == 'comments' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="" /> ' : '' ,'<a href="' . $scripturl . '?action=profile;u=' . $context['TPortal']['memID'] . ';area=tparticles;tpsort=comments">' . $txt['tp-comments'] . '</a></div>
+								<div class="show-on-responsive">', '<a href="' . $scripturl . '?action=profile;u=' . $context['TPortal']['memID'] . ';area=tparticles;tpsort=comments' . tp_template_next_sort_direction($context['TPortal']['tpsort'] == 'comments', $context['TPortal']['sort_ascending']) . '">' . $txt['tp-comments'], tp_template_sort_indicator($context['TPortal']['tpsort'] == 'comments', $context['TPortal']['sort_ascending']), '</a></div>
 								',$art['comments'],'
 							</div>
 							<div class="tp_rating fullwidth-on-res-layout float-items">';
@@ -169,7 +169,9 @@ function template_tp_articles()
 				}
 				if ($clickme) {
 					$clickme.click( function(e) {
-						$(this).text(($(this).text() === "' . $txt['tp-hide'] . '" ? "' . $txt['tp-more'] . '" : "' . $txt['tp-hide'] . '")).next(".box").slideToggle();
+						var $toggle = $(this), expanded = $toggle.attr("aria-expanded") !== "true";
+						$toggle.attr("aria-expanded", expanded ? "true" : "false")
+							.text(expanded ? "' . $txt['tp-hide'] . '" : "' . $txt['tp-more'] . '").next(".box").slideToggle();
 						e.preventDefault();
 					});
 				}
@@ -247,10 +249,10 @@ function template_tp_download()
 				<tr class="title_bar">
 				<th scope="col">
 				<div class="tp_admflexbox">
-					<div class="tp_name float-items tpleft">', $context['TPortal']['tpsort'] == 'name' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_up.png" alt="" /> ' : '' ,'<a href="' . $scripturl . '?action=profile;area=tpdownload;u=' . $context['TPortal']['memID'] . ';tpsort=name">' . $txt['subject'] . '</a></div>
-					<div class="tp_date title-admin-area float-items tpleft">', ($context['TPortal']['tpsort'] == 'created' || $context['TPortal']['tpsort'] == '') ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="" /> ' : '' ,'<a href="' . $scripturl . '?action=profile;area=tpdownload;u=' . $context['TPortal']['memID'] . ';tpsort=created">' . $txt['date'] . '</a></div>
-					<div class="tp_counter title-admin-area float-items">', $context['TPortal']['tpsort'] == 'views' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="" /> ' : '' ,'<a href="' . $scripturl . '?action=profile;area=tpdownload;u=' . $context['TPortal']['memID'] . ';tpsort=views">' . $txt['views'] . '</a></div>
-					<div class="tp_counter title-admin-area float-items">', $context['TPortal']['tpsort'] == 'downloads' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="" /> ' : '' ,'<a href="' . $scripturl . '?action=profile;area=tpdownload;u=' . $context['TPortal']['memID'] . ';tpsort=downloads">' . $txt['tp-downloads'] . '</a></div>
+					<div class="tp_name float-items tpleft">', '<a href="' . $scripturl . '?action=profile;area=tpdownload;u=' . $context['TPortal']['memID'] . ';tpsort=name' . tp_template_next_sort_direction($context['TPortal']['tpsort'] == 'name', $context['TPortal']['sort_ascending']) . '">' . $txt['subject'], tp_template_sort_indicator($context['TPortal']['tpsort'] == 'name', $context['TPortal']['sort_ascending']), '</a></div>
+					<div class="tp_date title-admin-area float-items tpleft">', '<a href="' . $scripturl . '?action=profile;area=tpdownload;u=' . $context['TPortal']['memID'] . ';tpsort=created' . tp_template_next_sort_direction($context['TPortal']['tpsort'] == 'created', $context['TPortal']['sort_ascending']) . '">' . $txt['date'], tp_template_sort_indicator($context['TPortal']['tpsort'] == 'created', $context['TPortal']['sort_ascending']), '</a></div>
+					<div class="tp_counter title-admin-area float-items">', '<a href="' . $scripturl . '?action=profile;area=tpdownload;u=' . $context['TPortal']['memID'] . ';tpsort=views' . tp_template_next_sort_direction($context['TPortal']['tpsort'] == 'views', $context['TPortal']['sort_ascending']) . '">' . $txt['views'], tp_template_sort_indicator($context['TPortal']['tpsort'] == 'views', $context['TPortal']['sort_ascending']), '</a></div>
+					<div class="tp_counter title-admin-area float-items">', '<a href="' . $scripturl . '?action=profile;area=tpdownload;u=' . $context['TPortal']['memID'] . ';tpsort=downloads' . tp_template_next_sort_direction($context['TPortal']['tpsort'] == 'downloads', $context['TPortal']['sort_ascending']) . '">' . $txt['tp-downloads'], tp_template_sort_indicator($context['TPortal']['tpsort'] == 'downloads', $context['TPortal']['sort_ascending']), '</a></div>
 					<div class="tp_rating title-admin-area float-items">' . $txt['tp-ratings'] . '</div>
 				</div>
 				</th>
@@ -269,18 +271,18 @@ function template_tp_download()
 						</div>
 					</div>
 					<div class="tp_admlast">
-						<a href="" class="clickme">' . $txt['tp-more'] . '</a>
+						<a href="" class="clickme" aria-expanded="false">' . $txt['tp-more'] . '</a>
 						<div class="box">
 							<div class="tp_date fullwidth-on-res-layout float-items">
-								<div class="show-on-responsive">', ($context['TPortal']['tpsort'] == 'created' || $context['TPortal']['tpsort'] == '') ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="" /> ' : '' ,'<a href="' . $scripturl . '?action=profile;u=' . $context['TPortal']['memID'] . ';sa=tpdownloads;tpsort=created">' . $txt['date'] . '</a></div>
+								<div class="show-on-responsive">', '<a href="' . $scripturl . '?action=profile;u=' . $context['TPortal']['memID'] . ';area=tpdownload;tpsort=created' . tp_template_next_sort_direction($context['TPortal']['tpsort'] == 'created', $context['TPortal']['sort_ascending']) . '">' . $txt['date'], tp_template_sort_indicator($context['TPortal']['tpsort'] == 'created', $context['TPortal']['sort_ascending']), '</a></div>
 								<div class="size-on-responsive">',$art['created'],'</div>
 							</div>
 							<div class="tp_counter fullwidth-on-res-layout float-items tpcenter">
-								<div class="show-on-responsive">', $context['TPortal']['tpsort'] == 'views' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="" /> ' : '' ,'<a href="' . $scripturl . '?action=profile;u=' . $context['TPortal']['memID'] . ';sa=tpdownloads;tpsort=views">' . $txt['views'] . '</a></div>
+								<div class="show-on-responsive">', '<a href="' . $scripturl . '?action=profile;u=' . $context['TPortal']['memID'] . ';area=tpdownload;tpsort=views' . tp_template_next_sort_direction($context['TPortal']['tpsort'] == 'views', $context['TPortal']['sort_ascending']) . '">' . $txt['views'], tp_template_sort_indicator($context['TPortal']['tpsort'] == 'views', $context['TPortal']['sort_ascending']), '</a></div>
 								',$art['views'],'
 							</div>
 							<div class="tp_counter fullwidth-on-res-layout float-items tpcenter">
-								<div class="show-on-responsive" style="word-break:break-all;">', $context['TPortal']['tpsort'] == 'downloads' ? '<img src="' . $settings['tp_images_url'] . '/TPsort_down.png" alt="" /> ' : '' ,'<a href="' . $scripturl . '?action=profile;u=' . $context['TPortal']['memID'] . ';sa=tpdownloads;tpsort=downloads">' . $txt['tp-downloads'] . '</a></div>
+								<div class="show-on-responsive" style="word-break:break-all;">', '<a href="' . $scripturl . '?action=profile;u=' . $context['TPortal']['memID'] . ';area=tpdownload;tpsort=downloads' . tp_template_next_sort_direction($context['TPortal']['tpsort'] == 'downloads', $context['TPortal']['sort_ascending']) . '">' . $txt['tp-downloads'], tp_template_sort_indicator($context['TPortal']['tpsort'] == 'downloads', $context['TPortal']['sort_ascending']), '</a></div>
 								',$art['downloads'],'
 							</div>
 							<div class="tp_rating fullwidth-on-res-layout float-items">
@@ -319,7 +321,9 @@ function template_tp_download()
 				}
 				if ($clickme) {
 					$clickme.click( function(e) {
-						$(this).text(($(this).text() === "' . $txt['tp-hide'] . '" ? "' . $txt['tp-more'] . '" : "' . $txt['tp-hide'] . '")).next(".box").slideToggle();
+						var $toggle = $(this), expanded = $toggle.attr("aria-expanded") !== "true";
+						$toggle.attr("aria-expanded", expanded ? "true" : "false")
+							.text(expanded ? "' . $txt['tp-hide'] . '" : "' . $txt['tp-more'] . '").next(".box").slideToggle();
 						e.preventDefault();
 					});
 				}

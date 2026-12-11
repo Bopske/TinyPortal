@@ -23,7 +23,7 @@ function TPblock($block, $theme, $side, $flow, $double = false)
 
 	// set class for responsive
 	$showwidth = (!empty($block['showwidth']) ? $block['showwidth'] : '');
-	$blockstyle = (!empty($block['custblockstyle']) ? ' style="' . $block['custblockstyle'] . '"' : '');
+	$blockstyle = (!empty($block['custblockstyle']) ? ' style="' . htmlspecialchars($block['custblockstyle'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '"' : '');
 
 	// setup a container that can be massaged through css
 	if ($block['type'] == 'ssi') {
@@ -668,8 +668,9 @@ function TPortal_phpbox()
 	global $context;
 
 	// execute what is in the block, no echoing
-	if (!empty($context['TPortal']['phpboxbody']));
-	eval(tp_convertphp($context['TPortal']['phpboxbody'], true));
+	if (!empty($context['TPortal']['phpboxbody'])) {
+		eval(tp_convertphp($context['TPortal']['phpboxbody'], true));
+	}
 }
 
 // blocktype 11: HTML & Javascript code
@@ -897,7 +898,7 @@ function TPortal_module()
 					<div class="tp_flexrow">
 						<div class="tp_dlicon"><img src="' . $item['icon'] . '" alt="" /></div>
 						<div class="tp_dldetails">
-							<div class="tp_dltitle"><a href="' . $item['href'] . '">' . $item['name'] . '</a></div>
+							<div class="tp_dltitle"><a href="' . $item['href'] . '">' . htmlspecialchars((string) $item['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '</a></div>
 							<div class="tp_dlinfo">
 								<div>' . $txt['tp-uploadedby'] . ' <span class="tp-strong">' . $item['author'] . '</span></div>
 								<div>' . $item['date'] . '</div>
@@ -918,7 +919,7 @@ function TPortal_module()
 					<div class="tp_flexrow">
 						<div class="tp_dlicon"><img src="' . $item['icon'] . '" alt="" /></div>
 						<div class="tp_dldetails">
-							<div class="tp_dltitle"><a href="' . $item['href'] . '">' . $item['name'] . '</a></div>
+							<div class="tp_dltitle"><a href="' . $item['href'] . '">' . htmlspecialchars((string) $item['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '</a></div>
 							<div class="tp_dlinfo">
 								<div>' . $txt['tp-downloads'] . ': <span class="tp-strong">' . $item['downloads'] . '</span></div>
 								<div>' . $txt['tp-itemviews'] . ': <span class="tp-strong">' . $item['views'] . '</span></div>
@@ -939,7 +940,7 @@ function TPortal_module()
 					<div class="tp_flexrow">
 						<div class="tp_dlicon"><img src="' . $item['icon'] . '" alt="" /></div>
 						<div class="tp_dldetails">
-							<div class="tp_dltitle"><a href="' . $item['href'] . '">' . $item['name'] . '</a></div>
+							<div class="tp_dltitle"><a href="' . $item['href'] . '">' . htmlspecialchars((string) $item['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '</a></div>
 							<div class="tp_dlinfo">
 								<div>' . $txt['tp-itemviews'] . ': <span class="tp-strong">' . $item['views'] . '</span></div>
 								<div>' . $txt['tp-downloads'] . ': <span class="tp-strong">' . $item['downloads'] . '</span></div>
@@ -1368,29 +1369,6 @@ function template_tpnotify_above()
 function template_tpnotify_below()
 {
 	return;
-}
-
-// the TP tabs routine
-function template_tptabs_above()
-{
-	global $context;
-
-	if (!empty($context['TPortal']['tptabs'])) {
-		$buts = [];
-		echo '
-	<div class="tp_tabs">';
-		foreach ($context['TPortal']['tptabs'] as $tab) {
-			$buts[] = '<a' . ($tab['is_selected'] ? ' class="tp_active"' : '') . ' href="' . $tab['href'] . '">' . $tab['title'] . '</a>';
-		}
-
-		echo implode(' | ', $buts) , '
-	</div>';
-	}
-}
-
-function template_tptabs_below()
-{
-	global $context;
 }
 
 // article layout types
@@ -2263,7 +2241,7 @@ function article_comments($render = true)
 					<span class="tp_comment_author">' . (!empty($comment['avatar']['image']) ? $comment['avatar']['image'] : '') . '</span>';
 				}
 				$data .= '
-					<span class="tp-strong">' . $counter++ . ') ' . $comment['subject'] . '</span>
+					<span class="tp-strong">' . $counter++ . ') ' . htmlspecialchars((string) $comment['subject'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '</span>
 					' . (($comment['is_new'] && $context['user']['is_logged']) ? '<a href="" id="newicon" class="new_posts" >' . $txt['new'] . '</a>' : '') . '';
 				if ($comment['poster_id'] > 0) {
 					$data .= '
@@ -2392,7 +2370,7 @@ function render_rating($total, $votes, $id, $can_rate = false, $render = true)
 		}
 		else {
 			if (!$context['user']['is_guest']) {
-				$data .= ' 	<em class="tp_article_rate smalltext">' . $txt['tp-dlhaverated'] . '</em>';
+				$data .= ' 	<em class="tp_article_rate smalltext">' . $txt['tp-article-already-rated'] . '</em>';
 			}
 		}
 	}
@@ -2764,6 +2742,29 @@ function tptimeformat($log_time, $show_today = true, $format = '%d %b %Y')
 
 	// Format any other characters..
 	return smf_strftime($str, $time);
+}
+
+function tp_template_sort_indicator(bool $active, bool $ascending): string
+{
+	return $active ? '<span aria-hidden="true"> ' . ($ascending ? '▲' : '▼') . '</span>' : '';
+}
+
+function tp_template_next_sort_direction(bool $active, bool $ascending): string
+{
+	return $active ? ';sort_dir=' . ($ascending ? 'desc' : 'asc') : '';
+}
+
+function tp_template_download_sort_links(array $sort)
+{
+	echo '<span class="smalltext">', $sort['label'], ': ';
+	foreach ($sort['links'] as $index => $link) {
+		if ($index > 0) {
+			echo ' &nbsp;|&nbsp; ';
+		}
+		echo '<a href="', htmlspecialchars($link['url'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false), '">',
+			$link['label'], tp_template_sort_indicator($link['active'], $sort['ascending']), '</a>';
+	}
+	echo '</span>';
 }
 
 // Generate a strip of buttons.

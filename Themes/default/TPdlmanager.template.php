@@ -72,7 +72,7 @@ function template_main()
 			<div class="windowbg noup">';
 
 			echo '
-				<h3 class="h3dl"><a href="' . $scripturl . '?action=tportal;sa=download;dl=item' . $context['TPortal']['featured']['id'] . '">' . $context['TPortal']['featured']['name'] . '</a></h3>
+				<h3 class="h3dl"><a href="' . $scripturl . '?action=tportal;sa=download;dl=item' . $context['TPortal']['featured']['id'] . '">' . htmlspecialchars((string) $context['TPortal']['featured']['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '</a></h3>
 				<span class="middletext">' . $txt['tp-uploadedby'] . ' <a href="' . $scripturl . '?action=profile;u=' . $context['TPortal']['featured']['author_id'] . '">' . $context['TPortal']['featured']['author'] . '</a></span>
 				<div class="tp_dlinfo">';
 			if (!empty($context['TPortal']['featured']['sshot'])) {
@@ -117,11 +117,11 @@ function template_main()
 						<div class="tp_flexrow">';
 						if (!empty($last['screenshot'])) {
 							echo '
-							<div class="tp_dlthumb"><img src="' . htmlspecialchars($last['screenshot'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '" alt="' . $last['name'] . '" ></div>';
+							<div class="tp_dlthumb"><img src="' . htmlspecialchars($last['screenshot'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '" alt="' . htmlspecialchars((string) $last['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '" ></div>';
 						}
 						elseif (!empty($last['icon']) && strpos($last['icon'], 'blank.gif') == false) {
 							echo '
-							<div class="tp_dlthumb"><img src="' . $last['icon'] . '" alt="' . $last['name'] . '" ></div>';
+							<div class="tp_dlthumb"><img src="' . $last['icon'] . '" alt="' . htmlspecialchars((string) $last['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '" ></div>';
 						}
 						else {
 							echo '
@@ -129,7 +129,7 @@ function template_main()
 						}
 						echo '
 							<div class="tp_dldetails">
-								<div class="tp_dltitle"><a href="' . $last['href'] . '">' . $last['name'] . '</a></div>
+								<div class="tp_dltitle"><a href="' . $last['href'] . '">' . htmlspecialchars((string) $last['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '</a></div>
 								<div class="tp_dlinfo">
 									<div>' . $last['date'] . '</div>
 									<div>' . $txt['tp-uploadedby'] . ' ' . $last['author'] . '</div>
@@ -165,18 +165,18 @@ function template_main()
 						<div class="tp_flexrow">';
 						if (!empty($wost['screenshot'])) {
 							echo '
-							<div class="tp_dlthumb"><img src="' . htmlspecialchars($wost['screenshot'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '" alt="' . $wost['name'] . '"  ></div>';
+							<div class="tp_dlthumb"><img src="' . htmlspecialchars($wost['screenshot'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '" alt="' . htmlspecialchars((string) $wost['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '"  ></div>';
 						}
 						elseif (!empty($wost['icon']) && strpos($wost['icon'], 'blank.gif') == false) {
 							echo '
-							<div class="tp_dlthumb"><img src="' . $wost['icon'] . '" alt="' . $wost['name'] . '"  ></div>';
+							<div class="tp_dlthumb"><img src="' . $wost['icon'] . '" alt="' . htmlspecialchars((string) $wost['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '"  ></div>';
 						}
 						else {
 							echo '
-							<div class="tp_dlthumb"><img src="' . $settings['tp_images_url'] . '/TPnodl.png" alt="' . $wost['name'] . '"  ></div>';
+							<div class="tp_dlthumb"><img src="' . $settings['tp_images_url'] . '/TPnodl.png" alt="' . htmlspecialchars((string) $wost['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '"  ></div>';
 						}
 						echo '
-							<div class="tp_dldetails"><a href="' . $wost['href'] . '"><span class="tp-strong">' . $count . '.&nbsp;' . $wost['name'] . '</span></a>
+							<div class="tp_dldetails"><a href="' . $wost['href'] . '"><span class="tp-strong">' . $count . '.&nbsp;' . htmlspecialchars((string) $wost['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '</span></a>
 								<div class="tp_dlinfo">
 									<div>' . $wost['date'] . '</div>
 									<div>' . $txt['tp-uploadedby'] . ' ' . $wost['author'] . '</div>
@@ -211,18 +211,18 @@ function template_main()
 						<div class="tp_flexrow">';
 						if (!empty($wost['screenshot'])) {
 							echo '
-							<div class="tp_dlthumb"><img src="' . htmlspecialchars($wost['screenshot'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '" alt="' . $wost['name'] . '" ></div>';
+							<div class="tp_dlthumb"><img src="' . htmlspecialchars($wost['screenshot'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '" alt="' . htmlspecialchars((string) $wost['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '" ></div>';
 						}
 						elseif (!empty($wost['icon']) && strpos($wost['icon'], 'blank.gif') == false) {
 							echo '
-							<div class="tp_dlthumb"><img src="' . $wost['icon'] . '" alt="' . $wost['name'] . '" ></div>';
+							<div class="tp_dlthumb"><img src="' . $wost['icon'] . '" alt="' . htmlspecialchars((string) $wost['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '" ></div>';
 						}
 						else {
 							echo '
-							<div class="tp_dlthumb"><img src="' . $settings['tp_images_url'] . '/TPnodl.png" alt="' . $wost['name'] . '" ></div>';
+							<div class="tp_dlthumb"><img src="' . $settings['tp_images_url'] . '/TPnodl.png" alt="' . htmlspecialchars((string) $wost['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '" ></div>';
 						}
 						echo '
-							<div class="tp_dldetails"><a href="' . $wost['href'] . '"><span class="tp-strong">' . $count . '.&nbsp;' . $wost['name'] . '</span></a>
+							<div class="tp_dldetails"><a href="' . $wost['href'] . '"><span class="tp-strong">' . $count . '.&nbsp;' . htmlspecialchars((string) $wost['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '</span></a>
 								<div class="tp_dlinfo">
 									<div>' . $wost['date'] . '</div>
 									<div>' . $txt['tp-uploadedby'] . ' ' . $wost['author'] . '</div>
@@ -340,9 +340,9 @@ function template_main()
 			if ($context['TPortal']['dlaction'] == 'cat' && sizeof($context['TPortal']['dlitem']) > 0) {
 				if (!empty($context['TPortal']['sortlinks'])) {
 					echo '
-				<div class="windowbg tp_dlsortlinks">
-					' . $context['TPortal']['sortlinks'] . '
-				</div>';
+				<div class="windowbg tp_dlsortlinks">';
+					tp_template_download_sort_links($context['TPortal']['sortlinks']);
+					echo '</div>';
 				}
 
 				foreach ($context['TPortal']['dlitem'] as $dlitem) {
@@ -351,12 +351,12 @@ function template_main()
 					<div class="tp_flexrow">
 						<div class="tp_dlthumb">';
 					echo '
-					' , ($dlitem['icon'] != '' && strpos($dlitem['icon'], 'blank.gif') == false) ? '<img src="' . $dlitem['icon'] . '" alt="' . $dlitem['name'] . '"  />' : '<img src="' . $settings['tp_images_url'] . '/TPnodl.png" alt="' . $dlitem['name'] . '"  />' , '
+					' , ($dlitem['icon'] != '' && strpos($dlitem['icon'], 'blank.gif') == false) ? '<img src="' . $dlitem['icon'] . '" alt="' . htmlspecialchars((string) $dlitem['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '"  />' : '<img src="' . $settings['tp_images_url'] . '/TPnodl.png" alt="' . htmlspecialchars((string) $dlitem['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '"  />' , '
 						</div>';
 					echo '
 						<div class="tp_dldetails">
 							<div class="tp_dltitle">
-								<a href="' . $dlitem['href'] . '">' . $dlitem['name'] . '</a>
+								<a href="' . $dlitem['href'] . '">' . htmlspecialchars((string) $dlitem['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '</a>
 							</div>';
 
 					unset($details);
@@ -415,10 +415,10 @@ function template_main()
 			<div class="windowbg">
 				<div class="tp_flexrow">
 					<div class="tp_dlicon tp-download-item-icon">
-						' , ($dlitem['icon'] != '' && strpos($dlitem['icon'], 'blank.gif') == false) ? '<img src="' . $dlitem['icon'] . '" alt="' . $dlitem['name'] . '"  />' : '<img class="dl_icon" src="' . $settings['tp_images_url'] . '/TPnodl.png" alt="' . $dlitem['name'] . '"  />' , '
+						' , ($dlitem['icon'] != '' && strpos($dlitem['icon'], 'blank.gif') == false) ? '<img src="' . $dlitem['icon'] . '" alt="' . htmlspecialchars((string) $dlitem['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '"  />' : '<img class="dl_icon" src="' . $settings['tp_images_url'] . '/TPnodl.png" alt="' . htmlspecialchars((string) $dlitem['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '"  />' , '
 					</div>
 					<div class="tp_dldetails">
-						<div class="tp_dltitle"><h3 class="h3dl">',$dlitem['file'] == '- empty item -' ? '' . $dlitem['name'] . '' : '<a href="' . $dlitem['href'] . '">' . $dlitem['name'] . '</a>','</h3></div>
+						<div class="tp_dltitle"><h3 class="h3dl">',$dlitem['file'] == '- empty item -' ? '' . htmlspecialchars((string) $dlitem['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '' : '<a href="' . $dlitem['href'] . '">' . htmlspecialchars((string) $dlitem['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '</a>','</h3></div>
 						<div class="tp_dlinfo">
 							<div>' . $txt['tp-uploadedby'] . ' ' . $dlitem['author'] . '</div>
 						</div>
@@ -484,7 +484,7 @@ function template_main()
 					<ul>';
 				foreach ($dlitem['subitem'] as $sub) {
 					echo '
-						<li><a href="' , $sub['href'] , '">', $sub['name'] ,'</a>&nbsp;&nbsp;<span class="smalltext">' , $sub['filesize'], ' / ', $sub['downloads'],' ',$txt['tp-downloads'],' / ', $sub['views'],' ',$txt['tp-views'],'</span></li>';
+						<li><a href="' , $sub['href'] , '">', htmlspecialchars((string) $sub['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) ,'</a>&nbsp;&nbsp;<span class="smalltext">' , $sub['filesize'], ' / ', $sub['downloads'],' ',$txt['tp-downloads'],' / ', $sub['views'],' ',$txt['tp-views'],'</span></li>';
 				}
 				echo '
 					</ul>
@@ -496,7 +496,7 @@ function template_main()
 			echo '
 			<div class="tp_dlpost">
 				<span class="tp-strong">' . $txt['tp-dlscreenshot'] . '</span>
-				' . (!empty($dlitem['sshot']) ? '<div class="windowbg"><img src="' . htmlspecialchars($dlitem['bigshot'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '" alt="' . $dlitem['name'] . '" /></div>' : '<div class="errorbox">' . $txt['tp-dlfileerror'] . '. ' . $txt['tp-dlerrorfile'] . ': ' . htmlspecialchars($dlitem['screenshot'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</div>') . '
+				' . (!empty($dlitem['sshot']) ? '<div class="windowbg"><img src="' . htmlspecialchars($dlitem['bigshot'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '" alt="' . htmlspecialchars((string) $dlitem['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '" /></div>' : '<div class="errorbox">' . $txt['tp-dlfileerror'] . '. ' . $txt['tp-dlerrorfile'] . ': ' . htmlspecialchars($dlitem['screenshot'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</div>') . '
 			</div>';
 		}
 		echo '
@@ -519,14 +519,14 @@ function template_main()
 		<form accept-charset="', $context['character_set'], '" name="dl_useredit" action="' . $scripturl . '?action=tportal;sa=download;dl=admin" enctype="multipart/form-data" onsubmit="syncTextarea();" method="post">
 		<div id="useredit-upfiles" class="tborder">
 			<div></div>
-			<div class="cat_bar"><h3 class="catbg">' . $txt['tp-useredit'] . ' : ' . $cat['name'] . ' - <a href="' . $scripturl . '?action=tportal;sa=download;dl=item' . $cat['id'] . '">[' . $txt['tp-dlpreview'] . ']</a></h3></div>
+			<div class="cat_bar"><h3 class="catbg">' . $txt['tp-useredit'] . ' : ' . htmlspecialchars((string) $cat['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . ' - <a href="' . $scripturl . '?action=tportal;sa=download;dl=item' . $cat['id'] . '">[' . $txt['tp-dlpreview'] . ']</a></h3></div>
 			<div class="windowbg noup padding-div">
 				<dl class="tp_title settings">
 					<dt>
 						<label class="tp-strong" for="dladmin_name' . $cat['id'] . '">' . $txt['tp-title'] . '</label>
 					</dt>
 					<dd>
-						<input type="text" id="dladmin_name' . $cat['id'] . '" name="dladmin_name' . $cat['id'] . '" value="' . $cat['name'] . '" style="width: 97%;">
+						<input type="text" id="dladmin_name' . $cat['id'] . '" name="dladmin_name' . $cat['id'] . '" value="' . htmlspecialchars((string) $cat['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '" style="width: 97%;">
 					</dd>
 					<dt>
 						<label class="tp-strong" for="dladmin_category' . $cat['id'] . '">' . $txt['tp-category'] . '</label>
@@ -653,7 +653,7 @@ function template_main()
 					</dt>
 					<dd>';
 			foreach ($cat['subitem'] as $sub) {
-				echo '<div><a href="' , $sub['href'], '">' , $sub['name'] , '</a><br>(',$sub['file'],')
+				echo '<div><a href="' , $sub['href'], '">' , htmlspecialchars((string) $sub['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) , '</a><br>(',$sub['file'],')
 							', $sub['filesize'] ,' &nbsp;&nbsp;<br><input type="checkbox" name="dladmin_delete' . $sub['id'] . '" value="ON" onclick="javascript:return confirm(\'' . $txt['tp-confirm'] . '\')"> ' . $txt['tp-dldelete'] . '
 							&nbsp;&nbsp;<input type="checkbox" name="dladmin_subitem' . $sub['id'] . '" value="0"> ' . $txt['tp-dlattachloose'] . '
 							<br></div>';
@@ -675,7 +675,7 @@ function template_main()
 
 			foreach ($context['TPortal']['useritems'] as $subs) {
 				echo '
-							<option value="' . $subs['id'] . '">' . $txt['tp-yes'] . ', ' . $subs['name'] . '</option>';
+							<option value="' . $subs['id'] . '">' . $txt['tp-yes'] . ', ' . htmlspecialchars((string) $subs['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '</option>';
 			}
 			echo '
 						</select>
@@ -761,7 +761,7 @@ function template_main()
 				echo '
 			<div class="windowbg">
 				<div class="topic_details">
-					<h5><a href="', $scripturl, '?action=tportal;sa=download;dl=item', $res['id'], '">', $res['name'], '</a></h5>
+					<h5><a href="', $scripturl, '?action=tportal;sa=download;dl=item', $res['id'], '">', htmlspecialchars((string) $res['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false), '</a></h5>
 					<span class="smalltext">', $txt['tp-by'], ' ', $res['author'], ' - ', timeformat($res['date']), '</span>
 				</div>
 				<div class="list_posts">', $context['TPortal']['dl_wysiwyg'] == 'bbc' ? parse_bbc($res['body']) : $res['body'], '</div>

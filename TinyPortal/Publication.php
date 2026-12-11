@@ -25,6 +25,11 @@ class Publication
 {
 	public static function isPublished(array $settings, int $now): bool
 	{
+		$recurrence = $settings['pub_recurrence'] ?? null;
+		if ($recurrence !== null && $recurrence !== '') {
+			$rule = self::recurrence($recurrence);
+			return $rule !== [] && Recurrence::isPublished($rule, $now);
+		}
 		if (!empty($settings['pub_yearly_start']) || !empty($settings['pub_yearly_end'])) {
 			$start = self::annualPublicationDate($settings['pub_yearly_start'] ?? null);
 			$end = self::annualPublicationDate($settings['pub_yearly_end'] ?? null);
@@ -49,29 +54,24 @@ class Publication
 			'pub_yearly_end' => ($stored['pub_yearly_end'] ?? '') ?: null,
 		];
 		$mode = $input[$prefix . 'pub_mode'] ?? null;
-		if ($mode === 'always') {
-			return array_fill_keys(['pub_yearly_start', 'pub_yearly_end', 'pub_start', 'pub_end'], null);
+		$clear = array_fill_keys(['pub_yearly_start', 'pub_yearly_end', 'pub_start', 'pub_end', 'pub_recurrence'], null);
+		if ($mode === 'recurring') {
+			$pattern = $input[$prefix . 'pub_repeat'] ?? null;
+			if (!is_array($pattern)) {
+				throw new \InvalidArgumentException('tp-publication-repeat-invalid');
+			}
+			$saved = self::recurrence($stored['pub_recurrence'] ?? null);
+			$zone = $saved && is_string($saved['timezone'] ?? null) ? @timezone_open($saved['timezone']) : self::userTimezone();
+			if (!$zone || ($pattern['timezone'] ?? '') !== $zone->getName()) {
+				throw new \InvalidArgumentException('tp-publication-timezone-changed');
+			}
+			return ['pub_recurrence' => Recurrence::parse($pattern, $zone)] + $clear;
 		}
-
-		if ($mode === 'yearly') {
-			foreach (array_keys($annual) as $setting) {
-				$value = $input[$prefix . $setting] ?? null;
-				if (is_array($value)) {
-					$month = $value['month'] ?? null;
-					$day = $value['day'] ?? null;
-					$time = $value['time'] ?? null;
-					$value = is_string($month) && is_string($day) && is_string($time)
-						? $month . '-' . $day . ' ' . $time
-						: null;
-				}
-				$annual[$setting] = self::annualPublicationDate($value);
-			}
-			if ($annual['pub_yearly_start'] === null || $annual['pub_yearly_end'] === null
-				|| $annual['pub_yearly_start'] === $annual['pub_yearly_end']) {
-				throw new \InvalidArgumentException('tp-publication-yearly-invalid');
-			}
-
-			return $annual + ['pub_start' => null, 'pub_end' => null];
+		if ($mode === null && !empty($stored['pub_recurrence'])) {
+			return ['pub_recurrence' => $stored['pub_recurrence']] + $clear;
+		}
+		if ($mode === 'always') {
+			return $clear;
 		}
 
 		if ($mode === 'once') {
@@ -89,10 +89,16 @@ class Publication
 			}
 		}
 
-		return $annual + Util::parsePublicationPeriod($input, [
+		return $annual + ['pub_recurrence' => null] + Util::parsePublicationPeriod($input, [
 			'pub_start' => $prefix . 'pub_start',
 			'pub_end' => $prefix . 'pub_end',
 		], $stored, 0, $timezone);
+	}
+
+	public static function recurrence($value): array
+	{
+		$rule = is_string($value) ? json_decode($value, true) : $value;
+		return is_array($rule) ? $rule : [];
 	}
 
 	private static function annualPublicationDate($value): ?string
